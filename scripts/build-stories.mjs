@@ -80,6 +80,13 @@ const PATH_SAID = {
     "You'd put retirement first, where your plan sees the biggest risk: savings that run out at 73. Insuring your home protects the savings retirement depends on.",
   ],
 };
+// One sentence under the years chart that ties it to the rest of the story, in the plan's own figures (checked below).
+const YEARS_SAID = {
+  "michael-carter": "Your plan has your savings lasting until about 85, six years before it ends at 91. Retiring at 58 is what draws them down.",
+  "timothy-melanie-weah": "Your retirement is covered: income pays 93% of what you'll spend, and your savings last to the end of the plan at 91.",
+  "daniel-emily-johnson": "Your savings dip once you retire and then hold: the plan has the money lasting to 91 with a modest cushion left.",
+  "samantha-lewis": "Your score is strong today, and this is the loose end: as the plan stands, your savings run out at 73.",
+};
 const figures = (t) => (t.match(/\$?\d[\d,]*(\.\d+)?%?/g) || []).map((n) => n.replace(/[$,%]/g, ""));
 
 // A tension line of persona.md as readable text: no markdown, no T1/O2 codes, figures untouched.
@@ -429,6 +436,21 @@ export async function buildStory(id) {
           pillars: score.pillars.map((x) => ({ name: x.pillar, points: x.points_shown_in_app })),
           variants: Object.fromEntries(Object.keys(how).map((w) => [w, { headline: head[w], text: how[w] }])),
           detail: fh.narrative.summary_main,
+        },
+        // The plan's own yearly projection and its dated goals, for the "years ahead" chart. Nothing is computed here.
+        {
+          type: "years", title: "Your years ahead",
+          // the plan's own horizon: years after the client's age 90 are rows with no age
+          series: fh.projections.yearly.filter((r) => r.age_client != null).map((r) => ({ year: r.year, age: r.age_client, invested: Math.round(r.investable_assets), net_worth: Math.round(r.net_worth_todays_dollars) })),
+          milestones: fh.goals.chartGoals
+            .filter((g) => ["PURCHASE", "COLLEGE", "RETIREMENT"].includes(g.goalType))
+            .map((g) => ({ year: Number(g.date.slice(0, 4)), label: g.subType === "REAL_ESTATE_PURCHASE" ? "Home" : g.subType === "VEHICLE_PURCHASE" ? "Car" : g.goalType === "COLLEGE" ? `${g.name.replace(/^College\s+/, "")}'s college` : g.name.replace(/'s Retirement$/, " retires") })),
+          said: (() => {
+            const t = YEARS_SAID[id];
+            for (const n of figures(t ?? "")) assert.ok(figures(persona + JSON.stringify(fh.narrative)).includes(n), `${id}: "${n}" in YEARS_SAID is not in the plan`);
+            return t;
+          })(),
+          runs_out_year: fh.projections.yearly.find((r) => r.investable_assets <= 0)?.year ?? null, // year only: the written plan states the age
         },
         {
           type: "tension", title: "Same money, two jobs", variants: by("tension_text"), detail: t1,
