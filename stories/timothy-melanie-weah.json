@@ -99,7 +99,7 @@
               ]
             },
             {
-              "label": "Cash in the bank",
+              "label": "Bank cash",
               "amount": 150000,
               "parts": [
                 {
@@ -218,6 +218,53 @@
           ],
           "left": 36961,
           "said": "Your two incomes cover your bills and saving with about $36,961 a year to spare, money the rest of your plan can put to work."
+        },
+        {
+          "type": "goals",
+          "title": "What your plan is working toward",
+          "plan_year": 2026,
+          "items": [
+            {
+              "year": 2028,
+              "kind": "car",
+              "label": "Buy a car",
+              "amount": 45000,
+              "of": "car price",
+              "in_years": 2
+            },
+            {
+              "year": 2030,
+              "kind": "home",
+              "label": "Move to a new home",
+              "amount": 600000,
+              "of": "home price",
+              "in_years": 4
+            },
+            {
+              "year": 2038,
+              "kind": "college",
+              "label": "Liam starts college",
+              "amount": 45000,
+              "of": "per child, all years",
+              "in_years": 12
+            },
+            {
+              "year": 2041,
+              "kind": "college",
+              "label": "Josh starts college",
+              "amount": 45000,
+              "of": "per child, all years",
+              "in_years": 15
+            },
+            {
+              "year": 2048,
+              "kind": "retire",
+              "label": "You both retire",
+              "in_years": 22,
+              "note": "Melanie at 60, Timothy at 62"
+            }
+          ],
+          "cushion_months": 16
         },
         {
           "type": "worry",
@@ -836,7 +883,7 @@
               ]
             },
             {
-              "label": "Cash in the bank",
+              "label": "Bank cash",
               "amount": 150000,
               "parts": [
                 {
@@ -955,6 +1002,53 @@
           ],
           "left": 36961,
           "said": "Your two incomes cover your bills and saving with about $36,961 a year to spare, money the rest of your plan can put to work."
+        },
+        {
+          "type": "goals",
+          "title": "What your plan is working toward",
+          "plan_year": 2026,
+          "items": [
+            {
+              "year": 2028,
+              "kind": "car",
+              "label": "Buy a car",
+              "amount": 45000,
+              "of": "car price",
+              "in_years": 2
+            },
+            {
+              "year": 2030,
+              "kind": "home",
+              "label": "Move to a new home",
+              "amount": 600000,
+              "of": "home price",
+              "in_years": 4
+            },
+            {
+              "year": 2038,
+              "kind": "college",
+              "label": "Liam starts college",
+              "amount": 45000,
+              "of": "per child, all years",
+              "in_years": 12
+            },
+            {
+              "year": 2041,
+              "kind": "college",
+              "label": "Josh starts college",
+              "amount": 45000,
+              "of": "per child, all years",
+              "in_years": 15
+            },
+            {
+              "year": 2048,
+              "kind": "retire",
+              "label": "You both retire",
+              "in_years": 22,
+              "note": "Melanie at 60, Timothy at 62"
+            }
+          ],
+          "cushion_months": 16
         },
         {
           "type": "worry",

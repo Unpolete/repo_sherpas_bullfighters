@@ -89,7 +89,7 @@
               ]
             },
             {
-              "label": "Cash in the bank",
+              "label": "Bank cash",
               "amount": 27000,
               "parts": [
                 {
@@ -169,6 +169,29 @@
           ],
           "left": -8336,
           "said": "Your bills fit inside your pay; it's the $36,000 you put into savings each year that leaves the year about $8,336 short."
+        },
+        {
+          "type": "goals",
+          "title": "What you're working toward",
+          "plan_year": 2026,
+          "items": [
+            {
+              "year": 2027,
+              "kind": "home",
+              "label": "Buy a home",
+              "amount": 550000,
+              "of": "home price",
+              "in_years": 1
+            },
+            {
+              "year": 2047,
+              "kind": "retire",
+              "label": "Michael retires",
+              "in_years": 21,
+              "note": "at 58"
+            }
+          ],
+          "cushion_months": 3.2
         },
         {
           "type": "worry",

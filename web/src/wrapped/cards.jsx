@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react' // eslint-disable-line no-unused-vars -- used as <motion.div>, which this lint setup does not see
 import { useApi, ScoreRise, Scale, Check } from '../shared.jsx'
 export { Years } from './years.jsx'
-export { Worth, Money } from './picture.jsx'
+export { Worth, Money, Goals } from './picture.jsx'
 import { pathsFor } from './plan.js'
 
 const variant = (card, worry) => card.variants?.[worry.id] ?? card.variants?.other
