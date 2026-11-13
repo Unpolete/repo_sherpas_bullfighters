@@ -1,6 +1,8 @@
 // The cards of the Wrapped, one idea each. Type and the plan's own figures carry every card; nothing is decoration.
-import { motion } from 'motion/react' // eslint-disable-line no-unused-vars -- used as <motion.div>, which this lint setup does not see
-import { useApi, ScoreRise, Scale } from '../shared.jsx'
+import { useState } from 'react'
+import { motion, useReducedMotion } from 'motion/react' // eslint-disable-line no-unused-vars -- used as <motion.div>, which this lint setup does not see
+import { useApi, ScoreRise, Scale, Check } from '../shared.jsx'
+export { Years } from './years.jsx'
 
 const names = (kids) => kids.map((k) => k.name).join(' and ')
 const variant = (card, worry) => card.variants?.[worry.id] ?? card.variants?.other
@@ -8,15 +10,22 @@ const variant = (card, worry) => card.variants?.[worry.id] ?? card.variants?.oth
 // 1. The question, asked plainly, with whom the plan was prepared for at the foot of the page.
 export function Worry({ card, data, onWorry }) {
   const f = data.family
+  const calm = useReducedMotion()
+  const [picked, setPicked] = useState(null)
+  // The answer is confirmed with a check before the story moves on: long enough to see, short enough not to wait.
+  const pick = (o) => { if (picked) return; setPicked(o.id); setTimeout(() => onWorry(o), calm ? 120 : 520) }
   return (
     <>
       <h1 className="display text-[2.6rem]">{card.title}</h1>
       <ul className="relative z-10 mt-8 border-t border-current/20">
         {card.options.map((o) => (
           <li key={o.id} className="border-b border-current/20">
-            <button onClick={() => onWorry(o)} className="group flex min-h-14 w-full items-center justify-between gap-5 py-3 text-left text-[1.0625rem] leading-snug">
+            <button onClick={() => pick(o)} aria-pressed={picked === o.id}
+              className={`group flex min-h-14 w-full items-center justify-between gap-5 py-3 text-left text-[1.0625rem] leading-snug transition-opacity duration-300 ${picked && picked !== o.id ? 'opacity-40' : ''}`}>
               {o.label}
-              <span className="size-5 flex-none rounded-full border border-current/50 group-hover:border-brass group-active:bg-brass" />
+              <span className={`relative size-6 flex-none rounded-full border transition-colors duration-200 ${picked === o.id ? 'border-brass bg-brass text-ink' : 'border-current/50 group-hover:border-brass'}`}>
+                {picked === o.id && <Check ring={false} className="absolute inset-0.5" />}
+              </span>
             </button>
           </li>
         ))}
@@ -39,11 +48,12 @@ function Pillars({ pillars }) {
       {rows.map((r, n) => (
         <li key={r.name} className={r === weak ? 'text-signal' : ''}>
           <div className="flex items-baseline justify-between gap-4 text-[0.9375rem]">
-            <span>{r.name}</span><span className="tabular-nums">{r.got} <span className="opacity-70">of {r.max}</span></span>
+            <span>{r.name}</span>
+            <span className="tabular-nums"><ScoreRise from={0} to={r.got} delay={0.25 + n * 0.22} duration={0.55} /><span className="opacity-70">/{r.max}</span></span>
           </div>
-          <div className="mt-1.5 h-1.5 bg-current/20" style={{ width: `${(r.max / most) * 100}%` }}>
+          <div className="mt-1.5 h-2 bg-current/20" style={{ width: `${(r.max / most) * 100}%` }}>
             <motion.div className="h-full origin-left bg-current" style={{ width: `${(r.got / r.max) * 100}%` }}
-              initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.6, delay: 0.15 + n * 0.07, ease: 'easeOut' }} />
+              initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.55, delay: 0.25 + n * 0.22, ease: 'easeOut' }} />
           </div>
         </li>
       ))}
@@ -68,7 +78,7 @@ export function How({ card, worry }) {
         <div className="flex items-baseline justify-between text-[0.9375rem]">
           <span>Your health score</span><span className="tabular-nums">{card.score} <span className="opacity-70">of 100</span></span>
         </div>
-        <Scale value={card.score} className="mt-2" />
+        <Scale value={card.score} slide delay={0.25 + card.pillars.length * 0.22} className="mt-2" />
       </div>
     </>
   )
@@ -84,16 +94,19 @@ export function Tension({ card, worry, path, onPath }) {
         {card.paths.map((p, k) => [
           k > 0 && <span key="or" className="display self-center text-lg italic text-mist/70">or</span>,
           <button key={p.id} aria-pressed={path === p.id} onClick={() => onPath(p)}
-            className={`flex min-h-28 flex-col justify-between rounded-md border p-3.5 text-left transition-colors duration-300 ${
-              path === p.id ? 'border-brass bg-brass text-ink' : `border-current/35 ${path ? 'opacity-60' : ''}`}`}>
-            <span className="display text-[1.3rem] leading-tight">{p.label}</span>
-            <span className="mt-3 text-sm">{path === p.id ? 'Your choice' : 'Choose'}</span>
+            className={`relative flex min-h-32 flex-col justify-between overflow-hidden rounded-md border p-3.5 text-left transition-[opacity,border-color,color] duration-300 ${
+              path === p.id ? 'border-brass text-ink' : `border-current/35 ${path ? 'opacity-60' : ''}`}`}>
+            {path === p.id && <motion.span aria-hidden className="absolute inset-0 origin-bottom bg-brass" initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ duration: 0.3, ease: 'easeOut' }} />}
+            <span className="display relative text-[1.3rem] leading-tight">{p.label}</span>
+            <span className="relative mt-3 flex items-center gap-2 text-sm">
+              {path === p.id ? <><Check className="size-5" delay={0.2} />Your choice</> : 'Choose'}
+            </span>
           </button>,
         ])}
       </div>
       {path
         ? (
-          <motion.section className="mt-7 border-t border-current/20 pt-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}>
+          <motion.section key={path} className="mt-7 border-t border-current/20 pt-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, delay: 0.3 }}>
             <h2 className="text-sm font-semibold">What your plan says</h2>
             <p className="mt-2 text-[0.9375rem] leading-relaxed text-mist/85">{card.detail}</p>
           </motion.section>
@@ -126,25 +139,59 @@ export function Step({ card, data, worry, path }) {
   )
 }
 
-// 5. Before and after, as two figures and one scale.
-export function Gain({ card }) {
+// Every step of the plan on the score's own 0 to 100 axis, from where they are to where the step takes them.
+// A step that leaves the score where it is protects what they have, so it says so instead of drawing nothing.
+function Moves({ moves, first }) {
+  const gain = (m) => m.score_after - m.score_before
+  const big = moves.reduce((a, b) => (gain(b) > gain(a) ? b : a))
+  return (
+    <ol className="space-y-3.5">
+      {moves.map((m, n) => {
+        const lead = m.title === first
+        return (
+          <li key={m.title}>
+            <div className="flex items-baseline justify-between gap-3 text-[0.9375rem] leading-snug">
+              <span className={lead ? 'font-semibold' : ''}>{m.plain ?? m.title}</span>
+              <span className="flex-none text-sm tabular-nums text-ink/70">{gain(m) > 0 ? `${m.score_before} to ${m.score_after}` : 'Protection'}</span>
+            </div>
+            {gain(m) > 0
+              ? <div className="relative mt-1.5 h-2.5 bg-ink/10">
+                  <div className="absolute inset-y-0 left-0 bg-ink/25" style={{ width: `${m.score_before}%` }} />
+                  <motion.div className={`absolute inset-y-0 origin-left ${lead ? 'bg-brass' : 'bg-ink'}`} style={{ left: `${m.score_before}%`, width: `${gain(m)}%` }}
+                    initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.6, delay: 2 + n * 0.25, ease: 'easeOut' }} />
+                </div>
+              : <p className="mt-1 text-sm text-ink/70">Protects what you have. No change to the score on its own.</p>}
+            {(lead || m === big) && gain(m) > 0 && (
+              <p className={`mt-1 text-sm font-semibold ${lead ? 'text-brass-ink' : ''}`}>
+                {lead && m === big ? 'Your first step, and the biggest change' : lead ? 'Your first step' : 'The biggest change'}
+              </p>
+            )}
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+// 5. Before and after, then every step of the plan side by side, the first one in brass.
+export function Gain({ card, data }) {
+  const first = data.person.cards.find((c) => c.type === 'step')?.move
   return (
     <>
-      <h1 className="display text-[2.4rem]">{card.title}</h1>
-      <div className="my-auto pb-10">
-        <div className="grid grid-cols-2 gap-6 border-t border-ink/15 pt-4">
-          <div>
-            <p className="text-sm text-ink/70">Today</p>
-            <p className="display mt-1 text-[5rem] leading-none tabular-nums text-ink/70">{card.score_before}</p>
-          </div>
-          <div>
-            <p className="text-sm text-ink/70">After your first step</p>
-            <p className="display mt-1 text-[5rem] leading-none tabular-nums"><ScoreRise from={card.score_before} to={card.score_after} /></p>
-          </div>
+      <h1 className="display text-[2.3rem]">{card.title}</h1>
+      <div className="mt-5 grid grid-cols-2 gap-6 border-t border-ink/15 pt-3">
+        <div>
+          <p className="text-sm text-ink/70">Today</p>
+          <p className="display mt-1 text-[3.75rem] leading-none tabular-nums text-ink/70">{card.score_before}</p>
         </div>
-        <Scale value={card.score_after} from={card.score_before} className="mt-6" />
-        <p className="mt-6 text-sm text-ink/70">Your health score, out of 100</p>
+        <div>
+          <p className="text-sm text-ink/70">After your first step</p>
+          <p className="display mt-1 text-[3.75rem] leading-none tabular-nums"><ScoreRise from={card.score_before} to={card.score_after} /></p>
+        </div>
       </div>
+      <Scale value={card.score_after} from={card.score_before} className="mt-4" />
+      <h2 className="mt-7 text-sm font-semibold">Every step in your plan, out of 100</h2>
+      <div className="mt-3"><Moves moves={data.family.moves} first={first} /></div>
     </>
   )
 }
@@ -186,6 +233,33 @@ export function Couple({ card, data, family, person }) {
           return said && <p className="mt-2 text-[0.9375rem] leading-snug text-ink/80">{said}</p>
         })()}
       </div>
+    </>
+  )
+}
+
+// The close of the story: what they told it and what it gave back, in four lines, each settling in turn.
+export function End({ data, worry, path }) {
+  const cards = data.person.cards
+  const step = cards.find((c) => c.type === 'step'), gain = cards.find((c) => c.type === 'gain')
+  const chosen = cards.find((c) => c.type === 'tension')?.paths.find((p) => p.id === path)
+  const rows = [
+    worry.label && worry.id !== 'other' && ['What keeps you up', worry.label],
+    chosen && ['What you would fund first', chosen.label],
+    step && ['Your first step', step.move_plain ?? step.move],
+    gain && ['Your health score', `${gain.score_before} to ${gain.score_after}`],
+  ].filter(Boolean)
+  return (
+    <>
+      <Check className="w-12 text-brass" delay={0.25} />
+      <h1 className="display mt-7 text-[2.5rem]">Your story, {data.person.name}</h1>
+      <dl className="mt-7 border-t border-current/20">
+        {rows.map(([k, v], n) => (
+          <motion.div key={k} className="grid grid-cols-[7.5rem_1fr] gap-4 border-b border-current/20 py-3.5"
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.55 + n * 0.18, duration: 0.35 }}>
+            <dt className="text-sm text-mist/70">{k}</dt><dd className={k === 'Your first step' ? 'display text-[1.35rem] leading-tight' : ''}>{v}</dd>
+          </motion.div>
+        ))}
+      </dl>
     </>
   )
 }

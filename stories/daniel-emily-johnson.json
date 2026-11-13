@@ -123,6 +123,314 @@
           "detail": "- You have a solid base to work from. Two salaries bring in $280,000 a year, your net worth is $511,000, and you have $330,000 in investable assets. Your home is about two-thirds of your assets, but only $190,000 of it is equity against a $560,000 mortgage. Bills are being met, and about $15,032 a year is left over after your outflows.\n- The central tension is that several needs draw on that same $15,032: retirement saving, a larger cash reserve, protection cover and college funding. Nothing here ranks them, so it is a tradeoff for the two of you to weigh together, calmly and without blame.\n- Retirement is the largest gap. Nothing is going into your two 401(k)s today, and each of you could contribute up to $24,500 a year. Closing the gap would take about $34,165 more a year, which is more than twice your free cash flow. As a projection to age 91, income covers about 49% of a $124,071 yearly need, savings pay about $62,932 a year, and your savings last with about $260,272 left at the end.\n- Your cushion and your family's protection are thinner than they could be. Accessible cash of $19,000 is about $92,360 short of the cash target once your near-term vacation goal is included. Life cover is $250,000 for Daniel and $200,000 for Emily, well below the recommended ranges. There is no umbrella policy, against a recommended $1,000,000.\n- You do have strengths to build on. Your debt payments are manageable, with housing and debt together about 27% of income. The 529 holds $30,000 with $8,000 going in each year, though a $106,552 college funding gap remains. The $18,000 card at 24.9% is on track to be cleared by January 2034 at current payments.\n- A realistic direction is to decide together how the $15,032 is shared among the cash reserve, life and umbrella cover, retirement contributions and the 529. Checking whether your employers offer a 401(k) match is a good first look, since none is recorded today."
         },
         {
+          "type": "years",
+          "title": "Your years ahead",
+          "series": [
+            {
+              "year": 2026,
+              "age": 44,
+              "invested": 350354,
+              "net_worth": 521128
+            },
+            {
+              "year": 2027,
+              "age": 45,
+              "invested": 399708,
+              "net_worth": 593364
+            },
+            {
+              "year": 2028,
+              "age": 46,
+              "invested": 453403,
+              "net_worth": 667727
+            },
+            {
+              "year": 2029,
+              "age": 47,
+              "invested": 511766,
+              "net_worth": 744265
+            },
+            {
+              "year": 2030,
+              "age": 48,
+              "invested": 575155,
+              "net_worth": 823061
+            },
+            {
+              "year": 2031,
+              "age": 49,
+              "invested": 643949,
+              "net_worth": 897980
+            },
+            {
+              "year": 2032,
+              "age": 50,
+              "invested": 719432,
+              "net_worth": 973134
+            },
+            {
+              "year": 2033,
+              "age": 51,
+              "invested": 783116,
+              "net_worth": 1036216
+            },
+            {
+              "year": 2034,
+              "age": 52,
+              "invested": 853392,
+              "net_worth": 1098166
+            },
+            {
+              "year": 2035,
+              "age": 53,
+              "invested": 905977,
+              "net_worth": 1143861
+            },
+            {
+              "year": 2036,
+              "age": 54,
+              "invested": 961789,
+              "net_worth": 1190179
+            },
+            {
+              "year": 2037,
+              "age": 55,
+              "invested": 1047054,
+              "net_worth": 1255809
+            },
+            {
+              "year": 2038,
+              "age": 56,
+              "invested": 1138687,
+              "net_worth": 1322899
+            },
+            {
+              "year": 2039,
+              "age": 57,
+              "invested": 1261157,
+              "net_worth": 1407737
+            },
+            {
+              "year": 2040,
+              "age": 58,
+              "invested": 1393434,
+              "net_worth": 1494842
+            },
+            {
+              "year": 2041,
+              "age": 59,
+              "invested": 1536258,
+              "net_worth": 1584279
+            },
+            {
+              "year": 2042,
+              "age": 60,
+              "invested": 1690421,
+              "net_worth": 1676637
+            },
+            {
+              "year": 2043,
+              "age": 61,
+              "invested": 1856776,
+              "net_worth": 1771538
+            },
+            {
+              "year": 2044,
+              "age": 62,
+              "invested": 1934173,
+              "net_worth": 1809749
+            },
+            {
+              "year": 2045,
+              "age": 63,
+              "invested": 1835576,
+              "net_worth": 1746980
+            },
+            {
+              "year": 2046,
+              "age": 64,
+              "invested": 1723787,
+              "net_worth": 1681336
+            },
+            {
+              "year": 2047,
+              "age": 65,
+              "invested": 1614522,
+              "net_worth": 1611203
+            },
+            {
+              "year": 2048,
+              "age": 66,
+              "invested": 1500305,
+              "net_worth": 1526847
+            },
+            {
+              "year": 2049,
+              "age": 67,
+              "invested": 1375646,
+              "net_worth": 1441492
+            },
+            {
+              "year": 2050,
+              "age": 68,
+              "invested": 1284987,
+              "net_worth": 1377023
+            },
+            {
+              "year": 2051,
+              "age": 69,
+              "invested": 1235189,
+              "net_worth": 1335028
+            },
+            {
+              "year": 2052,
+              "age": 70,
+              "invested": 1207545,
+              "net_worth": 1305106
+            },
+            {
+              "year": 2053,
+              "age": 71,
+              "invested": 1175881,
+              "net_worth": 1274655
+            },
+            {
+              "year": 2054,
+              "age": 72,
+              "invested": 1137222,
+              "net_worth": 1242503
+            },
+            {
+              "year": 2055,
+              "age": 73,
+              "invested": 1090196,
+              "net_worth": 1208292
+            },
+            {
+              "year": 2056,
+              "age": 74,
+              "invested": 1035474,
+              "net_worth": 1172546
+            },
+            {
+              "year": 2057,
+              "age": 75,
+              "invested": 996992,
+              "net_worth": 1144910
+            },
+            {
+              "year": 2058,
+              "age": 76,
+              "invested": 972892,
+              "net_worth": 1124037
+            },
+            {
+              "year": 2059,
+              "age": 77,
+              "invested": 950404,
+              "net_worth": 1104651
+            },
+            {
+              "year": 2060,
+              "age": 78,
+              "invested": 929780,
+              "net_worth": 1086755
+            },
+            {
+              "year": 2061,
+              "age": 79,
+              "invested": 911295,
+              "net_worth": 1070353
+            },
+            {
+              "year": 2062,
+              "age": 80,
+              "invested": 895251,
+              "net_worth": 1055455
+            },
+            {
+              "year": 2063,
+              "age": 81,
+              "invested": 881977,
+              "net_worth": 1042069
+            },
+            {
+              "year": 2064,
+              "age": 82,
+              "invested": 871834,
+              "net_worth": 1030207
+            },
+            {
+              "year": 2065,
+              "age": 83,
+              "invested": 865214,
+              "net_worth": 1019883
+            },
+            {
+              "year": 2066,
+              "age": 84,
+              "invested": 862546,
+              "net_worth": 1011114
+            },
+            {
+              "year": 2067,
+              "age": 85,
+              "invested": 864297,
+              "net_worth": 1003918
+            },
+            {
+              "year": 2068,
+              "age": 86,
+              "invested": 870975,
+              "net_worth": 998315
+            },
+            {
+              "year": 2069,
+              "age": 87,
+              "invested": 883135,
+              "net_worth": 994330
+            },
+            {
+              "year": 2070,
+              "age": 88,
+              "invested": 901378,
+              "net_worth": 991987
+            },
+            {
+              "year": 2071,
+              "age": 89,
+              "invested": 926360,
+              "net_worth": 991315
+            },
+            {
+              "year": 2072,
+              "age": 90,
+              "invested": 958792,
+              "net_worth": 992344
+            }
+          ],
+          "milestones": [
+            {
+              "year": 2033,
+              "label": "Oliver's college"
+            },
+            {
+              "year": 2035,
+              "label": "Sophia's college"
+            },
+            {
+              "year": 2044,
+              "label": "Emily retires"
+            },
+            {
+              "year": 2044,
+              "label": "Daniel retires"
+            }
+          ],
+          "said": "Your savings dip once you retire and then hold: the plan has the money lasting to 91 with a modest cushion left.",
+          "runs_out_year": null
+        },
+        {
           "type": "tension",
           "title": "Same money, two jobs",
           "variants": {
@@ -268,6 +576,314 @@
             }
           },
           "detail": "- You have a solid base to work from. Two salaries bring in $280,000 a year, your net worth is $511,000, and you have $330,000 in investable assets. Your home is about two-thirds of your assets, but only $190,000 of it is equity against a $560,000 mortgage. Bills are being met, and about $15,032 a year is left over after your outflows.\n- The central tension is that several needs draw on that same $15,032: retirement saving, a larger cash reserve, protection cover and college funding. Nothing here ranks them, so it is a tradeoff for the two of you to weigh together, calmly and without blame.\n- Retirement is the largest gap. Nothing is going into your two 401(k)s today, and each of you could contribute up to $24,500 a year. Closing the gap would take about $34,165 more a year, which is more than twice your free cash flow. As a projection to age 91, income covers about 49% of a $124,071 yearly need, savings pay about $62,932 a year, and your savings last with about $260,272 left at the end.\n- Your cushion and your family's protection are thinner than they could be. Accessible cash of $19,000 is about $92,360 short of the cash target once your near-term vacation goal is included. Life cover is $250,000 for Daniel and $200,000 for Emily, well below the recommended ranges. There is no umbrella policy, against a recommended $1,000,000.\n- You do have strengths to build on. Your debt payments are manageable, with housing and debt together about 27% of income. The 529 holds $30,000 with $8,000 going in each year, though a $106,552 college funding gap remains. The $18,000 card at 24.9% is on track to be cleared by January 2034 at current payments.\n- A realistic direction is to decide together how the $15,032 is shared among the cash reserve, life and umbrella cover, retirement contributions and the 529. Checking whether your employers offer a 401(k) match is a good first look, since none is recorded today."
+        },
+        {
+          "type": "years",
+          "title": "Your years ahead",
+          "series": [
+            {
+              "year": 2026,
+              "age": 44,
+              "invested": 350354,
+              "net_worth": 521128
+            },
+            {
+              "year": 2027,
+              "age": 45,
+              "invested": 399708,
+              "net_worth": 593364
+            },
+            {
+              "year": 2028,
+              "age": 46,
+              "invested": 453403,
+              "net_worth": 667727
+            },
+            {
+              "year": 2029,
+              "age": 47,
+              "invested": 511766,
+              "net_worth": 744265
+            },
+            {
+              "year": 2030,
+              "age": 48,
+              "invested": 575155,
+              "net_worth": 823061
+            },
+            {
+              "year": 2031,
+              "age": 49,
+              "invested": 643949,
+              "net_worth": 897980
+            },
+            {
+              "year": 2032,
+              "age": 50,
+              "invested": 719432,
+              "net_worth": 973134
+            },
+            {
+              "year": 2033,
+              "age": 51,
+              "invested": 783116,
+              "net_worth": 1036216
+            },
+            {
+              "year": 2034,
+              "age": 52,
+              "invested": 853392,
+              "net_worth": 1098166
+            },
+            {
+              "year": 2035,
+              "age": 53,
+              "invested": 905977,
+              "net_worth": 1143861
+            },
+            {
+              "year": 2036,
+              "age": 54,
+              "invested": 961789,
+              "net_worth": 1190179
+            },
+            {
+              "year": 2037,
+              "age": 55,
+              "invested": 1047054,
+              "net_worth": 1255809
+            },
+            {
+              "year": 2038,
+              "age": 56,
+              "invested": 1138687,
+              "net_worth": 1322899
+            },
+            {
+              "year": 2039,
+              "age": 57,
+              "invested": 1261157,
+              "net_worth": 1407737
+            },
+            {
+              "year": 2040,
+              "age": 58,
+              "invested": 1393434,
+              "net_worth": 1494842
+            },
+            {
+              "year": 2041,
+              "age": 59,
+              "invested": 1536258,
+              "net_worth": 1584279
+            },
+            {
+              "year": 2042,
+              "age": 60,
+              "invested": 1690421,
+              "net_worth": 1676637
+            },
+            {
+              "year": 2043,
+              "age": 61,
+              "invested": 1856776,
+              "net_worth": 1771538
+            },
+            {
+              "year": 2044,
+              "age": 62,
+              "invested": 1934173,
+              "net_worth": 1809749
+            },
+            {
+              "year": 2045,
+              "age": 63,
+              "invested": 1835576,
+              "net_worth": 1746980
+            },
+            {
+              "year": 2046,
+              "age": 64,
+              "invested": 1723787,
+              "net_worth": 1681336
+            },
+            {
+              "year": 2047,
+              "age": 65,
+              "invested": 1614522,
+              "net_worth": 1611203
+            },
+            {
+              "year": 2048,
+              "age": 66,
+              "invested": 1500305,
+              "net_worth": 1526847
+            },
+            {
+              "year": 2049,
+              "age": 67,
+              "invested": 1375646,
+              "net_worth": 1441492
+            },
+            {
+              "year": 2050,
+              "age": 68,
+              "invested": 1284987,
+              "net_worth": 1377023
+            },
+            {
+              "year": 2051,
+              "age": 69,
+              "invested": 1235189,
+              "net_worth": 1335028
+            },
+            {
+              "year": 2052,
+              "age": 70,
+              "invested": 1207545,
+              "net_worth": 1305106
+            },
+            {
+              "year": 2053,
+              "age": 71,
+              "invested": 1175881,
+              "net_worth": 1274655
+            },
+            {
+              "year": 2054,
+              "age": 72,
+              "invested": 1137222,
+              "net_worth": 1242503
+            },
+            {
+              "year": 2055,
+              "age": 73,
+              "invested": 1090196,
+              "net_worth": 1208292
+            },
+            {
+              "year": 2056,
+              "age": 74,
+              "invested": 1035474,
+              "net_worth": 1172546
+            },
+            {
+              "year": 2057,
+              "age": 75,
+              "invested": 996992,
+              "net_worth": 1144910
+            },
+            {
+              "year": 2058,
+              "age": 76,
+              "invested": 972892,
+              "net_worth": 1124037
+            },
+            {
+              "year": 2059,
+              "age": 77,
+              "invested": 950404,
+              "net_worth": 1104651
+            },
+            {
+              "year": 2060,
+              "age": 78,
+              "invested": 929780,
+              "net_worth": 1086755
+            },
+            {
+              "year": 2061,
+              "age": 79,
+              "invested": 911295,
+              "net_worth": 1070353
+            },
+            {
+              "year": 2062,
+              "age": 80,
+              "invested": 895251,
+              "net_worth": 1055455
+            },
+            {
+              "year": 2063,
+              "age": 81,
+              "invested": 881977,
+              "net_worth": 1042069
+            },
+            {
+              "year": 2064,
+              "age": 82,
+              "invested": 871834,
+              "net_worth": 1030207
+            },
+            {
+              "year": 2065,
+              "age": 83,
+              "invested": 865214,
+              "net_worth": 1019883
+            },
+            {
+              "year": 2066,
+              "age": 84,
+              "invested": 862546,
+              "net_worth": 1011114
+            },
+            {
+              "year": 2067,
+              "age": 85,
+              "invested": 864297,
+              "net_worth": 1003918
+            },
+            {
+              "year": 2068,
+              "age": 86,
+              "invested": 870975,
+              "net_worth": 998315
+            },
+            {
+              "year": 2069,
+              "age": 87,
+              "invested": 883135,
+              "net_worth": 994330
+            },
+            {
+              "year": 2070,
+              "age": 88,
+              "invested": 901378,
+              "net_worth": 991987
+            },
+            {
+              "year": 2071,
+              "age": 89,
+              "invested": 926360,
+              "net_worth": 991315
+            },
+            {
+              "year": 2072,
+              "age": 90,
+              "invested": 958792,
+              "net_worth": 992344
+            }
+          ],
+          "milestones": [
+            {
+              "year": 2033,
+              "label": "Oliver's college"
+            },
+            {
+              "year": 2035,
+              "label": "Sophia's college"
+            },
+            {
+              "year": 2044,
+              "label": "Emily retires"
+            },
+            {
+              "year": 2044,
+              "label": "Daniel retires"
+            }
+          ],
+          "said": "Your savings dip once you retire and then hold: the plan has the money lasting to 91 with a modest cushion left.",
+          "runs_out_year": null
         },
         {
           "type": "tension",

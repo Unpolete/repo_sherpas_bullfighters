@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { motion, AnimatePresence, MotionConfig } from 'motion/react'
 import { useApi, logEvent } from './shared.jsx'
-import { Worry, How, Tension, Step, Gain, Couple } from './wrapped/cards.jsx'
+import { Worry, How, Years, Tension, Step, Gain, Couple, End } from './wrapped/cards.jsx'
 
 const INK = '#102a2c', MIST = '#f1f3f2'
 // Two settings, not one colour per card: the deep base while the story is about where you stand,
@@ -11,10 +11,12 @@ const DARK = { bg: INK, fg: MIST, dark: true }, LIGHT = { bg: MIST, fg: INK, dar
 const SKY = {
   worry: { ...DARK, card: Worry },
   how: { ...DARK, card: How },
+  years: { ...DARK, card: Years },
   tension: { ...DARK, card: Tension },
   step: { ...LIGHT, card: Step },
   gain: { ...LIGHT, card: Gain },
   couple: { ...LIGHT, card: Couple },
+  end: { ...DARK, card: End }, // the closing summary, back on the deep base
 }
 const button = 'flex min-h-12 flex-1 items-center justify-center rounded-md px-4 text-center font-semibold'
 
@@ -28,7 +30,7 @@ export default function Story() {
   const [sheet, setSheet] = useState(false)
   const swiped = useRef(false)
   if (!data) return null
-  const cards = data.person.cards
+  const cards = [...data.person.cards.filter((c) => SKY[c.type]), { type: 'end' }]
   const card = cards[i]
   const sky = SKY[card.type], Card = sky.card
   // The plan's own text arrives as "- " lines: one list item each.

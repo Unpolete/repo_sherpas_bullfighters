@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence, MotionConfig } from 'motion/react'
-import { useApi, logEvent, ScoreRise, Scale } from './shared.jsx'
+import { useApi, logEvent, ScoreRise, Scale, Ring, Check } from './shared.jsx'
 
 const gainText = (m) => m.score_after > m.score_before
   ? `Takes your health score from ${m.score_before} to ${m.score_after}.`
@@ -98,6 +98,7 @@ export default function Coach() {
   const done = new Set([...events.filter((e) => e.type === 'step_done').map((e) => e.payload?.label), ...justDone])
   const current = moves.find((m) => !done.has(m.title))
   const left = moves.filter((m) => !done.has(m.title)).length
+  const did = moves.length - left
   const markDone = (m) => {
     logEvent(family, person, 'step_done', { label: m.title })
     setJustDone((d) => [...d, m.title])
@@ -107,7 +108,12 @@ export default function Coach() {
   return (
     <MotionConfig reducedMotion="user">
       <main className="relative mx-auto min-h-dvh max-w-md bg-mist px-6 pb-12 pt-10 text-ink">
-        <h1 className="display text-[2.6rem]">{current ? 'Your next step' : 'You did every step in your plan'}</h1>
+        <div className="flex items-start justify-between gap-5">
+          <h1 className="display text-[2.6rem]">{current ? 'Your next step' : 'You did every step in your plan'}</h1>
+          <Ring value={did} max={moves.length} size={64}>
+            <span className="text-center text-xs leading-tight"><span className="display block text-xl tabular-nums">{did}/{moves.length}</span>done</span>
+          </Ring>
+        </div>
         <p className="mt-3 leading-relaxed text-ink/80">
           {current ? `${left} of ${moves.length} ${left === 1 ? 'step' : 'steps'} left, ${data.person.name}.` : 'Your advisor can see it. Talk to them about what comes after.'}
         </p>
@@ -144,20 +150,23 @@ export default function Coach() {
           {cheer && (
             <motion.div role="dialog" aria-label="Step done" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}
               className="fixed inset-0 z-30 mx-auto flex max-w-md flex-col bg-ink px-6 pb-8 pt-16 text-mist">
-              <svg viewBox="0 0 48 48" className="w-12 text-brass" fill="none" aria-hidden>
-                <circle cx="24" cy="24" r="22" stroke="currentColor" strokeWidth="1.5" />
-                <motion.path d="M15 24.5 21.5 31 33.5 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-                  initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.6, delay: 0.2, ease: 'easeOut' }} />
-              </svg>
+              {/* One sequence: the check draws, the ring takes in the step, then the score settles. */}
+              <div className="flex items-center gap-4">
+                <Ring value={did} max={moves.length} from={did - 1} size={72} delay={0.5}>
+                  <Check ring={false} className="w-9 text-brass" delay={0.15} />
+                </Ring>
+                <p className="text-sm leading-snug text-mist/80"><span className="display block text-[1.75rem] tabular-nums text-mist">
+                  <ScoreRise from={did - 1} to={did} delay={0.5} duration={0.9} /> of {moves.length}</span>steps done</p>
+              </div>
               <h2 className="display mt-8 text-[2.4rem]">Done: {(cheer.plain ?? cheer.title).toLowerCase()}</h2>
               <div className="mt-auto">
                 {cheer.score_after > cheer.score_before
                   ? <>
                       <div className="grid grid-cols-2 gap-6 border-t border-mist/20 pt-4">
                         <div><p className="text-sm text-mist/70">Before</p><p className="display mt-1 text-[3.25rem] tabular-nums text-mist/70">{cheer.score_before}</p></div>
-                        <div><p className="text-sm text-mist/70">Now</p><p className="display mt-1 text-[3.25rem] tabular-nums"><ScoreRise from={cheer.score_before} to={cheer.score_after} /></p></div>
+                        <div><p className="text-sm text-mist/70">Now</p><p className="display mt-1 text-[3.25rem] tabular-nums"><ScoreRise from={cheer.score_before} to={cheer.score_after} delay={1.2} /></p></div>
                       </div>
-                      <Scale value={cheer.score_after} from={cheer.score_before} className="mt-5" />
+                      <Scale value={cheer.score_after} from={cheer.score_before} delay={1.2} className="mt-5" />
                       <p className="mt-5 text-sm text-mist/70">Your plan's health score, out of 100</p>
                     </>
                   : <p className="border-t border-mist/20 pt-4 leading-relaxed text-mist/85">This one protects your family. Your plan counts it toward your score together with your other steps.</p>}
