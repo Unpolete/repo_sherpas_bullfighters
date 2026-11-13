@@ -179,24 +179,28 @@
           "band": "strong",
           "pillars": [
             {
-              "name": "Savings and cash flow",
-              "points": "22/30"
+              "name": "Saving and spending",
+              "points": "22/30",
+              "worry": "retirement"
             },
             {
               "name": "Debt",
-              "points": "20/20"
+              "points": "20/20",
+              "worry": "debt"
             },
             {
               "name": "Investments",
               "points": "10/15"
             },
             {
-              "name": "Liquidity and emergency fund",
-              "points": "15/15"
+              "name": "Cash for emergencies",
+              "points": "15/15",
+              "worry": "home"
             },
             {
-              "name": "Insurance and protection",
-              "points": "14/20"
+              "name": "Insurance",
+              "points": "14/20",
+              "worry": "protection"
             }
           ],
           "variants": {
@@ -562,9 +566,9 @@
           "action": "Insure your home. If you already have a policy, tell your advisor so the plan can count it.",
           "effort": "medium",
           "variants": {
-            "college": "It doesn't pay for college. It keeps one bad event at home from eating into the money college depends on.",
+            "college": "It keeps one bad event at home, a fire or a burst pipe, from eating into the savings college payments come from.",
             "home": "It's about the home you own now. The plan has no insurance on record for it, and your house is most of what you own.",
-            "retirement": "It doesn't add to retirement. It stops your home, most of what you own, from being an uninsured risk.",
+            "retirement": "It protects your home, which is most of what you own. Without insurance, one fire or storm could cost the savings retirement depends on.",
             "protection": "The plan has no insurance on record for your home. If you already have it, tell your advisor so the plan is right.",
             "other": "It's the gap in your protection the plan ranks first. Insuring your home lifts your score from 82 to 84."
           }

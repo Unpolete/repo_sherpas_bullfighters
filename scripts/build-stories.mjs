@@ -30,7 +30,7 @@ const plain = (s) => s.replace(/\*\*/g, "").replace(/^-\s*/, "").trim();
 // Hand-picked from each persona's Tensions section; the consequence shown is Sherpas' own text for that tension.
 const TENSIONS = {
   "michael-carter": { t: "T1", kind: "home_vs_retirement", paths: ["The down payment on a home", "Saving for retirement"] },
-  "timothy-melanie-weah": { t: "T3", kind: "cash_vs_card", paths: ["Keeping our cash as it is", "Paying off the credit card"] },
+  "timothy-melanie-weah": { t: "T3", kind: "cash_vs_card", paths: ["Keeping our cash as it is", "Paying down the credit card"] },
   "daniel-emily-johnson": { t: "T5", kind: "college_vs_retirement", paths: ["The kids' college", "Our own retirement"] },
   "samantha-lewis": { t: "T1", kind: "college_vs_retirement", paths: ["The kids' college", "My own retirement"] },
 };
@@ -90,23 +90,23 @@ const PATHS_BY_WORRY = {
   "timothy-melanie-weah": {
     home: [
       ["Keeping the cash for the 2030 move", "You'd keep the cash for the move. The plan still starts with the card: it costs about $3,240 a year in interest, while the cash earns roughly $150."],
-      ["Paying off the credit card", "Your plan agrees: paying down the card comes first, with cash above your reserve, and the move comes later."],
+      ["Paying down the credit card", "Your plan agrees: paying down the card comes first, with cash above your reserve, and the move comes later."],
     ],
     college: [
       ["Starting college savings for the boys", "You'd start on college first. The plan starts with the card: it costs about $3,240 a year in interest, money college could use instead."],
-      ["Paying off the credit card", "Your plan agrees: paying down the card comes first, and what you stop paying in interest can go to college later."],
+      ["Paying down the credit card", "Your plan agrees: paying down the card comes first, and the interest you save is money college could use later."],
     ],
     retirement: [
       ["Keeping the cash as it is", "You'd keep the cash. Your retirement doesn't need it: the plan has income covering 93% of what you'll spend. The card is the costlier problem today."],
-      ["Paying off the credit card", "Your plan agrees: with retirement on track, its first step goes to the card, paid from cash above your reserve."],
+      ["Paying down the credit card", "Your plan agrees: with retirement on track, its first step goes to the card, paid from cash above your reserve."],
     ],
     debt: [
       ["Keeping the cash as a safety net", "You'd keep the cash as your safety net. The plan uses only cash above your emergency reserve for the card, so the safety net stays as it is."],
-      ["Paying off the credit card", "Your plan agrees: part of the card is paid now from cash above your reserve, and the reserve itself stays untouched."],
+      ["Paying down the credit card", "Your plan agrees: part of the card is paid now from cash above your reserve, and the reserve itself stays untouched."],
     ],
     protection: [
       ["More life insurance first", "You'd put the family's cover first. The plan agrees it matters: more life insurance is its very next step, right after the card."],
-      ["Paying off the credit card", "Your plan agrees: the card comes first, using cash you already hold, and more life insurance comes right after."],
+      ["Paying down the credit card", "Your plan agrees: the card comes first, using cash you already hold, and more life insurance comes right after."],
     ],
   },
   // college, home and other keep the default pair: there the plan's own tension is college against retirement.
@@ -178,6 +178,16 @@ export const tensionText = (persona, t) =>
     .replace(/^[^.$]*\bO\d[^.$]*\.\s+/, "")
     .replace(/\s*\((?:[OD]\d\w*(?:,\s*|\s+and\s+)?)+\)/g, "");
 
+// Plain names for the score's pillars, short enough to sit beside a bar, and the worry each one speaks to.
+const PILLAR_SAID = {
+  "Savings and cash flow": { name: "Saving and spending", worry: "retirement" },
+  "Debt": { name: "Debt", worry: "debt" },
+  "Investments": { name: "Investments" },
+  "Liquidity and emergency fund": { name: "Cash for emergencies", worry: "home" },
+  "Insurance and protection": { name: "Insurance", worry: "protection" },
+};
+const sayPillar = (x) => ({ name: PILLAR_SAID[x.pillar]?.name ?? x.pillar, points: x.points_shown_in_app, ...(PILLAR_SAID[x.pillar]?.worry && { worry: PILLAR_SAID[x.pillar].worry }) });
+
 // Plain names for the plan's step titles (score.top_moves[].title): verb first, 2 to 6 words, no digits.
 const PLAIN = {
   "Pay down revolving card": "Pay down the credit card",
@@ -207,9 +217,11 @@ export function facts(fh, person) {
     first_step_plain: plainMove(move),
     score_before: String(move.score_before),
     score_after: String(move.score_after),
-    weakest_pillar: weakest.pillar,
+    weakest_pillar: PILLAR_SAID[weakest.pillar]?.name ?? weakest.pillar,
     weakest_points: weakest.points_shown_in_app,
   };
+  const stepAmount = move.action.match(/\$[\d,]+(?:\.\d+)?[MK]?/)?.[0]; // the first amount in the plan's own action text
+  if (stepAmount) f.first_step_amount = stepAmount;
   if (person.retirement_age) f.retirement_age = String(person.retirement_age);
   const ret = fh.goals.chartGoals.find((g) => g.goalType === "RETIREMENT");
   if (ret) f.retirement_year = year(ret.date);
@@ -395,31 +407,31 @@ export function template(worryList, f, ctx) {
   const step = {
     "Raise mortality coverage": {
       college: "If something happened to you or {{partner}}, life insurance would help pay for college for {{kids}}. It adds no savings, but it protects the plan.",
-      retirement: "It doesn't add to retirement savings. If one of you died, it would help the other keep the family going without spending retirement money.",
-      debt: "It doesn't pay down the card. If one of you died, the mortgage, the card and the other debts wouldn't fall on one income.",
+      retirement: "It protects the retirement you'll build: if one of you died, the other could keep the family going without spending retirement savings.",
+      debt: "It keeps your debts from landing on one income: if one of you died, life insurance would help cover the mortgage and the card.",
       protection: "This goes straight at your worry: more life insurance toward the gap the plan found, and it takes little effort.",
       other: "Protection is the weakest part of your plan, and this step takes little effort. It lifts your score from {{score_before}} to {{score_after}}.",
     },
     "Add umbrella cover": {
-      home: "It doesn't help with the down payment. It protects the savings you're building for the home if someone sues you.",
-      retirement: "It doesn't add to retirement. It keeps a lawsuit from reaching the savings you're counting on later, and it takes little effort.",
-      debt: "It doesn't touch the card. Your plan ranks it first because it takes little effort and shields what you've built.",
+      home: "It guards the cash you are building toward the home: if someone sues you for more than your other insurance covers, the umbrella pays.",
+      retirement: "It keeps a lawsuit from reaching the savings your retirement depends on. The bigger retirement step, taking less out once you retire, comes after.",
+      debt: "It protects what you've saved from a lawsuit, and it takes little effort, so it can go first while you keep paying the card down.",
       protection: "This is the cover you don't have yet: it pays when someone sues you for more than your other insurance covers.",
       other: "It's the easiest step on your list. It protects your savings from a lawsuit and lifts your score from {{score_before}} to {{score_after}}.",
     },
     "Close a coverage gap": {
       home: "It's about the home you own now. The plan has no insurance on record for it, and your house is most of what you own.",
-      college: "It doesn't pay for college. It keeps one bad event at home from eating into the money college depends on.",
-      retirement: "It doesn't add to retirement. It stops your home, most of what you own, from being an uninsured risk.",
+      college: "It keeps one bad event at home, a fire or a burst pipe, from eating into the savings college payments come from.",
+      retirement: "It protects your home, which is most of what you own. Without insurance, one fire or storm could cost the savings retirement depends on.",
       protection: "The plan has no insurance on record for your home. If you already have it, tell your advisor so the plan is right.",
       other: "It's the gap in your protection the plan ranks first. Insuring your home lifts your score from {{score_before}} to {{score_after}}.",
     },
     "Pay down revolving card": {
-      home: "It uses part of the cash above your reserve, not the reserve itself, and stops interest eating money the move could use.",
+      home: "It lowers what the card costs you each month, using cash above your reserve, so more is left for the {{home_year}} move.",
       college: "Every month of card interest is money that could go to college for {{kids}}. Paying the card down frees some of it.",
-      retirement: "This works on what holds the plan back instead: the card at {{card_rate}} while cash sits idle in the bank.",
-      debt: "This goes straight at your worry: pay down part of the card from the cash you already hold.",
-      protection: "Paying down the card removes one of two limits on your score. The other is thin life insurance, the plan's very next step.",
+      retirement: "It puts idle cash to work on a card charging {{card_rate}}. Your retirement is already covered in the plan, so this can come first.",
+      debt: "This goes straight at your worry: {{first_step_amount}} of the {{card_balance}} you owe, paid from cash you already hold.",
+      protection: "It clears the way for your cover: the card is one of two things holding your plan back, and more life insurance comes right after.",
       other: "It uses cash you already have, and it lifts your score from {{score_before}} to {{score_after}} by removing one of the limits holding it down.",
     },
   }[f.first_step] ?? {};
@@ -486,9 +498,9 @@ async function aiTexts(fh, persona, f, worryList) {
     `You write the cards of a short phone story that walks one person through their family's existing financial plan from Sherpas. The reader is a parent who knows little about finance and may be anxious about money. You explain the plan; you never add advice or promise outcomes the plan does not state.`,
     `Person: ${f.name}. What motivates them (from the plan, low confidence): ${anchor}.`,
     `Voice: talk to ${f.name} in the second person, in short sentences and words they would use at the kitchen table. Start from the worry they picked, then say what the plan shows about it. Say hard news plainly, next to what they can do. No jargon (say "life insurance", not "mortality coverage"; say what umbrella insurance protects). No exclamation marks, no cheerleading, no alarm. No openers like "Here is" and no closing line that repeats the point. Each worry gets its own sentences: never reuse a sentence across worries.`,
-    `If the first step ({{first_step_plain}}) does not address a worry directly, say what it does do instead; do not pretend.`,
+    `If the first step ({{first_step_plain}}) does not address a worry directly, open with what it protects or does for that worry; do not pretend, and never open a text with what the step does not do. When a step pays only part of a debt, say "part of" or give the amount; never say it pays the debt off.`,
     ...(ownsHome(fh) ? [`They already own the home they live in: the planned home purchase is a move to a new home, not a first home.`] : []),
-    `Tone examples (other families, do not copy their figures):\n- how_text: "As the plan stands, your savings last until about {{runs_out_age}}, and the plan runs to {{plan_end_age}}. Your retirement income covers {{income_share}} of what you'll spend; savings carry the rest."\n- step_why: "It doesn't add to retirement. It keeps a lawsuit from reaching the savings you're counting on later, and it takes little effort."`,
+    `Tone examples (other families, do not copy their figures):\n- how_text: "As the plan stands, your savings last until about {{runs_out_age}}, and the plan runs to {{plan_end_age}}. Your retirement income covers {{income_share}} of what you'll spend; savings carry the rest."\n- step_why: "It keeps a lawsuit from reaching the savings your retirement depends on, and it takes little effort."`,
     `STRICT RULE: never write a digit. For any figure, name or amount, use only these placeholders, written as {{key}}:`,
     JSON.stringify(f, null, 1),
     `Plan summary (context only, do not quote its numbers):\n${fh.narrative.summary_main}`,
@@ -538,7 +550,7 @@ function impact(m, fh) {
   const home = (fh.key_metrics?.netWorthStatement?.assets?.items ?? []).find((i) => i.name === "Real estate")?.total;
   switch (m.title) {
     case "Pay down revolving card":
-      return first && card ? { amount: usd(Number(first.replace(/[$,]/g, "")) * card.interest_rate), text: "less paid in card interest each year", basis: `${first} paid off a card at ${Math.round(card.interest_rate * 1000) / 10}%` } : null;
+      return first && card ? { amount: usd(Number(first.replace(/[$,]/g, "")) * card.interest_rate), text: "less paid in card interest each year", basis: `${first} paid toward a card at ${Math.round(card.interest_rate * 1000) / 10}%` } : null;
     case "Raise mortality coverage": case "Add life cover":
       return first ? { amount: first, text: fh.case.household.some((x) => x.role === "child") ? "more life insurance, paid to your family if one of you dies" : "more life insurance, paid out if you die" } : null;
     case "Add umbrella cover":
@@ -646,7 +658,7 @@ export async function buildStory(id) {
         { type: "worry", title: `${p.first_name}, what keeps you up at night?`, options: worryList },
         {
           type: "how", title: "Where you stand", score: score.published_score, band: score.band,
-          pillars: score.pillars.map((x) => ({ name: x.pillar, points: x.points_shown_in_app })),
+          pillars: score.pillars.map(sayPillar),
           variants: Object.fromEntries(Object.keys(how).map((w) => [w, { headline: head[w], text: how[w] }])),
           detail: fh.narrative.summary_main,
         },
