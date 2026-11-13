@@ -1,5 +1,5 @@
 // Builds stories/<family>.json from cases/: one Wrapped per adult, with a text variant per worry.
-// Run: node scripts/build-stories.mjs          (uses the AI proxy when TEAM_KEY is in .env)
+// Run: node scripts/build-stories.mjs          (uses the AI when GOOGLE_API_KEY or TEAM_KEY is in .env)
 //      node scripts/build-stories.mjs --mock   (no AI call: fixed templates, same checks)
 //
 // Rule that keeps figures honest: the AI writes text with {{placeholders}} only, never digits.
@@ -12,9 +12,10 @@ const ROOT = new URL("../", import.meta.url);
 const CASES = new URL("cases/", ROOT);
 const OUT = new URL("stories/", ROOT);
 try { process.loadEnvFile(new URL(".env", ROOT).pathname); } catch {}
-const MOCK = process.argv.includes("--mock") || !process.env.TEAM_KEY;
-const PROXY = (process.env.LLM_PROXY_URL || "https://llm-hackathon.sherpaswealth.com").replace(/\/$/, "");
-const MODEL = process.env.STORY_MODEL || "gpt-5-mini";
+import { llm } from "../server/llm.mjs";
+const AI = llm();
+const MOCK = process.argv.includes("--mock") || !AI;
+const MODEL = process.env.STORY_MODEL || AI?.model;
 
 const usd = (n) => "$" + Math.round(n).toLocaleString("en-US");
 const year = (d) => d.slice(0, 4);
@@ -33,6 +34,54 @@ const TENSIONS = {
   "daniel-emily-johnson": { t: "T5", kind: "college_vs_retirement", paths: ["The kids' college", "Our own retirement"] },
   "samantha-lewis": { t: "T1", kind: "college_vs_retirement", paths: ["The kids' college", "My own retirement"] },
 };
+// The plan's own tension, said to the person: same facts and figures as persona.md, in the second person and
+// plain words. Checked below: every figure here must appear in the persona's tension line.
+const TENSION_SAID = {
+  "michael-carter": "The $113,300 down payment and your retirement saving draw on the same money, and you have $30,000 in cash for it. So the plan pays for the home mostly from your investments, which leaves less to carry you after you stop working.",
+  "timothy-melanie-weah": "You carry $18,000 on a card at 18% while your cash sits well above your emergency reserve. The card costs about $3,240 a year in interest; the cash earns roughly $150 a year.",
+  "daniel-emily-johnson": "You put $8,000 a year into the college plan and nothing into retirement, although retirement is the bigger gap of the two.",
+  "samantha-lewis": "Your savings go to taxable and cash accounts, and your retirement accounts hold $0. The $98,838 still needed for college, savings that run out at 73 and a $6,418 yearly shortfall all compete for the same money, and the 2030 home adds one more call on it. College payments have already started.",
+};
+// Each step's action in everyday words, keyed by the plan's own action text. Same figures as the plan (checked below).
+const ACTION_SAID = {
+  "Add $1M of umbrella to raise the liability shield": "Add $1M of umbrella insurance. It pays if someone sues you for more than your home or car insurance covers.",
+  "Cutting withdrawals to $10,300/year (6.0%) reaches the sustainable band": "Plan to take out $10,300 a year (6.0%) from your investments in retirement, a pace the plan rates as sustainable.",
+  "Move the invested mix from 74% to 88% growth (glide 98%) for the next horizon-fit band — about $19,900 of the invested book": "Move about $19,900 so that 88% of your investments are in stocks instead of 74%, closer to the mix the plan suggests for your age.",
+  "Pay $6,800 on the 18% card from cash to remove high revolving exposure and clear the gate": "Pay $6,800 off the 18% card from your cash. That is the step holding your score back the most.",
+  "Add $235,000 of life cover to raise the mortality ratio and clear the gate": "Add $235,000 of life insurance, so your family is better covered if one of you dies.",
+  "Add $1,166,000 of life cover to reach the next mortality-coverage anchor": "Add $1,166,000 of life insurance between you, so the family is covered if one of you dies.",
+  "Redirect $15,032/year of free cash flow into savings to raise retirement-directed savings toward the next band": "Put the $15,032 a year you have left over into retirement savings.",
+  "Add homeowners insurance on Primary home so coverage integrity clears that gap": "Insure your home. If you already have a policy, tell your advisor so the plan can count it.",
+  "Bring VTI from 39% to 25% of investable for the next concentration band — about $58,300 of that line": "Move about $58,300 out of VTI so it is 25% of your investments instead of 39%, spreading the risk.",
+  "Move the invested mix from 85% to 80% growth (glide 80%) for the next horizon-fit band — about $17,100 of the invested book": "Move about $17,100 out of stocks, so they are 80% of your investments instead of 85%.",
+};
+const sayAction = (a) => {
+  const said = ACTION_SAID[a];
+  if (said) for (const n of figures(said)) assert.ok(figures(a).includes(n), `"${n}" in ACTION_SAID is not in "${a}"`);
+  return said ?? a;
+};
+// What the plan answers to each path the person can pick on the tension card, in the order of TENSIONS.paths.
+// It is shown on the step card, so the choice changes what comes next. Figures are checked against the plan below.
+const PATH_SAID = {
+  "michael-carter": [
+    "You'd put the home first. The plan's first step doesn't buy it, but it keeps a lawsuit from reaching the $30,000 you have saved toward it.",
+    "You'd put retirement first. The step that helps it most comes later in your plan: taking less out of your investments, which lifts your score from 26 to 62.",
+  ],
+  "timothy-melanie-weah": [
+    "You'd rather keep the cash. The plan still starts with the card, because it costs about $3,240 a year in interest while the cash earns roughly $150.",
+    "Your plan agrees: paying down the card comes first, using cash you already hold.",
+  ],
+  "daniel-emily-johnson": [
+    "You'd put college first. Life insurance is what keeps college paid for if one of you dies, so this step protects that choice.",
+    "Your plan agrees that retirement is the bigger gap. Its first step protects the family, and putting the $15,032 a year you have left over into retirement comes next.",
+  ],
+  "samantha-lewis": [
+    "You'd put college first, and the payments have already started. Insuring your home protects the savings those payments come from.",
+    "You'd put retirement first, where your plan sees the biggest risk: savings that run out at 73. Insuring your home protects the savings retirement depends on.",
+  ],
+};
+const figures = (t) => (t.match(/\$?\d[\d,]*(\.\d+)?%?/g) || []).map((n) => n.replace(/[$,%]/g, ""));
+
 // A tension line of persona.md as readable text: no markdown, no T1/O2 codes, figures untouched.
 export const tensionText = (persona, t) =>
   plain(section(persona, "Tensions").split("\n").find((l) => l.includes(`**${t}`)) || "")
@@ -307,9 +356,10 @@ async function aiTexts(fh, persona, f, worryList) {
     `Return JSON: an object with one key per worry id below. Each value is {"how_headline": max 8 words, "how_text": max 35 words, "tension_text": max 40 words about the two competing uses of the same money, "step_why": max 25 words on why {{first_step_plain}} helps with this worry}. Open each card from the angle of that worry. When the score is low, do not lead the headline with it.`,
     `Worries: ${JSON.stringify(worryList.map((w) => ({ id: w.id, label: w.label })))}`,
   ].join("\n\n");
-  const r = await fetch(`${PROXY}/v1/chat/completions`, {
+  const r = await fetch(AI.url, {
+    signal: AbortSignal.timeout(90_000),
     method: "POST",
-    headers: { "content-type": "application/json", authorization: `Bearer ${process.env.TEAM_KEY}` },
+    headers: { "content-type": "application/json", authorization: `Bearer ${AI.key}` },
     body: JSON.stringify({ model: MODEL, response_format: { type: "json_object" }, messages: [{ role: "user", content: prompt }] }),
   });
   if (!r.ok) throw new Error(`proxy ${r.status}: ${(await r.text()).slice(0, 200)}`);
@@ -347,7 +397,9 @@ export async function buildStory(id) {
   const worryList = worries(fh);
   const tension = TENSIONS[id] ?? { t: "T1", paths: ["One goal", "The other goal"] };
   const ctx = { kind: tension.kind, planYear: fh.projections.yearly[0].year };
-  const t1 = tensionText(persona, tension.t);
+  const source = tensionText(persona, tension.t);
+  const t1 = TENSION_SAID[id] ?? source;
+  for (const n of figures(t1)) assert.ok(figures(source).includes(n), `${id}: "${n}" in TENSION_SAID is not in the plan's tension`);
   let rejected = 0;
 
   const people = [];
@@ -380,9 +432,14 @@ export async function buildStory(id) {
         },
         {
           type: "tension", title: "Same money, two jobs", variants: by("tension_text"), detail: t1,
-          paths: tension.paths.map((label, k) => ({ id: "ab"[k], label })),
+          paths: tension.paths.map((label, k) => {
+            const said = PATH_SAID[id]?.[k];
+            const known = figures(persona + JSON.stringify(score.top_moves.map((m) => [m.score_before, m.score_after])) + fh.narrative.summary_main);
+            for (const n of figures(said ?? "")) assert.ok(known.includes(n), `${id}: "${n}" in PATH_SAID is not in the plan`);
+            return { id: "ab"[k], label, ...(said && { said }) };
+          }),
         },
-        { type: "step", title: "Where to start", move: move.title, move_plain: plainMove(move), action: move.action, effort: move.effort, variants: by("step_why") },
+        { type: "step", title: "Where to start", move: move.title, move_plain: plainMove(move), action: sayAction(move.action), effort: move.effort, variants: by("step_why") },
         { type: "gain", title: "What that step changes", score_before: move.score_before, score_after: move.score_after },
       ],
     });
@@ -399,7 +456,7 @@ export async function buildStory(id) {
       id, household: adults.map((a) => a.first_name).join(" & "),
       kids: fh.case.household.filter((p) => p.role === "child").map((k) => ({ name: k.first_name, age: k.age })),
       city: `${fh.case.city}, ${fh.case.state}`, score: score.published_score, band: score.band,
-      moves: score.top_moves.map((m) => ({ title: m.title, plain: plainMove(m), action: m.action, score_before: m.score_before, score_after: m.score_after })),
+      moves: score.top_moves.map((m) => ({ title: m.title, plain: plainMove(m), action: sayAction(m.action), score_before: m.score_before, score_after: m.score_after })),
       people,
     },
     rejected,
@@ -418,7 +475,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     "The card costs $3,240 a year.",
   );
 
-  console.log(MOCK ? "Mode: mock (no AI call)" : `Mode: AI (${MODEL} via proxy)`);
+  console.log(MOCK ? "Mode: mock (no AI call)" : `Mode: AI (${MODEL} via ${AI.name})`);
   mkdirSync(OUT, { recursive: true });
   for (const id of readdirSync(CASES).filter((d) => !d.startsWith("."))) {
     const { story: s, rejected } = await buildStory(id);

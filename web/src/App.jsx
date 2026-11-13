@@ -9,19 +9,19 @@ function Home() {
   const families = useApi('/api/families')
   if (!families) return null
   return (
-    <main className="mx-auto max-w-md px-5 py-10">
-      <h1 className="display text-5xl">Your financial story</h1>
-      <p className="mt-3 text-lg opacity-80">Pick who you are to open your plan.</p>
-      <ul className="mt-8 divide-y divide-paper/15 border-y border-paper/15">
+    <main className="mx-auto max-w-md px-6 pb-12 pt-14">
+      <h1 className="display text-[3rem]">Your financial story</h1>
+      <p className="mt-3 leading-relaxed text-mist/80">Pick who you are to open your plan.</p>
+      <ul className="mt-10 divide-y divide-mist/20 border-y border-mist/20">
         {families.map((f) => (
-          <li key={f.id} className="py-5">
-            <p className="text-xl font-semibold">{f.household}</p>
-            <p className="opacity-70">{f.city}</p>
-            <div className="mt-3 flex flex-wrap gap-2">
+          <li key={f.id} className="py-6">
+            <p className="display text-[1.6rem]">{f.household}</p>
+            <p className="mt-0.5 text-sm text-mist/70">{f.city}</p>
+            <div className="mt-4 flex flex-wrap gap-2">
               {f.people.map((p) => (
-                <Link key={p.id} to={`/f/${f.id}/${p.id}`} className="rounded-full bg-paper px-4 py-2 font-semibold text-midnight">I'm {p.name}</Link>
+                <Link key={p.id} to={`/f/${f.id}/${p.id}`} className="inline-flex min-h-11 items-center rounded-md bg-mist px-4 font-semibold text-ink">I'm {p.name}</Link>
               ))}
-              <Link to={`/advisor/${f.id}`} className="rounded-full border border-paper/40 px-4 py-2">I'm their advisor</Link>
+              <Link to={`/advisor/${f.id}`} className="inline-flex min-h-11 items-center rounded-md border border-mist/40 px-4">I'm their advisor</Link>
             </div>
           </li>
         ))}

@@ -18,21 +18,21 @@
     {
       "title": "Pay down revolving card",
       "plain": "Pay down the credit card",
-      "action": "Pay $6,800 on the 18% card from cash to remove high revolving exposure and clear the gate",
+      "action": "Pay $6,800 off the 18% card from your cash. That is the step holding your score back the most.",
       "score_before": 60,
       "score_after": 62
     },
     {
       "title": "Add life cover",
       "plain": "Get more life insurance",
-      "action": "Add $235,000 of life cover to raise the mortality ratio and clear the gate",
+      "action": "Add $235,000 of life insurance, so your family is better covered if one of you dies.",
       "score_before": 60,
       "score_after": 60
     },
     {
       "title": "Add umbrella cover",
       "plain": "Add umbrella insurance against lawsuits",
-      "action": "Add $1M of umbrella to raise the liability shield",
+      "action": "Add $1M of umbrella insurance. It pays if someone sues you for more than your home or car insurance covers.",
       "score_before": 60,
       "score_after": 60
     }
@@ -141,15 +141,17 @@
             "protection": "The same spare cash could pay down the card or pay for more cover. Your plan puts the card first and more life insurance right after it.",
             "other": "You hold $150,800 in cash and owe $18,000 on the card. Keeping all the cash feels safe, yet the card costs far more than the cash earns."
           },
-          "detail": "An 18% card balance is carried while accessible cash far exceeds the reserve. The card costs about $3,240 a year in interest (18% of $18,000), against roughly $150 a year earned on the cash.",
+          "detail": "You carry $18,000 on a card at 18% while your cash sits well above your emergency reserve. The card costs about $3,240 a year in interest; the cash earns roughly $150 a year.",
           "paths": [
             {
               "id": "a",
-              "label": "Keeping our cash as it is"
+              "label": "Keeping our cash as it is",
+              "said": "You'd rather keep the cash. The plan still starts with the card, because it costs about $3,240 a year in interest while the cash earns roughly $150."
             },
             {
               "id": "b",
-              "label": "Paying off the credit card"
+              "label": "Paying off the credit card",
+              "said": "Your plan agrees: paying down the card comes first, using cash you already hold."
             }
           ]
         },
@@ -158,7 +160,7 @@
           "title": "Where to start",
           "move": "Pay down revolving card",
           "move_plain": "Pay down the credit card",
-          "action": "Pay $6,800 on the 18% card from cash to remove high revolving exposure and clear the gate",
+          "action": "Pay $6,800 off the 18% card from your cash. That is the step holding your score back the most.",
           "effort": "medium",
           "variants": {
             "home": "It uses part of the cash above your reserve, not the reserve itself, and stops interest eating money the home could use.",
@@ -296,15 +298,17 @@
             "protection": "The same spare cash could pay down the card or pay for more cover. Your plan puts the card first and more life insurance right after it.",
             "other": "You hold $150,800 in cash and owe $18,000 on the card. Keeping all the cash feels safe, yet the card costs far more than the cash earns."
           },
-          "detail": "An 18% card balance is carried while accessible cash far exceeds the reserve. The card costs about $3,240 a year in interest (18% of $18,000), against roughly $150 a year earned on the cash.",
+          "detail": "You carry $18,000 on a card at 18% while your cash sits well above your emergency reserve. The card costs about $3,240 a year in interest; the cash earns roughly $150 a year.",
           "paths": [
             {
               "id": "a",
-              "label": "Keeping our cash as it is"
+              "label": "Keeping our cash as it is",
+              "said": "You'd rather keep the cash. The plan still starts with the card, because it costs about $3,240 a year in interest while the cash earns roughly $150."
             },
             {
               "id": "b",
-              "label": "Paying off the credit card"
+              "label": "Paying off the credit card",
+              "said": "Your plan agrees: paying down the card comes first, using cash you already hold."
             }
           ]
         },
@@ -313,7 +317,7 @@
           "title": "Where to start",
           "move": "Pay down revolving card",
           "move_plain": "Pay down the credit card",
-          "action": "Pay $6,800 on the 18% card from cash to remove high revolving exposure and clear the gate",
+          "action": "Pay $6,800 off the 18% card from your cash. That is the step holding your score back the most.",
           "effort": "medium",
           "variants": {
             "home": "It uses part of the cash above your reserve, not the reserve itself, and stops interest eating money the home could use.",

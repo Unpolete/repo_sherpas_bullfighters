@@ -18,21 +18,21 @@
     {
       "title": "Close a coverage gap",
       "plain": "Insure your home",
-      "action": "Add homeowners insurance on Primary home so coverage integrity clears that gap",
+      "action": "Insure your home. If you already have a policy, tell your advisor so the plan can count it.",
       "score_before": 82,
       "score_after": 84
     },
     {
       "title": "Reduce single-name concentration",
       "plain": "Rely less on one fund",
-      "action": "Bring VTI from 39% to 25% of investable for the next concentration band — about $58,300 of that line",
+      "action": "Move about $58,300 out of VTI so it is 25% of your investments instead of 39%, spreading the risk.",
       "score_before": 82,
       "score_after": 83
     },
     {
       "title": "Reduce growth allocation toward glide",
       "plain": "Shift some investments out of stocks",
-      "action": "Move the invested mix from 85% to 80% growth (glide 80%) for the next horizon-fit band — about $17,100 of the invested book",
+      "action": "Move about $17,100 out of stocks, so they are 80% of your investments instead of 85%.",
       "score_before": 82,
       "score_after": 83
     }
@@ -132,15 +132,17 @@
             "protection": "Your cover is in place, so it isn't competing for money. The choice is between college for Ethan and Ava and saving for your own retirement.",
             "other": "You save a lot, but none of it is aimed at retirement yet. College for Ethan and Ava is due now, retirement later, and both draw on the same savings."
           },
-          "detail": "Retirement shortfall, college funding and negative cash flow. Her savings go to taxable and cash accounts while retirement accounts hold $0. The $98,838 college gap, the age 73 depletion and the $6,418 yearly shortfall compete for the same dollars, and the 2030 home purchase adds another call on cash. Urgency is high because college payments are under way.",
+          "detail": "Your savings go to taxable and cash accounts, and your retirement accounts hold $0. The $98,838 still needed for college, savings that run out at 73 and a $6,418 yearly shortfall all compete for the same money, and the 2030 home adds one more call on it. College payments have already started.",
           "paths": [
             {
               "id": "a",
-              "label": "The kids' college"
+              "label": "The kids' college",
+              "said": "You'd put college first, and the payments have already started. Insuring your home protects the savings those payments come from."
             },
             {
               "id": "b",
-              "label": "My own retirement"
+              "label": "My own retirement",
+              "said": "You'd put retirement first, where your plan sees the biggest risk: savings that run out at 73. Insuring your home protects the savings retirement depends on."
             }
           ]
         },
@@ -149,7 +151,7 @@
           "title": "Where to start",
           "move": "Close a coverage gap",
           "move_plain": "Insure your home",
-          "action": "Add homeowners insurance on Primary home so coverage integrity clears that gap",
+          "action": "Insure your home. If you already have a policy, tell your advisor so the plan can count it.",
           "effort": "medium",
           "variants": {
             "college": "It doesn't pay for college. It keeps one bad event at home from eating into the money college depends on.",

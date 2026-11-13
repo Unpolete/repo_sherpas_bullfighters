@@ -3,8 +3,7 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 
 const ROOT = new URL("../", import.meta.url);
-const PROXY = () => (process.env.LLM_PROXY_URL || "https://llm-hackathon.sherpaswealth.com").replace(/\/$/, "");
-const MODEL = process.env.COACH_MODEL || "gpt-5-mini";
+import { llm } from "./llm.mjs";
 export const ADVISOR_FALLBACK = "I can't find that in your plan, so I won't guess. This is a good one to raise with your advisor.";
 
 // What the Coach may talk about: the plan's written analysis, its goals, its recommended steps,
@@ -52,6 +51,8 @@ export async function coachReply({ family, person, name, about, message, events,
     `Rules:`,
     `- Use only the plan below. Every figure you write must be copied exactly from it. Never calculate, estimate or round a new number.`,
     `- Do not give new advice, recommend products or change the plan. You explain; their advisor decides.`,
+    `- Say plan terms in everyday words (for example "umbrella insurance, which covers you if someone sues you", not "liability shield").`,
+    `- Never offer to do something yourself (book a meeting, review a budget, send a reminder): you can only explain. A next thing is something they can do.`,
     `- If they ask for something the plan does not answer, a personal decision (what to buy, sell, or choose), or anything legal or tax specific, start your reply with [ADVISOR] and say briefly that this is one for their advisor.`,
     channel === "whatsapp"
       ? `- This is a WhatsApp message: at most 45 words, plain text. Do not write any dollar amount; say that the figures are in their plan in the app.`
@@ -63,15 +64,19 @@ export async function coachReply({ family, person, name, about, message, events,
   const history = mine.filter((e) => e.type === "chat_user" || e.type === "chat_coach").slice(-10)
     .map((e) => ({ role: e.type === "chat_user" ? "user" : "assistant", content: e.payload?.label ?? "" }));
 
-  const r = await fetch(`${PROXY()}/v1/chat/completions`, {
+  const ai = llm();
+  if (!ai) throw new Error("no AI key in .env");
+  const r = await fetch(ai.url, {
+    signal: AbortSignal.timeout(30_000), // a busy model must not leave the chat hanging
     method: "POST",
-    headers: { "content-type": "application/json", authorization: `Bearer ${process.env.TEAM_KEY}` },
-    body: JSON.stringify({ model: MODEL, messages: [{ role: "system", content: system }, ...history, { role: "user", content: message }] }),
+    headers: { "content-type": "application/json", authorization: `Bearer ${ai.key}` },
+    body: JSON.stringify({ model: process.env.COACH_MODEL || ai.model, messages: [{ role: "system", content: system }, ...history, { role: "user", content: message }] }),
   });
   if (!r.ok) throw new Error(`proxy ${r.status}`);
   let reply = ((await r.json()).choices?.[0]?.message?.content ?? "").trim();
-  let advisor = reply.startsWith("[ADVISOR]");
-  reply = reply.replace(/^\[ADVISOR\]\s*/, "");
+  // the model may put the marker anywhere: any occurrence counts, and none is shown
+  let advisor = /\[ADVISOR\]/i.test(reply);
+  reply = reply.replace(/\s*\[ADVISOR\]\s*/gi, " ").trim();
   const invented = inventedFigures(reply, `${context} ${memory} ${message}`);
   if (!reply || invented.length) {
     if (invented.length) console.warn(`coach: dropped a reply with figures not in the plan: ${invented.join(", ")}`);
