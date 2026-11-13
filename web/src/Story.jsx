@@ -23,6 +23,12 @@ const SKY = {
   end: { ...DARK, card: End }, // the closing summary, back on the deep base
 }
 const button = 'flex min-h-12 flex-1 items-center justify-center rounded-md px-4 text-center font-semibold'
+const tab = 'flex min-h-24 flex-col items-center justify-center gap-1 rounded-md border border-ink/25 px-2 py-3 text-center font-semibold leading-tight'
+// Small drawn marks for the three ways in: a page, a voice, a speech bubble.
+const mark = { viewBox: '0 0 24 24', className: 'mb-1 size-6', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }
+const Doc = () => <svg {...mark}><path d="M7 3h7l4 4v14H7z" /><path d="M14 3v4h4M10 12h5M10 16h5" /></svg>
+const Wave = () => <svg {...mark}><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2" /></svg>
+const Bubble = () => <svg {...mark}><path d="M4 5h16v11H9l-5 4z" /></svg>
 
 // Part 1: the Wrapped. Tap the right side for the next card, the left side to go back, swipe up for more detail.
 export default function Story() {
@@ -42,6 +48,9 @@ export default function Story() {
   const detail = card.type === 'gain' ? data.family.moves
     : card.type === 'worth' ? [...card.own.map((g) => ({ ...g, owe: false })), ...card.owe.map((g) => ({ ...g, owe: true }))]
     : card.type !== 'tension' && card.detail ? card.detail.split(/^- /m).map((s) => s.trim()).filter(Boolean) : null
+  // Swipe up to go deeper, from any card but the question: the plan's detail when the card has one,
+  // and always the three ways in: the full PDF, the plan explained out loud, and the written Coach.
+  const deeper = card.type !== 'worry'
   const go = (d) => {
     if (swiped.current) return void (swiped.current = false) // a swipe ends in a click on the tap zone: ignore it
     setI((n) => Math.min(cards.length - 1, Math.max(0, n + d)))
@@ -50,7 +59,7 @@ export default function Story() {
     if (Math.abs(info.offset.y) < 60 || Math.abs(info.offset.y) < Math.abs(info.offset.x)) return
     swiped.current = true
     setTimeout(() => (swiped.current = false), 300)
-    if (detail) setSheet(info.offset.y < 0)
+    if (deeper) setSheet(info.offset.y < 0)
   }
 
   return (
@@ -76,18 +85,27 @@ export default function Story() {
         </>}
 
         <div className="relative z-10 mt-5 flex gap-3 empty:hidden">
-          {detail && <button onClick={() => setSheet(true)} className={`${button} border border-current/40 ${i === cards.length - 1 ? 'flex-none' : ''}`}>See the detail</button>}
+          {deeper && <button onClick={() => setSheet(true)} className={`${button} border border-current/40 ${i === cards.length - 1 ? 'flex-none' : ''}`}>Go deeper</button>}
           {i === cards.length - 1 && <Link to={`/f/${family}/${person}/coach`} className={`${button} ${sky.dark ? 'bg-brass text-ink' : 'bg-ink text-mist'}`}>Start with this step</Link>}
         </div>
 
         <AnimatePresence>
-          {sheet && detail && <>
+          {sheet && deeper && <>
             <motion.button key="scrim" aria-label="Close the detail" onClick={() => setSheet(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               className="absolute inset-0 z-20 bg-ink/55" />
             <motion.div key="sheet" role="dialog" aria-label="Detail from your plan" initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'tween', duration: 0.3 }}
               className="absolute inset-x-0 bottom-0 z-20 max-h-[80%] overflow-y-auto rounded-t-xl bg-white px-6 pb-8 pt-3 text-ink">
               <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-ink/20" aria-hidden />
-              <h2 className="display text-[1.75rem]">{card.type === 'gain' ? 'Every step in your plan' : card.type === 'worth' ? 'Everything in your plan' : 'From your plan'}</h2>
+              {/* the three ways to go deeper, as tabs that open each mode */}
+              <nav aria-label="Go deeper" className="grid grid-cols-3 gap-2">
+                {data.family.report
+                  ? <a href={`/api/report/${family}`} target="_blank" rel="noreferrer" className={tab}><Doc />Full plan<span className="text-xs font-normal text-ink/70">PDF</span></a>
+                  : <span className={`${tab} opacity-50`} aria-disabled="true"><Doc />Full plan<span className="text-xs font-normal text-ink/70">Not available</span></span>}
+                <Link to={`/f/${family}/${person}/voice?about=${card.type}`} className={`${tab} border-brass bg-brass/15`}><Wave />Listen<span className="text-xs font-normal text-ink/70">Explained aloud</span></Link>
+                <Link to={`/f/${family}/${person}/coach?about=${card.type}`} className={tab}><Bubble />Chat<span className="text-xs font-normal text-ink/70">Ask in writing</span></Link>
+              </nav>
+              {detail && <>
+              <h2 className="display mt-7 text-[1.75rem]">{card.type === 'gain' ? 'Every step in your plan' : card.type === 'worth' ? 'Everything in your plan' : 'From your plan'}</h2>
               {card.type === 'worth'
                 ? [false, true].map((owe) => detail.some((g) => g.owe === owe) && (
                   <section key={String(owe)} className="mt-5">
@@ -110,10 +128,8 @@ export default function Story() {
                   </li>
                 ))}</ol>
                 : <ul className="mt-4 space-y-3 text-[0.9375rem] leading-relaxed">{detail.map((d) => <li key={d} className="border-l-2 border-ink/15 pl-3">{d}</li>)}</ul>}
-              <div className="mt-6 flex gap-3">
-                <Link to={`/f/${family}/${person}/coach?about=${card.type}`} className={`${button} bg-ink text-mist`}>Ask your Coach about this</Link>
-                <button onClick={() => setSheet(false)} className="min-h-12 rounded-md border border-ink/40 px-5 font-semibold">Close</button>
-              </div>
+              </>}
+              <button onClick={() => setSheet(false)} className="mt-6 min-h-12 w-full rounded-md border border-ink/40 px-5 font-semibold">Close</button>
             </motion.div>
           </>}
         </AnimatePresence>
