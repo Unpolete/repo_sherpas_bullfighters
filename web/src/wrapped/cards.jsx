@@ -37,23 +37,28 @@ export function Worry({ card, onWorry }) {
   )
 }
 
-// Each area of the plan as a bar as long as the points it can earn, filled to the points it has. The weakest is marked.
-function Pillars({ pillars }) {
+// Each area of the plan as a bar as long as the points it can earn, filled to the points it has.
+// The area they asked about (its `worry` matches the one they picked) is drawn in brass with a mark beside it;
+// the weakest area is in the signal colour. When one area is both, it says both.
+function Pillars({ pillars, worry }) {
   const rows = pillars.map((p) => { const [got, max] = p.points.split('/').map(Number); return { ...p, got, max } })
   const most = Math.max(...rows.map((r) => r.max))
   const weak = rows.reduce((a, b) => (b.got / b.max < a.got / a.max ? b : a))
+  const asked = worry?.id && worry.id !== 'other' ? rows.find((r) => r.worry && r.worry === worry.id) : null
+  const note = (r) => (r === asked && r === weak ? 'What you asked about, and the weakest area' : r === asked ? 'What you asked about' : r === weak ? 'The weakest area' : null)
   return (
     <ul className="space-y-3.5">
       {rows.map((r, n) => (
-        <li key={r.name} className={r === weak ? 'text-signal' : ''}>
+        <li key={r.name} className={`relative ${r === asked ? '-mx-3 rounded-sm bg-mist/[0.07] px-3 py-2' : ''} ${r === weak ? 'text-signal' : r === asked ? 'text-brass' : ''}`}>
           <div className="flex items-baseline justify-between gap-4 text-[0.9375rem]">
-            <span>{r.name}</span>
+            <span className={r === asked ? 'font-semibold' : ''}>{r.plain ?? r.name}</span>
             <span className="tabular-nums"><ScoreRise from={0} to={r.got} delay={0.25 + n * 0.22} duration={0.55} /><span className="opacity-70">/{r.max}</span></span>
           </div>
-          <div className="mt-1.5 h-2 bg-current/20" style={{ width: `${(r.max / most) * 100}%` }}>
+          <div className={`mt-1.5 bg-current/20 ${r === asked ? 'h-3' : 'h-2'}`} style={{ width: `${(r.max / most) * 100}%` }}>
             <motion.div className="h-full origin-left bg-current" style={{ width: `${(r.got / r.max) * 100}%` }}
               initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.55, delay: 0.25 + n * 0.22, ease: 'easeOut' }} />
           </div>
+          {note(r) && <p className="mt-1 text-[0.8125rem]">{note(r)}</p>}
         </li>
       ))}
     </ul>
@@ -72,7 +77,7 @@ export function How({ card, worry }) {
       )}
       <h1 className="display text-[2.1rem]">{v.headline}</h1>
       <p className="mt-3 leading-relaxed text-mist/85">{v.text}</p>
-      <div className="mt-7"><Pillars pillars={card.pillars} /></div>
+      <div className="mt-7"><Pillars pillars={card.pillars} worry={worry} /></div>
       <div className="mt-auto pt-6">
         <div className="flex items-baseline justify-between text-[0.9375rem]">
           <span>Your health score</span><span className="tabular-nums">{card.score} <span className="opacity-70">of 100</span></span>
@@ -83,50 +88,71 @@ export function How({ card, worry }) {
   )
 }
 
-// 3. Two uses of the same money, side by side. The plan's view appears once they have chosen.
+// One line of money that splits into two roads, each ending over its choice. A pick draws its road in brass, once.
+function Fork({ paths, path }) {
+  const calm = useReducedMotion()
+  const ends = [23, 77] // over the middle of each choice
+  const road = (x) => `M50 0V38C50 66 ${x} 62 ${x} 92V100`
+  const k = paths.findIndex((p) => p.id === path)
+  return (
+    <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="my-4 min-h-10 w-full flex-1 text-mist/45">
+      {ends.map((x) => <path key={x} d={road(x)} fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 5" vectorEffect="non-scaling-stroke" />)}
+      {/* the road is uncovered from the top: a stretched drawing cannot draw its own length */}
+      {k >= 0 && <g key={path}>
+        <clipPath id="fork-reveal"><motion.rect x="-5" y="-5" width="110" initial={{ height: calm ? 110 : 0 }} animate={{ height: 110 }} transition={calm ? { duration: 0 } : { duration: 0.7, ease: 'easeInOut' }} /></clipPath>
+        <path d={road(ends[k])} clipPath="url(#fork-reveal)" fill="none" stroke="var(--color-brass)" strokeWidth="3" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      </g>}
+    </svg>
+  )
+}
+
+// 3. Two uses of the same money, side by side, low where a thumb reaches them. The plan's view appears above them once they have chosen.
 export function Tension({ card, worry, path, onPath }) {
   const said = pathsFor(card, worry).find((p) => p.id === path)?.said
   return (
     <>
       <h1 className="display text-[2.3rem]">{card.title}</h1>
       <p className="mt-3 leading-relaxed text-mist/85">{variant(card, worry)}</p>
-      <div className="relative z-10 mt-7 grid grid-cols-[1fr_auto_1fr] items-stretch gap-2.5">
-        {pathsFor(card, worry).map((p, k) => [
-          k > 0 && <span key="or" className="display self-center text-lg italic text-mist/70">or</span>,
-          <button key={p.id} aria-pressed={path === p.id} onClick={() => onPath(p)}
-            className={`relative flex min-h-32 flex-col justify-between overflow-hidden rounded-md border p-3.5 text-left transition-[opacity,border-color,color] duration-300 ${
-              path === p.id ? 'border-brass text-ink' : `border-current/35 ${path ? 'opacity-60' : ''}`}`}>
-            {path === p.id && <motion.span aria-hidden className="absolute inset-0 origin-bottom bg-brass" initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ duration: 0.3, ease: 'easeOut' }} />}
-            <span className="display relative text-[1.3rem] leading-tight">{p.label}</span>
-            <span className="relative mt-3 flex items-center gap-2 text-sm">
-              {path === p.id ? <><Check className="size-5" delay={0.2} />Your choice</> : 'Choose'}
-            </span>
-          </button>,
-        ])}
+      <Fork paths={pathsFor(card, worry)} path={path} />
+      <div>
+        {path
+          ? (
+            <motion.section key={path} className="border-t border-current/20 pt-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, delay: 0.3 }}>
+              <h2 className="text-sm font-semibold">What your plan says</h2>
+              <p className="mt-2 text-[1.0625rem] leading-relaxed">{said ?? card.detail}</p>
+            </motion.section>
+          )
+          : <p className="display text-[1.5rem] italic">Pick the one you would fund first. Your plan answers.</p>}
+        <div className="relative z-10 mt-5 grid grid-cols-[1fr_auto_1fr] items-stretch gap-2.5">
+          {pathsFor(card, worry).map((p, k) => [
+            k > 0 && <span key="or" className="display self-center text-lg italic text-mist/70">or</span>,
+            <button key={p.id} aria-pressed={path === p.id} onClick={() => onPath(p)}
+              className={`relative flex min-h-36 flex-col justify-between overflow-hidden rounded-md border p-3.5 text-left transition-[opacity,border-color,color] duration-300 ${
+                path === p.id ? 'border-brass text-ink' : `border-current/35 ${path ? 'opacity-60' : ''}`}`}>
+              {path === p.id && <motion.span aria-hidden className="absolute inset-0 origin-bottom bg-brass" initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ duration: 0.3, ease: 'easeOut' }} />}
+              <span className="display relative text-[1.3rem] leading-tight">{p.label}</span>
+              <span className="relative mt-3 flex items-center gap-2 text-sm">
+                {path === p.id ? <><Check className="size-5" delay={0.2} />Your choice</> : 'Choose'}
+              </span>
+            </button>,
+          ])}
+        </div>
       </div>
-      {path
-        ? (
-          <motion.section key={path} className="mt-7 border-t border-current/20 pt-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, delay: 0.3 }}>
-            <h2 className="text-sm font-semibold">What your plan says</h2>
-            <p className="mt-2 text-[0.9375rem] leading-relaxed text-mist/85">{said ?? card.detail}</p>
-          </motion.section>
-        )
-        : <p className="mt-5 text-sm text-mist/70">Pick the one you would fund first. Your plan answers.</p>}
     </>
   )
 }
 
-// 4. The step, in plain words and in the plan's words, with what it does to the score.
+// 4. The step, large, in plain words; why it answers their worry; then the plan's own words, low on the card.
 export function Step({ card, data, worry }) {
   const m = data.family.moves.find((x) => x.title === card.move)
   return (
     <>
       <h1 className="display text-[2.1rem]">{card.title}</h1>
       <div className="mt-6 border-l-2 border-brass pl-4">
-        <p className="display text-[2rem]">{card.move_plain ?? card.move}</p>
+        <p className="display text-[3.1rem]">{card.move_plain ?? card.move}</p>
       </div>
-      <p className="mt-5 leading-relaxed text-ink/80">{variant(card, worry)}</p>
-      <dl className="mt-7 divide-y divide-ink/15 border-y border-ink/15 text-[0.9375rem]">
+      <p className="display my-auto py-7 text-[1.45rem] leading-snug text-ink/85">{variant(card, worry)}</p>
+      <dl className="divide-y divide-ink/15 border-y border-ink/15 text-[0.9375rem]">
         <div className="grid grid-cols-[6.5rem_1fr] gap-3 py-3"><dt className="text-ink/70">In your plan</dt><dd>{card.action}</dd></div>
         {m?.impact && <div className="grid grid-cols-[6.5rem_1fr] gap-3 py-3"><dt className="text-ink/70">What it's worth</dt>
           <dd><span className="font-semibold tabular-nums">{m.impact.amount}</span> {m.impact.text}</dd></div>}
@@ -244,28 +270,36 @@ export function Couple({ card, family, person }) {
   return (
     <>
       <h1 className="display text-[2.3rem]">{card.title}</h1>
-      <div className="mt-7 grid grid-cols-2 gap-x-5 border-b border-ink/15 pb-2">
-        {cols.map((p) => <p key={p.name} className="display text-[1.6rem]">{id(p) === person ? 'You' : p.name}</p>)}
-      </div>
-      <dl>
-        {rows.map(([label, get]) => (
-          <div key={label} className="border-b border-ink/15 py-3">
-            <dt className="text-sm text-ink/70">{label}</dt>
-            <div className="mt-1 grid grid-cols-2 gap-x-5 text-[0.9375rem] leading-snug">
-              {cols.map((p) => <dd key={p.name} className={`first-letter:uppercase ${get(p) === 'Not answered yet' ? 'text-ink/70' : ''}`}>{get(p)}</dd>)}
+      {/* two columns that run the height of the card, one each, joined at the foot into the one step they share */}
+      <div className="relative mt-6 flex min-h-0 flex-1 flex-col">
+        <div aria-hidden className="absolute bottom-0 left-1/2 top-0 w-px bg-ink/20" />
+        <div className="grid grid-cols-2 gap-x-6 border-b border-ink/15 pb-2">
+          {cols.map((p) => <p key={p.name} className="display text-[1.75rem]">{id(p) === person ? 'You' : p.name}</p>)}
+        </div>
+        <dl className="flex flex-1 flex-col">
+          {rows.map(([label, get]) => (
+            <div key={label} className="flex-1 border-b border-ink/15 py-3">
+              <dt className="text-sm text-ink/70">{label}</dt>
+              <div className="mt-1.5 grid grid-cols-2 gap-x-6 text-[1.0625rem] leading-snug">
+                {cols.map((p) => <dd key={p.name} className={`first-letter:uppercase ${get(p) === 'Not answered yet' ? 'italic text-ink/70' : ''}`}>{get(p)}</dd>)}
+              </div>
             </div>
-          </div>
-        ))}
-      </dl>
-      {waiting && (
-        <Once className="mt-4" send={() => post('/api/nudge', { family, person: id(partner), kind: 'partner', from: person })}
-          done={() => `Sent to ${partner.name}'s phone`}>
-          Ask {partner.name} to answer
-        </Once>
-      )}
-      <div className="mt-auto border-l-2 border-brass pl-4 pt-1">
-        <p className="text-sm text-ink/70">One step for both of you</p>
-        <p className="display mt-1 text-[1.75rem]">{card.move_plain ?? card.move}</p>
+          ))}
+        </dl>
+        {waiting && (
+          <Once className="relative mt-4 bg-mist" send={() => post('/api/nudge', { family, person: id(partner), kind: 'partner', from: person })}
+            done={() => `Sent to ${partner.name}'s phone`}>
+            Ask {partner.name} to answer
+          </Once>
+        )}
+      </div>
+      {/* the two columns' lines meet here */}
+      <svg aria-hidden viewBox="0 0 100 24" preserveAspectRatio="none" className="h-7 w-full text-ink/45">
+        <path d="M25 0C25 14 50 10 50 24M75 0C75 14 50 10 50 24" fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+      </svg>
+      <div className="relative rounded-sm bg-brass/25 px-4 py-4 text-center">
+        <p className="text-sm text-ink/80">One step for both of you</p>
+        <p className="display mt-1 text-[1.9rem]">{card.move_plain ?? card.move}</p>
       </div>
     </>
   )

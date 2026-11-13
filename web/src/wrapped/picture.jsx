@@ -1,5 +1,6 @@
 // The two opening cards: where the family stands (what they own against what they owe) and a year of their money.
 // Both are cut paper: flat pieces with a cut between them, sized by the plan's own figures, never by decoration.
+import { useLayoutEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react' // eslint-disable-line no-unused-vars -- used as <motion.rect>, which this lint setup does not see
 
 import { usd } from './plan.js'
@@ -142,53 +143,85 @@ export function Worth({ card, data }) {
 }
 
 // 2. A year of their money as a paper slip as long as what comes in, cut into what goes out.
+// At its head, what comes in: each earner as a piece as wide as their pay, under one bracket that carries the year's income.
 // What is left sits at the end in brass. When more goes out than comes in, the pieces run past the torn end of the slip, in the signal colour.
+// The slip is as long as the space the card leaves it, so it fills a tall screen instead of stopping short.
 function Slip({ card }) {
   const calm = useReducedMotion()
-  const W = 327, SLIP = 410, HEAD = card.earners?.length ? 44 : 0
+  const box = useRef(null)
+  const [room, setRoom] = useState(null) // the figure's height in the drawing's own units
+  const W = 327
+  useLayoutEffect(() => {
+    const el = box.current
+    if (!el) return
+    const fit = () => { const r = el.getBoundingClientRect(); if (r.width) setRoom((r.height * W) / r.width) }
+    fit()
+    const ro = new ResizeObserver(fit); ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const pair = card.earners?.length > 1
+  const PIECE = 38, HEAD = pair ? 30 + PIECE + 8 : PIECE + 8
   const outs = card.out.reduce((a, o) => a + o.amount, 0)
   const total = Math.max(card.income, outs)
-  const k = SLIP / total
-  const top = HEAD + 6
-  const end = top + card.income * k // where the year's income runs out
-  let y = top
-  const bands = [...card.out, ...(card.left > 0 ? [{ label: 'Left over', amount: card.left, left: true }] : [])]
-    .map((o) => { const h = o.amount * k; const b = { ...o, y, h }; y += h; return b })
-  const bottom = y
   const short = card.left < 0
+  const top = HEAD + 6
   const G = short ? 16 : 0 // the tear: what goes out past the year's income is a separate scrap below it
-  // each band's label sits in its piece; when the tear cuts a band, in the larger part, or under the scrap when neither part has room
-  const place = (b) => {
-    const on = Math.min(Math.max(end - b.y, 0), b.h), off = b.h - on
-    if (on > 0 && off > 0 && Math.max(on, off) < 20) return null
-    return on >= off ? { mid: b.y + on / 2, h: on } : { mid: end + G + off / 2 - 1, h: off }
+  // lay the slip out for a given length; the tail below it depends on whether a cut band needs its label under the scrap
+  const lay = (SLIP) => {
+    const k = SLIP / total
+    const end = top + card.income * k // where the year's income runs out
+    let y = top
+    const bands = [...card.out, ...(card.left > 0 ? [{ label: 'Left over', amount: card.left, left: true }] : [])]
+      .map((o) => { const h = o.amount * k; const b = { ...o, y, h }; y += h; return b })
+    // each band's label sits in its piece; when the tear cuts a band, in the larger part, or under the scrap when neither part has room
+    const place = (b) => {
+      const on = Math.min(Math.max(end - b.y, 0), b.h), off = b.h - on
+      if (on > 0 && off > 0 && Math.max(on, off) < 20) return null
+      return on >= off ? { mid: b.y + on / 2, h: on } : { mid: end + G + off / 2 - 1, h: off }
+    }
+    const cut = bands.find((b) => !place(b))
+    return { end, bands, place, cut, bottom: y, tail: short ? G + (cut ? 62 : 40) : 4 }
   }
-  const cut = bands.find((b) => !place(b))
-  const H = bottom + (short ? G + (cut ? 62 : 40) : 4)
+  const fitted = (n) => Math.min(620, Math.max(300, (room ?? 0) - top - n))
+  let L = lay(room ? fitted(short ? G + 40 : 4) : 410)
+  if (room && L.cut) L = lay(fitted(L.tail))
+  const { end, bands, place, cut, bottom } = L
+  const H = bottom + L.tail
   // a torn edge across the slip at height `at`, as a zigzag; `back` runs it right to left to close a shape
   const tear = (at, back) => Array.from({ length: 28 }, (_, n) => (back ? 27 - n : n))
     .map((n) => `L${((W / 27) * n).toFixed(1)} ${(at + (n % 2 ? 2.5 : -1.5)).toFixed(1)}`).join('')
   const paper = `M0 ${top}H${W}V${end}${tear(end, true)}Z`
   const scrap = `M0 ${end + G}${tear(end + G)}V${bottom + G}H0Z`
   const reveal = calm ? { duration: 0 } : { duration: 1.3, delay: 0.2, ease: [0.3, 0.1, 0.25, 1] }
+  const earners = pair ? card.earners : [{ name: 'Your pay', amount: card.income }]
+  const py = pair ? 30 : 0 // where the earner pieces start
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMin meet" className="absolute inset-0 h-full w-full overflow-visible" role="img"
-      aria-label={`${usd(card.income)} comes in each year. ${card.out.map((o) => `${o.label} ${usd(o.amount)}`).join(', ')}. ${short ? `${usd(card.left)} more goes out than comes in.` : `${usd(card.left)} is left over.`}`}>
+    <svg ref={box} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMin meet" className="absolute inset-0 h-full w-full overflow-visible" role="img"
+      aria-label={`${usd(card.income)} comes in each year${pair ? `: ${card.earners.map((e) => `${e.name} ${usd(e.amount)}`).join(', ')}` : ''}. ${card.out.map((o) => `${o.label} ${usd(o.amount)}`).join(', ')}. ${short ? `${usd(card.left)} more goes out than comes in.` : `${usd(card.left)} is left over.`}`}>
       <defs>
         <clipPath id="slip-paper"><path d={paper} /></clipPath>
         <clipPath id="slip-over"><path d={scrap} /></clipPath>
         <clipPath id="slip-roll"><motion.rect x="-4" y="0" width={W + 8} initial={{ height: calm ? H + 40 : HEAD + 6 }} animate={{ height: H + 40 }} transition={reveal} /></clipPath>
       </defs>
 
-      {HEAD > 0 && (() => {
+      {pair && <g fill={MIST}>
+        {/* the bracket over both pieces holds the year's income: theirs together */}
+        <path d={`M1 ${py - 2}V${py - 8}H${W - 1}V${py - 2}`} stroke={MIST} strokeOpacity=".55" fill="none" />
+        <text x="0" y="13" fontSize="13">Together, each year</text>
+        <text x={W} y="15" textAnchor="end" fontSize="21" fill="var(--color-brass)" style={{ fontFamily: 'var(--font-serif)', fontVariantNumeric: 'tabular-nums' }}>{usd(card.income)}</text>
+      </g>}
+      {(() => {
         let x = 0
-        return card.earners.map((e, n) => {
+        return earners.map((e, n) => {
           const w = (e.amount / card.income) * W, at = x; x += w
           return (
             <g key={e.name}>
-              <rect x={at + 2} y="2" width={w - 3} height={HEAD - 8} fill={SHADE} />
-              <rect x={at} y="0" width={w - 3} height={HEAD - 8} fill={n ? PAPER : MIST} />
-              <text x={at + 10} y={(HEAD - 8) / 2 + 5} fontSize="13" fill={INK}><tspan fontWeight="600">{e.name}</tspan> {usd(e.amount)}</text>
+              <rect x={at + 2} y={py + 2} width={w - 3} height={PIECE} fill={SHADE} />
+              <rect x={at} y={py} width={w - 3} height={PIECE} fill={n ? PAPER : MIST} />
+              <text x={at + 10} y={py + PIECE / 2 + 5} fontSize="13" fill={INK}><tspan fontWeight="600">{e.name}</tspan></text>
+              <text x={at + w - 13} y={py + PIECE / 2 + 5} textAnchor="end" fontSize={pair ? 13 : 15} fontWeight={pair ? 400 : 600} fill={INK} style={{ fontVariantNumeric: 'tabular-nums' }}>
+                {usd(e.amount)}{pair ? '' : ' a year'}
+              </text>
             </g>
           )
         })
@@ -229,13 +262,9 @@ function Slip({ card }) {
 }
 
 export function Money({ card }) {
-  const couple = card.earners?.length > 1
   return (
     <>
       <h1 className="display text-[2.3rem]">{card.title}</h1>
-      <p className="mt-2 leading-relaxed text-mist/85">
-        {couple ? 'Together you bring in' : 'You bring in'} <span className="font-semibold text-mist">{usd(card.income)}</span> a year. Here is where it goes.
-      </p>
       {card.said && <p className="mt-2 leading-relaxed text-mist/85">{card.said}</p>}
       <figure className="relative mt-5 min-h-72 flex-1"><Slip card={card} /></figure>
     </>
