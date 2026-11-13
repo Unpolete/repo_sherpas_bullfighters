@@ -6,9 +6,11 @@ import assert from "node:assert/strict";
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 // The next dated goal of the plan after `at`, in everyday words. Vacations and end-of-plan markers are skipped.
-export function nextGoal(chartGoals, at = new Date()) {
+// With `name`, a retirement goal counts only when it is that person's ("Melanie's Retirement").
+export function nextGoal(chartGoals, at = new Date(), name) {
   const g = chartGoals
     .filter((x) => ["PURCHASE", "COLLEGE", "RETIREMENT"].includes(x.goalType) && new Date(x.date) > at)
+    .filter((x) => !name || x.goalType !== "RETIREMENT" || !/'s Retirement$/.test(x.name ?? "") || x.name.startsWith(`${name}'s`))
     .sort((a, b) => a.date.localeCompare(b.date))[0];
   if (!g) return null;
   const what = g.subType === "REAL_ESTATE_PURCHASE" ? "buying your home"
@@ -91,6 +93,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   assert.deepEqual(nextGoal(goals, new Date("2026-11-12")), { what: "Ava's college", when: "August 2028" });
   assert.deepEqual(nextGoal(goals, new Date("2029-01-01")), { what: "buying your home", when: "January 2030" });
   assert.equal(nextGoal(goals, new Date("2031-01-01")), null);
+  const ret = [{ date: "2048-03-01T00:00:00.000Z", goalType: "RETIREMENT", name: "Melanie's Retirement" }, { date: "2048-04-01T00:00:00.000Z", goalType: "RETIREMENT", name: "Timothy's Retirement" }];
+  assert.equal(nextGoal(ret, new Date("2047-01-01"), "Timothy").when, "April 2048");
   assert.ok(saysDone("Yes, did it yesterday") && saysDone(" sí") && saysDone("Hecho") && !saysDone("yesterday I tried") && !saysDone("What is an umbrella policy?"));
   assert.deepEqual(people("+34600111222=michael-carter/michael, bad=x/y,+1=a/b"), [{ phone: "+34600111222", family: "michael-carter", person: "michael" }]);
   const text = nudgeText({ kind: "date", name: "Sam", step: "Insure your home", goal: { what: "Ava's college", when: "August 2028" }, link: "L" });

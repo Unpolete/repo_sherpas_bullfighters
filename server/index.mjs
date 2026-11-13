@@ -181,7 +181,7 @@ export const server = createServer(async (req, res) => {
       const answered = familyEvents(q.family).some((e) => e.person === q.person && e.type === "worry");
       const text = nudgeText({
         kind: q.kind, name: who.name, step: step && (step.plain ?? step.title), from: from?.name, answered,
-        goal: nextGoal(fh.goals.chartGoals, at), link: link(q.family, q.person),
+        goal: nextGoal(fh.goals.chartGoals, at, who.name), link: link(q.family, q.person),
       });
       addEvent.run(q.family, q.person, "nudge_sent", JSON.stringify({ label: text, kind: q.kind, from: from?.id }));
       const phone = people().find((p) => p.family === q.family && p.person === q.person)?.phone;

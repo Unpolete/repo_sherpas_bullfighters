@@ -13,6 +13,7 @@ const CASES = new URL("cases/", ROOT);
 const OUT = new URL("stories/", ROOT);
 try { process.loadEnvFile(new URL(".env", ROOT).pathname); } catch {}
 import { llm } from "../server/llm.mjs";
+import { corrected } from "../server/corrections.mjs";
 const AI = llm();
 const MOCK = process.argv.includes("--mock") || !AI;
 const MODEL = process.env.STORY_MODEL || AI?.model;
@@ -566,14 +567,14 @@ function impact(m, fh) {
     case "Reduce single-name concentration":
       return amounts.length ? { amount: amounts.at(-1), text: "moved out of one fund and spread more widely" } : null;
     case "Close a coverage gap":
-      return /homeowners/i.test(m.action) && home ? { amount: usd(home), text: "home, now insured" } : null;
+      return /homeowners/i.test(m.action) && home ? { amount: usd(home), text: "home, covered once it is insured" } : null;
   }
   return null;
 }
 
 // The family's money at a glance, before any worry: what they own and owe, and where a year of income goes.
 // Every figure is a line of the plan's own net worth and cash flow statements.
-const OWN = { "Cash account": "Cash", "Investment account": "Investments", "Real estate": "Home", "Vehicle": "Cars", "Other asset": "Other things",
+const OWN = { "Cash account": "Cash in the bank", "Investment account": "Investments", "Real estate": "Home", "Vehicle": "Cars", "Other asset": "Other things",
   "Insurance (Cash value)": "Insurance cash value", "Stock compensation": "Company stock", Annuity: "Annuity", Business: "Business" };
 const OWE = { "Real estate debt": "Mortgage", "Credit card": "Credit card", "Student loan": "Student loan", "Personal loan": "Personal loans",
   "Business loan": "Business loan", "Investment loan": "Investment loan", "Other debt": "Other debt" };
@@ -660,7 +661,7 @@ export async function buildStory(id) {
           type: "how", title: "Where you stand", score: score.published_score, band: score.band,
           pillars: score.pillars.map(sayPillar),
           variants: Object.fromEntries(Object.keys(how).map((w) => [w, { headline: head[w], text: how[w] }])),
-          detail: fh.narrative.summary_main,
+          detail: corrected(id, fh.narrative.summary_main), // with the audited fixes of server/corrections.mjs
         },
         // The plan's own yearly projection and its dated goals, for the "years ahead" chart. Nothing is computed here.
         {
@@ -675,7 +676,13 @@ export async function buildStory(id) {
             for (const n of figures(t ?? "")) assert.ok(figures(persona + JSON.stringify(fh.narrative)).includes(n), `${id}: "${n}" in YEARS_SAID is not in the plan`);
             return t;
           })(),
-          runs_out_year: fh.projections.yearly.find((r) => r.investable_assets <= 0)?.year ?? null, // year only: the written plan states the age
+          // the year the plan's stated age falls in (persona: "run out at 85"), so the chart and the texts agree;
+          // the first projection year at zero only when the plan states no age
+          runs_out_year: (() => {
+            const age = fh.key_metrics?.retirementAndOtherGoals?.assetDepletion?.ageWhenTheyRunOutOfLiquidAssets;
+            return (typeof age === "number" && fh.projections.yearly.find((r) => r.age_client === age)?.year)
+              || (fh.projections.yearly.find((r) => r.investable_assets <= 0)?.year ?? null);
+          })(),
         },
         {
           type: "tension", title: "Same money, two jobs", variants: by("tension_text"), detail: t1,

@@ -89,7 +89,7 @@
               ]
             },
             {
-              "label": "Cash",
+              "label": "Cash in the bank",
               "amount": 27000,
               "parts": [
                 {
@@ -249,7 +249,7 @@
               "text": "A home in 2027, retirement at 58 and a cash cushion all draw on the same pay, Michael, and today about $8,336 more goes out each year than comes in."
             }
           },
-          "detail": "- You're starting from a strong position: about $247,000 in total assets, $145,000 of it investable, and $43,000 a year going into savings, which includes your employer match. You're capturing that match in full at $7,000 a year.\n- The tension is that the same income is being asked to do several jobs. Your cash flow runs about $8,336 a year negative, because retirement saving, near-term goals and a cash cushion all draw on the same dollars.\n- Two goals land in January 2027: a $113,300 home purchase and a $3,500 vacation. Your $30,000 in cash covers about 3 months of expenses, against a 5 to 6 month reserve of $46,530 to $55,836. Counting those goals, the cash target is $163,330 to $172,636.\n- As a projection, retiring at 58 leaves a retirement-account gap of about $1,177,586 in today's dollars. Guaranteed income would cover about 34% of an $89,649 yearly need, and savings would last to about age 85 against a plan to 91. Your net worth stays positive through the plan.\n- Protection and debt have gaps too. Life insurance is $180,000 against a recommended $900,000 to $1,800,000, and you have no umbrella policy. Your $3,500 credit card carries 20%, and at $200 a month it's on track to be paid off by July 2028.\n- The realistic path is to weigh the home purchase, the retirement gap and protection against each other and decide which matters most to you. Your income and savings habits give you a solid base to build a plan around that choice."
+          "detail": "- You're starting from a strong position: about $247,000 in total assets, $145,000 of it investable, and $43,000 a year going into savings, which includes your employer match. You're capturing that match in full at $7,000 a year.\n- The tension is that the same income is being asked to do several jobs. Your cash flow runs about $8,336 a year negative, because retirement saving, near-term goals and a cash cushion all draw on the same dollars.\n- Two goals land in January 2027: a $113,300 down payment on a $550,000 home and a $3,500 vacation. Your $30,000 in cash covers about 3 months of expenses, against a 5 to 6 month reserve of $46,530 to $55,836. Counting those goals, the cash target is $163,330 to $172,636.\n- As a projection, retiring at 58 leaves a retirement-account gap of about $1,177,586 in today's dollars. Guaranteed income would cover about 34% of an $89,649 yearly need, and savings would last to about age 85 against a plan to 91. Your net worth stays positive through the plan.\n- Protection and debt have gaps too. Life insurance is $180,000 against a recommended $900,000 to $1,800,000, and you have no umbrella policy. Your $3,500 credit card carries 20%, and at $200 a month it's on track to be paid off by July 2028.\n- The realistic path is to weigh the home purchase, the retirement gap and protection against each other and decide which matters most to you. Your income and savings habits give you a solid base to build a plan around that choice."
         },
         {
           "type": "years",
@@ -597,7 +597,7 @@
             }
           ],
           "said": "Your plan has your savings lasting until about 85, six years before it ends at 91. Retiring at 58 is what draws them down.",
-          "runs_out_year": 2075
+          "runs_out_year": 2074
         },
         {
           "type": "tension",

@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 
 const ROOT = new URL("../", import.meta.url);
 import { llm } from "./llm.mjs";
+import { corrected } from "./corrections.mjs";
 export const ADVISOR_FALLBACK = "I can't find that in your plan, so I won't guess. This is a good one to raise with your advisor.";
 
 // What the Coach may talk about: the plan's written analysis, its goals, its recommended steps,
@@ -12,23 +13,37 @@ function planContext(family) {
   const fh = JSON.parse(readFileSync(new URL(`cases/${family}/financial-health.json`, ROOT), "utf8"));
   const persona = readFileSync(new URL(`cases/${family}/persona.md`, ROOT), "utf8");
   const part = (title) => persona.match(new RegExp(`^## ${title}\\n([\\s\\S]*?)(?=^## |^\`\`\`)`, "m"))?.[1].trim() ?? "";
+  const story = JSON.parse(readFileSync(new URL(`stories/${family}.json`, ROOT), "utf8"));
+  // the plan's key facts with their own labels and cautions, so a figure is never used for something else
+  const facts = Object.entries(fh.key_metrics?.facts ?? {}).flatMap(([group, items]) => Object.values(items ?? {})
+    .filter((x) => x && typeof x === "object" && "label" in x && ("value" in x || "min" in x))
+    .map((x) => `- ${x.label}: ${"value" in x ? x.value : `${x.min} to ${x.max}`}${x.unit && x.unit !== "n/a" ? ` ${x.unit}` : ""} (${[x.period, x.basis].filter(Boolean).join("; ")})${x.note ? `. Note: ${x.note}` : ""}`)
+    .map((l) => `[${group}] ${l}`))
   const people = fh.case.household.map((p) => `${p.first_name} (${p.role}, ${p.age}${p.risk_profile ? `, risk profile ${p.risk_profile}` : ""})`).join(", ");
   return [
     `Household: ${people}. ${fh.case.city}, ${fh.case.state}.`,
     `Financial health score: ${fh.score.published_score}/100 (${fh.score.band}). Pillars: ${fh.score.pillars.map((p) => `${p.pillar} ${p.points_shown_in_app}`).join("; ")}.`,
     `Goals: ${fh.goals.goalsSummary.map((g) => g.value).join(" ")}`,
-    `Recommended steps, in order: ${fh.score.top_moves.map((m, i) => `${i + 1}. ${m.title}: ${m.action} (score ${m.score_before} to ${m.score_after})`).join(" ")}`,
-    ...Object.entries(fh.narrative).map(([k, v]) => `${k.replaceAll("_", " ")}: ${v}`),
+    // the steps as the app says them: plain words, what each is worth, and whether it pays a debt in part or in full
+    `Recommended steps, in order: ${story.moves.map((m, i) => `${i + 1}. ${m.plain}: ${m.action}${m.impact ? ` Worth: ${m.impact.amount} ${m.impact.text}${m.impact.basis ? ` (${m.impact.basis})` : ""}.` : ""} (score ${m.score_before} to ${m.score_after})`).join(" ")}`,
+    `Key facts, each with its own meaning (use a figure only for what its label says):\n${facts.join("\n")}`,
+    ...Object.entries(fh.narrative).map(([k, v]) => `${k.replaceAll("_", " ")}: ${corrected(family, v)}`),
     `Concerns the plan found (O1, T1 and similar are internal codes: never say them):\n${part("Objective concerns")}`,
     `Trade-offs between those concerns:\n${part("Tensions")}`,
   ].join("\n\n");
 }
 
-// Every number in `reply` must appear in `allowed` text. Small counts ("3 steps") are let through.
-const numbers = (s) => (s.match(/\$?\d[\d,]*(?:\.\d+)?%?/g) || []).map((n) => ({ raw: n, v: n.replace(/[$,%]/g, "").replace(/\.$/, "") }));
+// Every number in `reply` must appear in `allowed` text, compared by value: "$150K" is 150000, "$1M" is 1000000,
+// and a plan figure with cents may be said in whole dollars. Small counts ("3 steps") are let through.
+const SCALE = { k: 1e3, thousand: 1e3, m: 1e6, million: 1e6, b: 1e9, billion: 1e9 };
+const numbers = (s) => [...String(s).matchAll(/\$?\d[\d,]*(?:\.\d+)?(?:\s?(?:million|thousand|billion)\b|[KkMmBb]\b)?%?/g)].map(([raw]) => {
+  const unit = raw.match(/(million|thousand|billion|[KkMmBb])%?$/)?.[1]?.toLowerCase();
+  const v = Number(raw.replace(/[^\d.]/g, "").replace(/\.$/, "")) * (unit ? SCALE[unit] : 1);
+  return { raw, v: Math.round(v * 100) / 100 };
+});
 export function inventedFigures(reply, allowed) {
-  const ok = new Set(numbers(allowed).map((n) => n.v));
-  return numbers(reply).filter((n) => !ok.has(n.v) && (/[$%]/.test(n.raw) || Number(n.v) > 12)).map((n) => n.raw);
+  const ok = new Set(numbers(allowed).flatMap((n) => [n.v, Math.round(n.v)]));
+  return numbers(reply).filter((n) => !ok.has(n.v) && (/[$%KkMm]|illion|thousand/.test(n.raw) || n.v > 12)).map((n) => n.raw);
 }
 
 // events: this family's rows, oldest first. Returns { reply, advisor }.
@@ -51,6 +66,9 @@ export async function coachReply({ family, person, name, about, message, events,
     `Rules:`,
     `- Use only the plan below. Every figure you write must be copied exactly from it. Never calculate, estimate or round a new number.`,
     `- Do not give new advice, recommend products or change the plan. You explain; their advisor decides.`,
+    `- A step that pays part of a debt does not pay it off: say "pay down part of", with the amounts the plan gives. Never say a debt is cleared unless the plan says so.`,
+    `- Today is ${new Date().toISOString().slice(0, 10)}: dates before it are in the past ("began", not "will begin").`,
+    `- Write amounts in whole dollars, as the plan's own summary does (for example $184,304, not $184,303.51).`,
     `- Say plan terms in everyday words (for example "umbrella insurance, which covers you if someone sues you", not "liability shield").`,
     `- Never offer to do something yourself (book a meeting, review a budget, send a reminder): you can only explain. A next thing is something they can do.`,
     `- If they ask for something the plan does not answer, a personal decision (what to buy, sell, or choose), or anything legal or tax specific, start your reply with [ADVISOR] and say briefly that this is one for their advisor.`,
@@ -96,5 +114,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   assert.deepEqual(inventedFigures("You would save $5,000.", plan), ["$5,000"]);
   assert.deepEqual(inventedFigures("That is about 25% of it.", plan), ["25%"]);
   assert.deepEqual(inventedFigures("Cash of $150,800.", plan), []);
+  assert.deepEqual(inventedFigures("About $150K in cash.", plan), ["$150K"], "a K figure is checked by its value");
+  assert.deepEqual(inventedFigures("Up to $1M of cover, $1,000,000 in all.", "Add $1M of umbrella"), []);
+  assert.deepEqual(inventedFigures("You need $184,304 a year.", "need of $184,303.51"), [], "whole dollars of a plan figure");
+  assert.ok(planContext("timothy-melanie-weah").includes("$270 a month") && !planContext("timothy-melanie-weah").includes("$270 a year"));
+  assert.ok(planContext("timothy-melanie-weah").includes("$1,224"), "the step's worth reaches the Coach");
   console.log("coach figure guard ok");
 }

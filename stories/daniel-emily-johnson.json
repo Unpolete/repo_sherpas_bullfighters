@@ -104,7 +104,7 @@
               ]
             },
             {
-              "label": "Cash",
+              "label": "Cash in the bank",
               "amount": 14000,
               "parts": [
                 {
@@ -760,7 +760,7 @@
               ]
             },
             {
-              "label": "Cash",
+              "label": "Cash in the bank",
               "amount": 14000,
               "parts": [
                 {
