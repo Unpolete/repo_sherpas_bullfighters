@@ -1,21 +1,22 @@
 // One server: the API and the built web app. Run: node server/index.mjs  (or npm start)
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
-import { extname } from "node:path";
+import { extname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 import { coachReply } from "./coach.mjs";
 import { llm } from "./llm.mjs";
 import { nextGoal, nextMonth, nudgeText, saysDone, people, sendWhatsApp, twilioReady, validTwilioSignature } from "./nudges.mjs";
 
 const ROOT = new URL("../", import.meta.url);
-try { process.loadEnvFile(new URL(".env", ROOT).pathname); } catch {}
+try { process.loadEnvFile(fileURLToPath(new URL(".env", ROOT))); } catch {}
 const PORT = Number(process.env.PORT || 3001);
 // Render and Railway give the app its public address on their own; PUBLIC_URL wins when set.
 const PUBLIC_URL = (process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL
   || (process.env.RAILWAY_PUBLIC_DOMAIN && `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`) || `http://localhost:${PORT}`).replace(/\/$/, "");
 const ID = /^[a-z-]+$/; // family and person ids are lowercase slugs
 
-const db = new DatabaseSync(process.env.DB_PATH || new URL("server/db.sqlite", ROOT).pathname);
+const db = new DatabaseSync(process.env.DB_PATH || fileURLToPath(new URL("server/db.sqlite", ROOT)));
 db.exec(`CREATE TABLE IF NOT EXISTS events (
   id INTEGER PRIMARY KEY, family TEXT NOT NULL, person TEXT NOT NULL,
   type TEXT NOT NULL, payload TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)`);
@@ -228,5 +229,5 @@ export const server = createServer(async (req, res) => {
   }
 });
 
-if (import.meta.url === `file://${process.argv[1]}`)
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1]))
   server.listen(PORT, () => console.log(`App on http://localhost:${PORT} · Coach: ${llm()?.name ?? "off (no AI key in .env)"}`));
