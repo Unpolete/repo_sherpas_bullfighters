@@ -21,11 +21,12 @@ export function nextGoal(chartGoals, at = new Date()) {
 // kind: "date" (a goal of the plan is coming), "idle" (they stopped at a step), "done" (a step was just marked done),
 // "remind" (they asked to be reminded this month), "partner" (their partner asks them to answer the story),
 // "partner_done" (their partner just did a step). `from` is the partner's name, or none when the advisor asks.
-export function nudgeText({ kind, name, step, goal, link, from }) {
+export function nudgeText({ kind, name, step, goal, link, from, answered = true }) {
   if (kind === "done") return `Noted, ${name}: "${step}" is done. See what it changed in your plan: ${link}`;
   if (kind === "partner")
     return `${name}, ${from ? `${from} has gone through your family's plan and` : "your advisor"} would like to hear from you: what worries you most about money? It takes two minutes. ${link}`;
-  if (kind === "partner_done" && step) return `${name}, ${from} just did a step in your family's plan: ${step}. See what it changed: ${link}`;
+  if (kind === "partner_done" && step)
+    return `${name}, ${from} just did a step in your family's plan: ${step}. ${answered ? "See what it changed" : "Open it and tell the plan what keeps you up"}: ${link}`;
   if (kind === "remind" && step)
     return `${name}, you asked me to remind you about your plan this month. Your next step is still open: ${step}. Have you done it? Reply YES, or ask me anything about it. ${link}`;
   if (!step) return `${name}, every step in your plan is done. Your advisor can take it from here: ${link}`;

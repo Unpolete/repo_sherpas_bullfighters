@@ -18,7 +18,7 @@
     {
       "title": "Pay down revolving card",
       "plain": "Pay down the credit card",
-      "action": "Pay $6,800 off the 18% card from your cash. That is the step holding your score back the most.",
+      "action": "Pay $6,800 off the 18% card from your cash. Until the card balance comes down, your plan holds your score back.",
       "score_before": 60,
       "score_after": 62,
       "impact": {
@@ -737,7 +737,7 @@
           "title": "Where to start",
           "move": "Pay down revolving card",
           "move_plain": "Pay down the credit card",
-          "action": "Pay $6,800 off the 18% card from your cash. That is the step holding your score back the most.",
+          "action": "Pay $6,800 off the 18% card from your cash. Until the card balance comes down, your plan holds your score back.",
           "effort": "medium",
           "variants": {
             "home": "It uses part of the cash above your reserve, not the reserve itself, and stops interest eating money the move could use.",
@@ -1470,7 +1470,7 @@
           "title": "Where to start",
           "move": "Pay down revolving card",
           "move_plain": "Pay down the credit card",
-          "action": "Pay $6,800 off the 18% card from your cash. That is the step holding your score back the most.",
+          "action": "Pay $6,800 off the 18% card from your cash. Until the card balance comes down, your plan holds your score back.",
           "effort": "medium",
           "variants": {
             "home": "It uses part of the cash above your reserve, not the reserve itself, and stops interest eating money the move could use.",

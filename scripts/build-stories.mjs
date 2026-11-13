@@ -48,7 +48,7 @@ const ACTION_SAID = {
   // Not "sustainable": 6.0% is above the usual safe pace; the plan only says it reaches its next band.
   "Cutting withdrawals to $10,300/year (6.0%) reaches the sustainable band": "Plan to take no more than $10,300 a year (6.0%) out of your investments once you retire. That means living on less from savings then; of all your steps, it lifts your score the most.",
   "Move the invested mix from 74% to 88% growth (glide 98%) for the next horizon-fit band — about $19,900 of the invested book": "Move about $19,900 so that 88% of your investments are in stocks instead of 74%, closer to the mix the plan suggests for your age.",
-  "Pay $6,800 on the 18% card from cash to remove high revolving exposure and clear the gate": "Pay $6,800 off the 18% card from your cash. That is the step holding your score back the most.",
+  "Pay $6,800 on the 18% card from cash to remove high revolving exposure and clear the gate": "Pay $6,800 off the 18% card from your cash. Until the card balance comes down, your plan holds your score back.",
   "Add $235,000 of life cover to raise the mortality ratio and clear the gate": "Add $235,000 of life insurance, so your family is better covered if one of you dies.",
   "Add $1,166,000 of life cover to reach the next mortality-coverage anchor": "Add $1,166,000 of life insurance between you, so the family is covered if one of you dies.",
   "Redirect $15,032/year of free cash flow into savings to raise retirement-directed savings toward the next band": "Put the $15,032 a year you have left over into retirement savings.",
@@ -702,7 +702,9 @@ export async function buildStory(id) {
       id, household: adults.map((a) => a.first_name).join(" & "),
       kids: fh.case.household.filter((p) => p.role === "child").map((k) => ({ name: k.first_name, age: k.age })),
       city: `${fh.case.city}, ${fh.case.state}`, score: score.published_score, band: score.band,
-      moves: score.top_moves.map((m) => ({ title: m.title, plain: plainMove(m), action: sayAction(m.action), score_before: m.score_before, score_after: m.score_after, impact: impact(m, fh) })),
+      moves: score.top_moves.map((m) => ({ title: m.title, plain: plainMove(m), action: sayAction(m.action), score_before: m.score_before, score_after: m.score_after, impact: impact(m, fh),
+        // a step that happens years from now is agreed with the advisor, not ticked off today
+        ...(m.title === "Lower the withdrawal rate" && { decide: true }) })),
       people,
     },
     rejected,

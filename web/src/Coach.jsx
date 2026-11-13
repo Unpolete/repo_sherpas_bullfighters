@@ -126,16 +126,22 @@ export default function Coach() {
         </div>
         {/* the ring already counts the steps: this line says what to do with them */}
         <p className="mt-3 leading-relaxed text-ink/80">
-          {current ? `One at a time, ${data.person.name}. This is the one your plan puts first.` : 'Your advisor can see it. Talk to them about what comes after.'}
+          {!current ? 'Your advisor can see it. Talk to them about what comes after.'
+            : did === 0 ? `One at a time, ${data.person.name}. This is the one your plan puts first.` : `One at a time, ${data.person.name}. This is your plan's next step.`}
         </p>
 
         {current && (
           <section className="mt-8 border-l-2 border-brass pl-5">
             <h2 className="display text-[1.9rem]">{current.plain ?? current.title}</h2>
             <p className="mt-3 leading-relaxed text-ink/80">In your plan's words: {current.action.replace(/\.$/, '')}.</p>
-            <p className="mt-4 text-[0.9375rem] font-semibold">{gainText(current)}</p>
-            {current.score_after > current.score_before && <Scale value={current.score_after} from={current.score_before} className="mt-3" />}
-            <button onClick={() => markDone(current)} className="mt-6 min-h-12 w-full rounded-md bg-ink font-semibold text-mist">Yes, it's done</button>
+            {current.impact && <p className="mt-4 text-[0.9375rem]"><span className="font-semibold tabular-nums">{current.impact.amount}</span> {current.impact.text}.</p>}
+            {did === 0
+              ? <>
+                  <p className="mt-4 text-[0.9375rem] font-semibold">{gainText(current)}</p>
+                  {current.score_after > current.score_before && <Scale value={current.score_after} from={current.score_before} className="mt-3" />}
+                </>
+              : <p className="mt-4 text-[0.9375rem] font-semibold">Your plan counts it together with the step{did > 1 ? 's' : ''} you've done.</p>}
+            <button onClick={() => markDone(current)} className="mt-6 min-h-12 w-full rounded-md bg-ink font-semibold text-mist">{current.decide ? "Yes, I've agreed it with my advisor" : "Yes, it's done"}</button>
             {asked
               ? <p role="status" className="mt-3 text-[0.9375rem] text-ink/80">We'll remind you in {asked}.</p>
               : <button onClick={later} className="mt-3 min-h-12 w-full rounded-md border border-ink/40 font-semibold">Not yet: remind me next month</button>}

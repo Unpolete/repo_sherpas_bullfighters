@@ -178,8 +178,9 @@ export const server = createServer(async (req, res) => {
       // the step just done, for "partner_done"; the open one otherwise
       const done = familyEvents(q.family).filter((e) => e.type === "step_done").at(-1)?.payload?.label;
       const step = q.kind === "partner_done" ? story(q.family).moves.find((m) => m.title === done) : openStep(q.family);
+      const answered = familyEvents(q.family).some((e) => e.person === q.person && e.type === "worry");
       const text = nudgeText({
-        kind: q.kind, name: who.name, step: step && (step.plain ?? step.title), from: from?.name,
+        kind: q.kind, name: who.name, step: step && (step.plain ?? step.title), from: from?.name, answered,
         goal: nextGoal(fh.goals.chartGoals, at), link: link(q.family, q.person),
       });
       addEvent.run(q.family, q.person, "nudge_sent", JSON.stringify({ label: text, kind: q.kind, from: from?.id }));
