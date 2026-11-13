@@ -20,16 +20,17 @@ export const logEvent = (family, person, type, payload) =>
 // One timing for every score change, so the counting number and the marker on the scale arrive together.
 export const RISE = { duration: 1.4, delay: 0.4, ease: [0.25, 0.1, 0.25, 1] }
 
-// Counts from one figure to another, on the shared timing unless told otherwise.
-export function ScoreRise({ from, to, delay = RISE.delay, duration = RISE.duration }) {
+// Counts from one figure to another, on the shared timing unless told otherwise. `format` adds thousands commas.
+export function ScoreRise({ from, to, delay = RISE.delay, duration = RISE.duration, format = false }) {
   const ref = useRef(null)
+  const show = (v) => (format ? Math.round(v).toLocaleString('en-US') : String(Math.round(v)))
   useEffect(() => {
-    // reduced motion: show the final score at once
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { if (ref.current) ref.current.textContent = to; return }
-    const c = animate(from, to, { ...RISE, delay, duration, onUpdate: (v) => { if (ref.current) ref.current.textContent = Math.round(v) } })
+    // reduced motion: show the final figure at once
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { if (ref.current) ref.current.textContent = show(to); return }
+    const c = animate(from, to, { ...RISE, delay, duration, onUpdate: (v) => { if (ref.current) ref.current.textContent = show(v) } })
     return () => c.stop()
-  }, [from, to, delay, duration])
-  return <span ref={ref}>{from}</span>
+  }, [from, to, delay, duration]) // eslint-disable-line react-hooks/exhaustive-deps -- show depends only on format
+  return <span ref={ref}>{show(from)}</span>
 }
 
 // The health score on its 0 to 100 scale. With `from`, a quiet dot marks today and the brass marker travels to `value`.

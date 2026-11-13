@@ -5,12 +5,14 @@ import { extname } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { coachReply } from "./coach.mjs";
 import { llm } from "./llm.mjs";
-import { nextGoal, nudgeText, saysDone, people, sendWhatsApp, twilioReady, validTwilioSignature } from "./nudges.mjs";
+import { nextGoal, nextMonth, nudgeText, saysDone, people, sendWhatsApp, twilioReady, validTwilioSignature } from "./nudges.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 try { process.loadEnvFile(new URL(".env", ROOT).pathname); } catch {}
 const PORT = Number(process.env.PORT || 3001);
-const PUBLIC_URL = (process.env.PUBLIC_URL || `http://localhost:${PORT}`).replace(/\/$/, "");
+// Render and Railway give the app its public address on their own; PUBLIC_URL wins when set.
+const PUBLIC_URL = (process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL
+  || (process.env.RAILWAY_PUBLIC_DOMAIN && `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`) || `http://localhost:${PORT}`).replace(/\/$/, "");
 const ID = /^[a-z-]+$/; // family and person ids are lowercase slugs
 
 const db = new DatabaseSync(process.env.DB_PATH || new URL("server/db.sqlite", ROOT).pathname);
@@ -89,7 +91,7 @@ async function inbound({ family, person, name, text }) {
 
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png" };
 function serveWeb(path, res) {
-  const dist = new URL("web/dist/", ROOT);
+  const dist = process.env.WEB_DIST ? new URL(`file://${process.env.WEB_DIST.replace(/\/?$/, "/")}`) : new URL("web/dist/", ROOT);
   let file = new URL("." + path, dist);
   if (!file.pathname.startsWith(dist.pathname) || !existsSync(file) || path.endsWith("/")) file = new URL("index.html", dist);
   if (!existsSync(file)) return send(res, 404, { error: "web not built: run npm run build" });
@@ -149,22 +151,38 @@ export const server = createServer(async (req, res) => {
       addEvent.run(q.family, q.person, "chat_coach", JSON.stringify({ label: out.reply, advisor: out.advisor }));
       return send(res, 200, out);
     }
-    // POST /api/nudge {family, person, kind: "date" | "idle", at?} -> {text, sent}
+    // POST /api/remind {family, person} -> {when, at}: "remind me next month", from the story or the steps.
+    // Logged for the advisor's sheet, which can send it when it falls due (or now, for the demo).
+    if (a === "remind" && req.method === "POST") {
+      const q = await readBody(req);
+      if (!findPerson(q.family, q.person)) return send(res, 400, { error: "invalid reminder" });
+      const { at, label } = nextMonth();
+      addEvent.run(q.family, q.person, "remind_me", JSON.stringify({ label, at }));
+      return send(res, 201, { when: label, at });
+    }
+    // POST /api/nudge {family, person, kind, at?, from?} -> {text, sent}
     // Writes the message that brings the person back and sends it over WhatsApp when Twilio is set up.
+    // kind: "date" | "idle" | "remind" from the advisor; "partner" (answer the story) and "partner_done" (a step was done),
+    // sent by the partner `from` or, for "partner" without `from`, by the advisor.
     // `at` (a date) lets the advisor view play "it is now August 2028" for the demo.
     if (a === "nudge" && req.method === "POST") {
       const q = await readBody(req);
       const who = findPerson(q.family, q.person);
+      const from = q.from === undefined ? null : findPerson(q.family, q.from);
       const at = q.at ? new Date(q.at) : new Date();
-      if (!who || !["date", "idle"].includes(q.kind) || Number.isNaN(at.getTime())) return send(res, 400, { error: "invalid nudge" });
+      if (!who || !["date", "idle", "remind", "partner", "partner_done"].includes(q.kind) || Number.isNaN(at.getTime())
+        || (q.from !== undefined && (!from || from.id === who.id)) || (q.kind === "partner_done" && !from))
+        return send(res, 400, { error: "invalid nudge" });
       if (overLimit()) return send(res, 429, { error: "too many messages, try again in a minute" });
       const fh = JSON.parse(readFileSync(new URL(`cases/${q.family}/financial-health.json`, ROOT), "utf8"));
-      const step = openStep(q.family);
+      // the step just done, for "partner_done"; the open one otherwise
+      const done = familyEvents(q.family).filter((e) => e.type === "step_done").at(-1)?.payload?.label;
+      const step = q.kind === "partner_done" ? story(q.family).moves.find((m) => m.title === done) : openStep(q.family);
       const text = nudgeText({
-        kind: q.kind, name: who.name, step: step && (step.plain ?? step.title),
+        kind: q.kind, name: who.name, step: step && (step.plain ?? step.title), from: from?.name,
         goal: nextGoal(fh.goals.chartGoals, at), link: link(q.family, q.person),
       });
-      addEvent.run(q.family, q.person, "nudge_sent", JSON.stringify({ label: text, kind: q.kind }));
+      addEvent.run(q.family, q.person, "nudge_sent", JSON.stringify({ label: text, kind: q.kind, from: from?.id }));
       const phone = people().find((p) => p.family === q.family && p.person === q.person)?.phone;
       const { sent } = await sendWhatsApp(phone, text);
       return send(res, 200, { text, sent });

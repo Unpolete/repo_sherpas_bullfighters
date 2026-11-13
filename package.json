@@ -8,6 +8,7 @@
     "server": "node server/index.mjs",
     "dev": "npm run server & npm --prefix web run dev",
     "build": "npm --prefix web run build",
-    "start": "node server/index.mjs"
+    "start": "node server/index.mjs",
+    "reset-db": "node -e \"require('fs').rmSync('server/db.sqlite',{force:true});console.log('server/db.sqlite removed: the next start begins with no answers')\""
   }
 }

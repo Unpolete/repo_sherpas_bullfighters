@@ -1,0 +1,17 @@
+# Render blueprint: New > Blueprint in Render, pick this repo, then fill TEAM_KEY when asked.
+# Free web services sleep when idle and lose their disk on each deploy, so the demo database starts empty every time.
+services:
+  - type: web
+    name: your-financial-story
+    runtime: node
+    plan: free
+    buildCommand: npm --prefix web ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/families
+    envVars:
+      - key: NODE_VERSION
+        value: "22.12.0"
+      - key: LLM_PROXY_URL
+        value: https://llm-hackathon.sherpaswealth.com
+      - key: TEAM_KEY # the Coach's key: set in Render, never in the repo
+        sync: false
