@@ -574,7 +574,7 @@ function impact(m, fh) {
 
 // The family's money at a glance, before any worry: what they own and owe, and where a year of income goes.
 // Every figure is a line of the plan's own net worth and cash flow statements.
-const OWN = { "Cash account": "Cash in the bank", "Investment account": "Investments", "Real estate": "Home", "Vehicle": "Cars", "Other asset": "Other things",
+const OWN = { "Cash account": "Bank cash", "Investment account": "Investments", "Real estate": "Home", "Vehicle": "Cars", "Other asset": "Other things",
   "Insurance (Cash value)": "Insurance cash value", "Stock compensation": "Company stock", Annuity: "Annuity", Business: "Business" };
 const OWE = { "Real estate debt": "Mortgage", "Credit card": "Credit card", "Student loan": "Student loan", "Personal loan": "Personal loans",
   "Business loan": "Business loan", "Investment loan": "Investment loan", "Other debt": "Other debt" };
@@ -604,7 +604,43 @@ function overview(fh, adults) {
       out: cf.outflows.items.filter((i) => i.total > 0).map((i) => ({ label: OUT[i.name] ?? i.name, amount: Math.round(i.total) })).sort((a, b) => b.amount - a.amount),
       left: Math.round(cf.freeCashflow.total), // below zero: more goes out than comes in
     },
+    goalsCard(fh, adults),
   ];
+}
+
+// 3. What the plan is working toward, in the order it comes: each dated goal with its year, its amount from the
+// plan's goal list, and the people it is for. The yearly vacation is a habit, not a milestone, so it is left out.
+// Retirements in the same year are one line. The cash cushion is the plan's own months-covered figure.
+function goalsCard(fh, adults) {
+  const owns = ownsHome(fh);
+  const amount = (type, sub) => fh.goals.goalsSummary.find((g) => g.goalType === type && (sub ? g.subType === sub : true))?.amount;
+  const planYear = fh.projections.yearly[0].year;
+  const items = [];
+  for (const g of [...fh.goals.chartGoals].sort((a, b) => a.date.localeCompare(b.date))) {
+    const y = Number(g.date.slice(0, 4));
+    if (g.subType === "REAL_ESTATE_PURCHASE") items.push({ year: y, kind: "home", label: owns ? "Move to a new home" : "Buy a home", amount: amount("PURCHASE", "REAL_ESTATE_PURCHASE"), of: "home price" });
+    else if (g.subType === "VEHICLE_PURCHASE") items.push({ year: y, kind: "car", label: "Buy a car", amount: amount("PURCHASE", "VEHICLE_PURCHASE"), of: "car price" });
+    else if (g.goalType === "COLLEGE") items.push({ year: y, kind: "college", label: `${g.name.replace(/^College\s+/, "")} starts college`, amount: amount("COLLEGE"), of: "per child, all years" });
+    else if (g.goalType === "RETIREMENT") {
+      const who = adults.find((a) => (g.name ?? "").startsWith(`${a.first_name}'s`));
+      const same = items.find((i) => i.kind === "retire" && i.year === y);
+      if (same && who) { same.label = adults.length > 1 ? "You both retire" : same.label; same.ages.push([who.first_name, who.retirement_age]); continue; }
+      items.push({ year: y, kind: "retire", label: who ? `${who.first_name} retires` : "Retirement", ages: who?.retirement_age ? [[who.first_name, who.retirement_age]] : [] });
+    }
+  }
+  for (const i of items) {
+    i.in_years = i.year - planYear;
+    if (i.kind === "retire") {
+      i.note = i.ages.length > 1 ? i.ages.map(([n, a]) => `${n} at ${a}`).join(", ") : i.ages.length ? `at ${i.ages[0][1]}` : null;
+      delete i.ages;
+    }
+  }
+  const months = fh.key_metrics?.facts?.cash?.monthsCovered?.value;
+  return {
+    type: "goals", title: adults.length > 1 ? "What your plan is working toward" : "What you're working toward",
+    plan_year: planYear, items,
+    ...(months && { cushion_months: Number(months) }), // months of essential spending your cash covers today
+  };
 }
 
 export async function buildStory(id) {

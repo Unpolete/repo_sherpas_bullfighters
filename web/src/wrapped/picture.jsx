@@ -51,8 +51,8 @@ function Family({ data }) {
 // What they own as one column of pieces; beside it a column of the same height: what they owe on top, what is theirs below.
 // The brass piece, what is theirs, is the result and the one thing that moves: it rises from the base when the card opens.
 function Balance({ card }) {
-  const W = 327, H = 430, TOP = 36, BASE = H - 2
-  const OX = 100, RX = 154, CW = 48 // own column, right column, column width
+  const W = 327, H = 370, TOP = 40, BASE = H - 2
+  const OX = 118, RX = 164, CW = 42 // own column, right column, column width (wider label room: the type is set large enough to read on a phone)
   const scale = Math.max(card.assets, card.debts)
   const k = (BASE - TOP) / scale
   let y = BASE
@@ -62,10 +62,10 @@ function Balance({ card }) {
   const oweTop = card.net_worth > 0 ? BASE - card.assets * k : BASE - card.debts * k
   y = oweTop
   const owe = card.owe.map((g) => { const h = g.amount * k; const p = { ...g, y, h }; y += h; return p })
-  const left = spread(own.map((g) => ({ g, want: g.y + g.h / 2, h: 30 })), 4, TOP, BASE)
+  const left = spread(own.map((g) => ({ g, want: g.y + g.h / 2, h: 38 })), 3, TOP, BASE)
   const right = spread([
-    ...owe.map((g) => ({ g, want: g.y + g.h / 2, h: 30 })),
-    ...(net ? [{ net: true, want: net.y + net.h / 2, h: 48 }] : []),
+    ...owe.map((g) => ({ g, want: g.y + g.h / 2, h: 38 })),
+    ...(net ? [{ net: true, want: net.y + net.h / 2, h: 56 }] : []),
   ], 4, TOP, BASE)
   const piece = (x, top, h, fill, key) => h > 2.5 && (
     <g key={key}>
@@ -82,9 +82,9 @@ function Balance({ card }) {
           <rect width="6" height="6" fill={INK} /><line x1="0" x2="0" y1="0" y2="6" stroke={MIST} strokeOpacity=".55" strokeWidth="2" />
         </pattern>
       </defs>
-      <text x={OX - 12} y="16" textAnchor="end" fontSize="13" fontWeight="600" fill={MIST}>What you own</text>
+      <text x={OX - 12} y="18" textAnchor="end" fontSize="14.5" fontWeight="600" fill={MIST}>What you own</text>
       {/* the right column is debts on top of what's yours: the heading names both, so the brass block is never read as owed */}
-      <text x={RX + CW + 12} y="16" fontSize="13" fontWeight="600" fill={MIST}>{card.debts > 0 ? 'Owed, then yours' : 'All yours'}</text>
+      <text x={RX + CW + 12} y="18" fontSize="14.5" fontWeight="600" fill={MIST}>{card.debts > 0 ? 'Owed, then yours' : 'All yours'}</text>
 
       {own.map((g, n) => piece(OX, g.y, g.h, n % 2 ? PAPER : MIST, g.label))}
       {owe.map((g) => g.h > 2.5 && (
@@ -100,29 +100,29 @@ function Balance({ card }) {
 
       {left.map(({ g, top }) => (
         <g key={g.label}>
-          {leader(OX - 2, g.y + g.h / 2, OX - 8, top + 15)}
-          <text x={OX - 12} y={top + 13} textAnchor="end" fontSize="13" fill={MIST}>{g.label}</text>
-          <text x={OX - 12} y={top + 28} textAnchor="end" fontSize="12.5" fill={MIST} fillOpacity=".78" style={{ fontVariantNumeric: 'tabular-nums' }}>{usd(g.amount)}</text>
+          {leader(OX - 2, g.y + g.h / 2, OX - 8, top + 18)}
+          <text x={OX - 12} y={top + 15} textAnchor="end" fontSize="16" fill={MIST}>{g.label}</text>
+          <text x={OX - 12} y={top + 34} textAnchor="end" fontSize="15" fill={MIST} fillOpacity=".8" style={{ fontVariantNumeric: 'tabular-nums' }}>{usd(g.amount)}</text>
         </g>
       ))}
       {right.map(({ g, net: isNet, top }) => isNet
         ? (
           <g key="net">
-            {leader(RX + CW + 2, net.y + net.h / 2, RX + CW + 8, top + 22)}
-            <text x={RX + CW + 12} y={top + 14} fontSize="13" fontWeight="600" fill="var(--color-brass)">Yours, after debts</text>
-            <text x={RX + CW + 12} y={top + 40} fontSize="25" fill="var(--color-brass)" style={{ fontFamily: 'var(--font-serif)' }}>{usd(card.net_worth)}</text>
+            {leader(RX + CW + 2, net.y + net.h / 2, RX + CW + 8, top + 24)}
+            <text x={RX + CW + 12} y={top + 16} fontSize="15" fontWeight="600" fill="var(--color-brass)">What's yours</text>
+            <text x={RX + CW + 12} y={top + 46} fontSize="26" fill="var(--color-brass)" style={{ fontFamily: 'var(--font-serif)' }}>{usd(card.net_worth)}</text>
           </g>
         )
         : (
           <g key={g.label}>
-            {leader(RX + CW + 2, g.y + g.h / 2, RX + CW + 8, top + 15)}
-            <text x={RX + CW + 12} y={top + 13} fontSize="13" fill={MIST}>{g.label}</text>
-            <text x={RX + CW + 12} y={top + 28} fontSize="12.5" fill={MIST} fillOpacity=".78" style={{ fontVariantNumeric: 'tabular-nums' }}>{usd(g.amount)}</text>
+            {leader(RX + CW + 2, g.y + g.h / 2, RX + CW + 8, top + 18)}
+            <text x={RX + CW + 12} y={top + 15} fontSize="16" fill={MIST}>{g.label}</text>
+            <text x={RX + CW + 12} y={top + 34} fontSize="15" fill={MIST} fillOpacity=".8" style={{ fontVariantNumeric: 'tabular-nums' }}>{usd(g.amount)}</text>
           </g>
         ))}
-      {owe.length === 0 && <text x={RX + CW + 12} y={TOP + 14} fontSize="13" fill={MIST} fillOpacity=".8">Nothing owed</text>}
+      {owe.length === 0 && <text x={RX + CW + 12} y={TOP + 14} fontSize="16" fill={MIST} fillOpacity=".8">Nothing owed</text>}
       {card.net_worth < 0 && (
-        <text x={RX + CW + 12} y={BASE - 6} fontSize="13" fontWeight="600" fill="var(--color-signal)">{usd(card.net_worth)} more owed than owned</text>
+        <text x={RX + CW + 12} y={BASE - 6} fontSize="15" fontWeight="600" fill="var(--color-signal)">{usd(card.net_worth)} more owed than owned</text>
       )}
     </svg>
   )
@@ -207,7 +207,7 @@ function Slip({ card }) {
       {pair && <g fill={MIST}>
         {/* the bracket over both pieces holds the year's income: theirs together */}
         <path d={`M1 ${py - 2}V${py - 8}H${W - 1}V${py - 2}`} stroke={MIST} strokeOpacity=".55" fill="none" />
-        <text x="0" y="13" fontSize="13">Together, each year</text>
+        <text x="0" y="14" fontSize="15">Together, each year</text>
         <text x={W} y="15" textAnchor="end" fontSize="21" fill="var(--color-brass)" style={{ fontFamily: 'var(--font-serif)', fontVariantNumeric: 'tabular-nums' }}>{usd(card.income)}</text>
       </g>}
       {(() => {
@@ -218,8 +218,8 @@ function Slip({ card }) {
             <g key={e.name}>
               <rect x={at + 2} y={py + 2} width={w - 3} height={PIECE} fill={SHADE} />
               <rect x={at} y={py} width={w - 3} height={PIECE} fill={n ? PAPER : MIST} />
-              <text x={at + 10} y={py + PIECE / 2 + 5} fontSize="13" fill={INK}><tspan fontWeight="600">{e.name}</tspan></text>
-              <text x={at + w - 13} y={py + PIECE / 2 + 5} textAnchor="end" fontSize={pair ? 13 : 15} fontWeight={pair ? 400 : 600} fill={INK} style={{ fontVariantNumeric: 'tabular-nums' }}>
+              <text x={at + 10} y={py + PIECE / 2 + 5} fontSize={pair ? 13 : 15} fill={INK}><tspan fontWeight="600">{e.name}</tspan></text>
+              <text x={at + w - 13} y={py + PIECE / 2 + 5} textAnchor="end" fontSize={pair ? 13 : 16} fontWeight={pair ? 400 : 600} fill={INK} style={{ fontVariantNumeric: 'tabular-nums' }}>
                 {usd(e.amount)}{pair ? '' : ' a year'}
               </text>
             </g>
@@ -244,18 +244,18 @@ function Slip({ card }) {
           if (!place(b)) return null
           const { mid, h } = place(b)
           return (
-            <g key={b.label} fontSize={h >= 19 ? 13 : 12} fill={INK}>
-              <text x="12" y={mid + 4} fontWeight={b.left ? 600 : 400}>{b.label}</text>
-              <text x={W - 12} y={mid + 4} textAnchor="end" style={{ fontVariantNumeric: 'tabular-nums' }}>{usd(b.amount)}</text>
+            <g key={b.label} fontSize={h >= 22 ? 16 : 14} fill={INK}>
+              <text x="12" y={mid + 5} fontWeight={b.left ? 600 : 400}>{b.label}</text>
+              <text x={W - 12} y={mid + 5} textAnchor="end" style={{ fontVariantNumeric: 'tabular-nums' }}>{usd(b.amount)}</text>
             </g>
           )
         })}
-        {cut && <g fontSize="13" fill={MIST}>
+        {cut && <g fontSize="15" fill={MIST}>
           <path d={`M12 ${bottom + G + 3}v8`} stroke={MIST} strokeOpacity=".6" />
           <text x="0" y={bottom + G + 26}>{cut.label}</text>
           <text x={W} y={bottom + G + 26} textAnchor="end" style={{ fontVariantNumeric: 'tabular-nums' }}>{usd(cut.amount)}</text>
         </g>}
-        {short && <text x="0" y={bottom + G + (cut ? 50 : 26)} fontSize="15" fontWeight="600" fill="var(--color-signal)">{usd(card.left)} more goes out than comes in</text>}
+        {short && <text x="0" y={bottom + G + (cut ? 50 : 26)} fontSize="16" fontWeight="600" fill="var(--color-signal)">{usd(card.left)} more goes out than comes in</text>}
       </g>
     </svg>
   )
@@ -267,6 +267,53 @@ export function Money({ card }) {
       <h1 className="display text-[2.3rem]">{card.title}</h1>
       {card.said && <p className="mt-2 leading-relaxed text-mist/85">{card.said}</p>}
       <figure className="relative mt-5 min-h-72 flex-1"><Slip card={card} /></figure>
+    </>
+  )
+}
+
+// 3. What the plan is working toward: each dated goal on one line of time, from today to the last goal.
+// The line is drawn once; each goal settles on it in turn. Set in HTML, not SVG, so the type keeps its size on a phone.
+// Under it, the cash cushion as months in a row of cut squares: the plan's own months-covered figure.
+export function Goals({ card }) {
+  const calm = useReducedMotion()
+  const appear = (n) => (calm ? { duration: 0 } : { duration: 0.4, delay: 0.3 + n * 0.16, ease: 'easeOut' })
+  const months = card.cushion_months
+  const full = months != null ? Math.floor(Math.min(months, 18)) : 0
+  const part = months != null && months < 18 ? months - Math.floor(months) : 0
+  return (
+    <>
+      <h1 className="display text-[2.3rem]">{card.title}</h1>
+      <p className="mt-2 text-[1.0625rem] leading-relaxed text-mist/85">Every goal in your plan, in the order it comes.</p>
+      <ol className="relative mt-6 flex-1 space-y-4 pl-7">
+        <motion.span aria-hidden className="absolute bottom-1 left-[7px] top-2 w-[2px] origin-top bg-mist/35"
+          initial={{ scaleY: calm ? 1 : 0 }} animate={{ scaleY: 1 }} transition={calm ? { duration: 0 } : { duration: 0.8, ease: 'easeOut' }} />
+        {card.items.map((g, n) => (
+          <motion.li key={`${g.year}-${g.label}`} className="relative" initial={{ opacity: calm ? 1 : 0, x: calm ? 0 : -6 }} animate={{ opacity: 1, x: 0 }} transition={appear(n)}>
+            <span aria-hidden className={`absolute -left-7 top-1.5 block size-4 border-2 ${g.kind === 'retire' ? 'border-brass bg-brass' : 'border-mist bg-ink'}`} />
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="text-[1.125rem] font-semibold leading-snug">{g.label}</p>
+              <p className="display flex-none text-[1.5rem] tabular-nums">{g.year}</p>
+            </div>
+            <p className="mt-0.5 text-[0.9375rem] leading-snug text-mist/80">
+              {g.in_years <= 1 ? 'Next year' : `In ${g.in_years} years`}
+              {g.amount ? <> · <span className="tabular-nums text-mist">{usd(g.amount)}</span> {g.of}</> : null}
+              {g.note ? ` · ${g.note}` : null}
+            </p>
+          </motion.li>
+        ))}
+      </ol>
+      {months != null && (
+        <motion.section className="mt-6 border-t border-mist/25 pt-4" initial={{ opacity: calm ? 1 : 0 }} animate={{ opacity: 1 }} transition={appear(card.items.length)}>
+          <p className="text-[1.0625rem] leading-snug">
+            Your cash covers <span className="font-semibold tabular-nums">{months} {months === 1 ? 'month' : 'months'}</span> of essential spending
+          </p>
+          <div className="mt-2.5 flex flex-wrap gap-1" aria-hidden>
+            {Array.from({ length: full }, (_, k) => <span key={k} className="block h-4 w-4 bg-mist" />)}
+            {part > 0 && <span className="relative block h-4 w-4 bg-mist/20"><span className="absolute inset-y-0 left-0 bg-mist" style={{ width: `${part * 100}%` }} /></span>}
+            {months > 18 && <span className="ml-1 text-sm text-mist/70">and more</span>}
+          </div>
+        </motion.section>
+      )}
     </>
   )
 }

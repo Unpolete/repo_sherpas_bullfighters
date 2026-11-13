@@ -90,7 +90,7 @@
               ]
             },
             {
-              "label": "Cash in the bank",
+              "label": "Bank cash",
               "amount": 80000,
               "parts": [
                 {
@@ -145,6 +145,37 @@
           ],
           "left": -6418,
           "said": "Your bills fit well inside your pay; with the $60,000 you save each year, the year ends about $6,418 short, and that comes out of your cash."
+        },
+        {
+          "type": "goals",
+          "title": "What you're working toward",
+          "plan_year": 2026,
+          "items": [
+            {
+              "year": 2028,
+              "kind": "college",
+              "label": "Ava starts college",
+              "amount": 50000,
+              "of": "per child, all years",
+              "in_years": 2
+            },
+            {
+              "year": 2030,
+              "kind": "home",
+              "label": "Move to a new home",
+              "amount": 500000,
+              "of": "home price",
+              "in_years": 4
+            },
+            {
+              "year": 2044,
+              "kind": "retire",
+              "label": "Samantha retires",
+              "in_years": 18,
+              "note": "at 65"
+            }
+          ],
+          "cushion_months": 7.9
         },
         {
           "type": "worry",
