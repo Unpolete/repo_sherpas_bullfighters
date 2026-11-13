@@ -1,4 +1,4 @@
-# Render blueprint: New > Blueprint in Render, pick this repo, then fill TEAM_KEY when asked.
+# Render blueprint: New > Blueprint in Render, pick this repo, then fill GOOGLE_API_KEY (or TEAM_KEY) when asked.
 # Free web services sleep when idle and lose their disk on each deploy, so the demo database starts empty every time.
 services:
   - type: web
@@ -13,5 +13,9 @@ services:
         value: "22.12.0"
       - key: LLM_PROXY_URL
         value: https://llm-hackathon.sherpaswealth.com
-      - key: TEAM_KEY # the Coach's key: set in Render, never in the repo
+      - key: GOOGLE_API_KEY # the Coach's Gemini key (wins over TEAM_KEY): set in Render, never in the repo
+        sync: false
+      - key: GOOGLE_MODEL
+        value: gemini-3.1-flash-lite
+      - key: TEAM_KEY # the Sherpas AI proxy key, used when GOOGLE_API_KEY is empty
         sync: false
