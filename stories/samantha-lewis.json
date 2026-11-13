@@ -23,7 +23,7 @@
       "score_after": 84,
       "impact": {
         "amount": "$900,000",
-        "text": "home, now insured"
+        "text": "home, covered once it is insured"
       }
     },
     {
@@ -90,7 +90,7 @@
               ]
             },
             {
-              "label": "Cash",
+              "label": "Cash in the bank",
               "amount": 80000,
               "parts": [
                 {
@@ -517,7 +517,7 @@
             }
           ],
           "said": "Your score is strong today, and this is the loose end: as the plan stands, your savings run out at 73.",
-          "runs_out_year": 2053
+          "runs_out_year": 2052
         },
         {
           "type": "tension",
