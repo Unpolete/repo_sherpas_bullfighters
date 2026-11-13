@@ -45,7 +45,8 @@ const TENSION_SAID = {
 // Each step's action in everyday words, keyed by the plan's own action text. Same figures as the plan (checked below).
 const ACTION_SAID = {
   "Add $1M of umbrella to raise the liability shield": "Add $1M of umbrella insurance. It pays if someone sues you for more than your home or car insurance covers.",
-  "Cutting withdrawals to $10,300/year (6.0%) reaches the sustainable band": "Plan to take out $10,300 a year (6.0%) from your investments in retirement, a pace the plan rates as sustainable.",
+  // Not "sustainable": 6.0% is above the usual safe pace; the plan only says it reaches its next band.
+  "Cutting withdrawals to $10,300/year (6.0%) reaches the sustainable band": "Plan to take no more than $10,300 a year (6.0%) out of your investments once you retire. That means living on less from savings then; of all your steps, it lifts your score the most.",
   "Move the invested mix from 74% to 88% growth (glide 98%) for the next horizon-fit band — about $19,900 of the invested book": "Move about $19,900 so that 88% of your investments are in stocks instead of 74%, closer to the mix the plan suggests for your age.",
   "Pay $6,800 on the 18% card from cash to remove high revolving exposure and clear the gate": "Pay $6,800 off the 18% card from your cash. That is the step holding your score back the most.",
   "Add $235,000 of life cover to raise the mortality ratio and clear the gate": "Add $235,000 of life insurance, so your family is better covered if one of you dies.",
@@ -64,29 +65,109 @@ const sayAction = (a) => {
 // It is shown on the step card, so the choice changes what comes next. Figures are checked against the plan below.
 const PATH_SAID = {
   "michael-carter": [
-    "You'd put the home first. The plan's first step doesn't buy it, but it keeps a lawsuit from reaching the $30,000 you have saved toward it.",
-    "You'd put retirement first. The step that helps it most comes later in your plan: taking less out of your investments, which lifts your score from 26 to 62.",
+    "You'd put the home first. The plan's first step doesn't buy it, but it keeps a lawsuit from reaching the $30,000 in cash you have for it.",
+    "You'd put retirement first. The step that lifts your score most comes later: planning to take less out of your investments once you retire, which moves it from 26 to 62.",
   ],
   "timothy-melanie-weah": [
     "You'd rather keep the cash. The plan still starts with the card, because it costs about $3,240 a year in interest while the cash earns roughly $150.",
     "Your plan agrees: paying down the card comes first, using cash you already hold.",
   ],
   "daniel-emily-johnson": [
-    "You'd put college first. Life insurance is what keeps college paid for if one of you dies, so this step protects that choice.",
-    "Your plan agrees that retirement is the bigger gap. Its first step protects the family, and putting the $15,032 a year you have left over into retirement comes next.",
+    "You'd put college first. Life insurance would help keep college paid for if one of you died, so this step protects that choice.",
+    "Your plan agrees that retirement is the bigger gap. Its first two steps protect the family, and putting the $15,032 a year you have left over into retirement comes right after.",
   ],
   "samantha-lewis": [
     "You'd put college first, and the payments have already started. Insuring your home protects the savings those payments come from.",
     "You'd put retirement first, where your plan sees the biggest risk: savings that run out at 73. Insuring your home protects the savings retirement depends on.",
   ],
 };
+// The path the plan's first step sides with, when it sides with one ("b" by convention), for the advisor's sheet.
+const PLAN_PATH = { "timothy-melanie-weah": "b", "daniel-emily-johnson": "b" };
+// The two paths reworded for a worry, when the family's default pair does not speak to it: [label, said] per path,
+// path "b" staying the one the plan sides with. Same figure checks as PATH_SAID.
+const PATHS_BY_WORRY = {
+  // "other" keeps the default pair: its tension text is exactly cash against card.
+  "timothy-melanie-weah": {
+    home: [
+      ["Keeping the cash for the 2030 move", "You'd keep the cash for the move. The plan still starts with the card: it costs about $3,240 a year in interest, while the cash earns roughly $150."],
+      ["Paying off the credit card", "Your plan agrees: paying down the card comes first, with cash above your reserve, and the move comes later."],
+    ],
+    college: [
+      ["Starting college savings for the boys", "You'd start on college first. The plan starts with the card: it costs about $3,240 a year in interest, money college could use instead."],
+      ["Paying off the credit card", "Your plan agrees: paying down the card comes first, and what you stop paying in interest can go to college later."],
+    ],
+    retirement: [
+      ["Keeping the cash as it is", "You'd keep the cash. Your retirement doesn't need it: the plan has income covering 93% of what you'll spend. The card is the costlier problem today."],
+      ["Paying off the credit card", "Your plan agrees: with retirement on track, its first step goes to the card, paid from cash above your reserve."],
+    ],
+    debt: [
+      ["Keeping the cash as a safety net", "You'd keep the cash as your safety net. The plan uses only cash above your emergency reserve for the card, so the safety net stays as it is."],
+      ["Paying off the credit card", "Your plan agrees: part of the card is paid now from cash above your reserve, and the reserve itself stays untouched."],
+    ],
+    protection: [
+      ["More life insurance first", "You'd put the family's cover first. The plan agrees it matters: more life insurance is its very next step, right after the card."],
+      ["Paying off the credit card", "Your plan agrees: the card comes first, using cash you already hold, and more life insurance comes right after."],
+    ],
+  },
+  // college, home and other keep the default pair: there the plan's own tension is college against retirement.
+  "daniel-emily-johnson": {
+    retirement: [
+      ["The kids' college", "You'd keep college first. The college plan already holds $30,000 and gets $8,000 a year, while retirement gets nothing and is the bigger gap."],
+      ["Our own retirement", "Your plan agrees. After two quick insurance steps, it puts the $15,032 a year you have left over toward retirement."],
+    ],
+    debt: [
+      ["The kids' college", "You'd put college first. The card at 24.9% costs more per dollar than either goal, yet at today's payments it is on track to clear by January 2034."],
+      ["Our own retirement", "Your plan agrees retirement is the bigger gap. It starts with insurance, and putting the $15,032 a year you have left over into retirement comes after."],
+    ],
+    protection: [
+      ["The kids' college", "You'd put college first. More life insurance, the plan's first step, would help keep college paid for if one of you died."],
+      ["Our own retirement", "Your plan agrees retirement is the bigger gap, but it protects the family first: more life insurance, then an umbrella policy, then the $15,032 into retirement."],
+    ],
+  },
+  "samantha-lewis": {
+    home: [
+      ["The kids' college", "You'd put college first, with the 2030 move after it. Insuring the home you live in now protects the savings both depend on."],
+      ["My own retirement", "You'd put retirement first, where your plan sees the biggest risk: savings that run out at 73. The 2030 move draws on those same savings, and insuring your home protects them."],
+    ],
+  },
+};
+
 // One sentence under the years chart that ties it to the rest of the story, in the plan's own figures (checked below).
 const YEARS_SAID = {
   "michael-carter": "Your plan has your savings lasting until about 85, six years before it ends at 91. Retiring at 58 is what draws them down.",
   "timothy-melanie-weah": "Your retirement is covered: income pays 93% of what you'll spend, and your savings last to the end of the plan at 91.",
-  "daniel-emily-johnson": "Your savings dip once you retire and then hold: the plan has the money lasting to 91 with a modest cushion left.",
+  "daniel-emily-johnson": "Your savings grow until you retire, then fall and level off: the plan has the money lasting to 91 with a modest cushion left.",
   "samantha-lewis": "Your score is strong today, and this is the loose end: as the plan stands, your savings run out at 73.",
 };
+// One sentence under each overview card (worth, money): what it means for the person, calm and good news first.
+// Templates with {{placeholders}} like the worry texts, checked by problems(). "billsFit" marks a text that says the
+// bills alone fit inside the pay (the shortfall comes from saving); it is checked against the cash flow statement.
+const OVERVIEW_SAID = {
+  "daniel-emily-johnson": {
+    worth: "You and {{partner}} own more than you owe: {{net_worth}} is yours after every debt, and most of what you owe is the mortgage on your home.",
+    money: "Your two salaries pay for the whole year, saving included, and leave about {{free_cash}}, the money the rest of your plan has to share.",
+  },
+  "michael-carter": {
+    worth: "You own far more than you owe, {{name}}: {{net_worth}} is yours after your debts, and most of what you own is invested.",
+    money: { billsFit: true, text: "Your bills fit inside your pay; it's the {{yearly_saving}} you put into savings each year that leaves the year about {{cash_short}} short." },
+  },
+  "samantha-lewis": {
+    worth: "You owe nothing, so the full {{net_worth}} is yours, and most of it is your home, which you can live in but can't easily spend.",
+    money: { billsFit: true, text: "Your bills fit well inside your pay; with the {{yearly_saving}} you save each year, the year ends about {{cash_short}} short, and that comes out of your cash." },
+  },
+  "timothy-melanie-weah": {
+    worth: "You own far more than you owe: {{net_worth}} is yours after the mortgage and other debts, and a large share of it sits in cash.",
+    money: "Your two incomes cover your bills and saving with about {{free_cash}} a year to spare, money the rest of your plan can put to work.",
+  },
+};
+// For a family not listed above: plain facts only.
+const overviewSaid = (id, f) => ({
+  worth: f.net_worth && "{{net_worth}} is yours once everything you owe is paid off.",
+  money: f.free_cash ? "About {{free_cash}} is left once a year of bills and saving is paid."
+    : f.cash_short && f.yearly_saving ? "You set aside {{yearly_saving}} a year, and with that counted about {{cash_short}} more goes out than comes in." : undefined,
+  ...OVERVIEW_SAID[id],
+});
+
 const figures = (t) => (t.match(/\$?\d[\d,]*(\.\d+)?%?/g) || []).map((n) => n.replace(/[$,%]/g, ""));
 
 // A tension line of persona.md as readable text: no markdown, no T1/O2 codes, figures untouched.
@@ -179,17 +260,26 @@ export function facts(fh, person) {
   if (typeof intoRetirement === "number") f.retirement_saving_yearly = usd(intoRetirement);
   const saved529 = fh.profile.accounts.filter((a) => /529/.test(a.name)).reduce((s, a) => s + (a.balance ?? a.value ?? 0), 0);
   if (saved529 > 0) f.college_saved = usd(saved529);
+  // the overview cards: same lines as the plan's net worth and cash flow statements
+  const nw = km.netWorthStatement, cf = km.cashflowStatement;
+  if (nw) f.net_worth = usd(nw.netWorth.total);
+  const saving = cf?.outflows.items.find((i) => i.name === "Savings")?.total;
+  if (saving > 0) f.yearly_saving = usd(saving);
+  // the first step mid-sentence ("... with one step: add umbrella insurance")
+  f.first_step_lower = f.first_step_plain[0].toLowerCase() + f.first_step_plain.slice(1);
   return f;
 }
 
 // Worry options come only from what the plan holds: its goals, debts and protection gaps.
 // Labels carry no "I" and no names: the app also shows them lower-cased ("worries most about: ...").
+const ownsHome = (fh) => (fh.key_metrics?.netWorthStatement?.assets?.items ?? []).some((i) => i.name === "Real estate" && i.total > 0);
 function worries(fh) {
   const opts = [];
+  const owns = ownsHome(fh);
   for (const g of fh.goals.chartGoals) {
     if (g.goalType === "RETIREMENT" && !opts.some((o) => o.id === "retirement"))
       opts.push({ id: "retirement", label: "Having enough to retire" });
-    if (g.subType === "REAL_ESTATE_PURCHASE") opts.push({ id: "home", label: `Affording a home in ${year(g.date)}` });
+    if (g.subType === "REAL_ESTATE_PURCHASE") opts.push({ id: "home", label: owns ? `Moving to a new home in ${year(g.date)}` : `Affording a home in ${year(g.date)}` });
     if (g.goalType === "COLLEGE" && !opts.some((o) => o.id === "college"))
       opts.push({ id: "college", label: "Paying for the kids' college" });
   }
@@ -202,10 +292,11 @@ function worries(fh) {
 }
 
 // Fallback and --mock texts, written per worry and per family situation. Same placeholder rules as the AI's.
-// ctx.kind is the family's tension (TENSIONS), ctx.planYear the plan's first projection year.
+// ctx.kind is the family's tension (TENSIONS), ctx.planYear the plan's first projection year, ctx.owns whether they own a home.
 // Every text is checked against problems() for every person before any story is written.
 export function template(worryList, f, ctx) {
   const soon = (y) => y && Number(y) - ctx.planYear <= 2;
+  const num = (v) => Number(String(v ?? "").replace(/[$,]/g, "")) || 0;
   const kids = !!f.kids;
 
   const how = {
@@ -213,24 +304,29 @@ export function template(worryList, f, ctx) {
       ? ["A home in {{home_year}} needs cash first",
          "The plan sets aside {{down_payment}} for the down payment, {{name}}. You have {{cash}} in cash, so the plan's projection takes most of it from your investments."]
       : f.cash_short
-      ? ["A home in {{home_year}}, after college bills",
-         "The plan has a {{home_price}} home in {{home_year}}, with {{down_payment}} down. Before then, college for {{kids}} and a yearly shortfall of {{cash_short}} draw on the same cash."]
-      : ["Planning your cash for a {{home_year}} home",
-         "The plan has a {{home_price}} home in {{home_year}}, with {{down_payment}} down. You hold {{cash}} in cash today, but part of it is your emergency reserve and part has other jobs."],
+      ? [ctx.owns ? "Your {{home_year}} move comes after college bills" : "A home in {{home_year}}, after college bills",
+         (ctx.owns ? "The plan has you moving to a {{home_price}} home in {{home_year}}" : "The plan has a {{home_price}} home in {{home_year}}") +
+         ", with {{down_payment}} down. Before then, college for {{kids}} and a yearly shortfall of {{cash_short}} draw on the same cash."]
+      : [ctx.owns ? "Planning your cash for the {{home_year}} move" : "Planning your cash for a {{home_year}} home",
+         (ctx.owns ? "The plan has you moving to a {{home_price}} home in {{home_year}}" : "The plan has a {{home_price}} home in {{home_year}}") +
+         ", with {{down_payment}} down. You hold {{cash}} in cash today, but part of it is your emergency reserve and part has other jobs."],
     college: soon(f.college_year)
       ? ["College bills are already arriving",
          "College for {{kids}} is planned at {{college_per_child}} each, and the payments have begun. About {{college_gap}} is still to find, and the plan counts nothing saved in college plans."]
       : f.college_saved
-      ? ["College for {{kids}} starts in {{college_year}}",
-         "Each child's college is planned at {{college_per_child}}. The college plan already holds {{college_saved}} and gets money every year, and about {{college_gap}} is still needed on top."]
-      : ["College for {{kids}} starts in {{college_year}}",
-         "Each child's college is planned at {{college_per_child}}. Nothing is saved for it yet and about {{college_gap}} is needed, but you have time on your side."],
+      ? ["The first college bills come in {{college_year}}",
+         "College for {{kids}} is planned at {{college_per_child}} each. The college plan already holds {{college_saved}} and gets money every year, and about {{college_gap}} is still needed on top."]
+      : ["The first college bills come in {{college_year}}",
+         "College for {{kids}} is planned at {{college_per_child}} each. Nothing is saved for it yet and about {{college_gap}} is needed, but you have time on your side."],
     retirement: f.runs_out_age
       ? ["Retiring at {{retirement_age}} needs more saved",
          "As the plan stands, {{name}}, your savings last until about {{runs_out_age}}, and the plan runs to {{plan_end_age}}. Your retirement income covers {{income_share}} of what you'll spend; savings carry the rest."]
       : f.retirement_extra_yearly
       ? ["Retirement is the biggest gap in your plan",
-         "Today, {{retirement_saving_yearly}} a year goes into your retirement accounts. Closing the gap would take about {{retirement_extra_yearly}} more a year, while {{free_cash}} is left over each year."]
+         (f.retirement_saving_yearly === "$0" ? "Nothing goes into your retirement accounts today." : "Today, {{retirement_saving_yearly}} a year goes into your retirement accounts.") +
+         (num(f.retirement_extra_yearly) > 2 * num(f.free_cash)
+           ? " Closing the gap would take about {{retirement_extra_yearly}} more a year, more than twice the {{free_cash}} you have left over."
+           : " Closing the gap would take about {{retirement_extra_yearly}} more a year, while {{free_cash}} is left over each year.")]
       : ["Retirement looks on track",
          "As a projection, your retirement income covers {{income_share}} of what you'll spend, and your savings last to the end of the plan at {{plan_end_age}}. Both employer matches are fully used."],
     debt: f.spare_cash
@@ -246,17 +342,17 @@ export function template(worryList, f, ctx) {
          "You have {{life_cover}} of life insurance, {{life_gap}} short of the plan's lowest amount. There's no umbrella policy, which pays when a lawsuit costs more than your other insurance covers."]
       : !f.life_gap
       ? ["Your family's cover is in place",
-         "Your {{life_cover}} of life insurance is within the plan's range, and your umbrella and disability cover are in place. One gap: the plan has no insurance on record for your home."]
+         "Your {{life_cover}} of life insurance is within the plan's range, and your umbrella and disability cover are in place. What's missing: the plan has no home or car insurance on record."]
       : f.spare_cash
       ? ["Your cash is strong, your cover is thin",
          "{{kids}} rely on both your incomes. You have {{life_cover}} of life insurance, {{life_gap}} short of the plan's lowest amount, and there's no umbrella policy yet."]
       : ["Protection is the thinnest part of your plan",
-         "You have {{life_cover}} of life insurance, {{life_gap}} short of what the plan suggests for a family with {{kids}}. There's also no umbrella policy, the cover against lawsuits."],
+         "You have {{life_cover}} of life insurance, {{life_gap}} short of the plan's lowest amount for a family with {{kids}}. There's also no umbrella policy, the cover against lawsuits."],
     other: !kids && f.cash_short
       ? ["Your pay has more jobs than dollars",
-         "You save a lot, {{name}}, yet about {{cash_short}} more goes out each year than comes in. A home, retirement and a cash cushion all draw on the same pay."]
+         "A home in {{home_year}}, retirement at {{retirement_age}} and a cash cushion all draw on the same pay, {{name}}, and today about {{cash_short}} more goes out each year than comes in."]
       : f.cash_short
-      ? ["A strong plan with one loose end",
+      ? ["A strong base with two loose ends",
          "Debt, cash and cover are solid. What's left: your savings aren't aimed at retirement yet, and about {{cash_short}} more goes out each year than comes in."]
       : f.spare_cash
       ? ["Strong cash, open gaps",
@@ -274,21 +370,21 @@ export function template(worryList, f, ctx) {
       other: "Your pay is asked to fund a home in {{home_year}} and a retirement at {{retirement_age}}. Both pull on the same savings, and today's numbers don't cover both.",
     },
     cash_vs_card: {
-      home: "Your cash could pay down the {{card_rate}} card or wait for the {{home_year}} home. The card costs far more in interest than the cash earns in the bank.",
+      home: "Your cash could pay down the {{card_rate}} card or wait for the {{home_year}} move. The card costs far more in interest than the cash earns in the bank.",
       college: "The cash above your reserve could pay down the card, start college savings, or both. Today it earns very little, while the card charges {{card_rate}}.",
-      retirement: "With retirement covered, the real choice is closer to home: keep {{spare_cash}} of spare cash in the bank, or put some of it on the {{card_rate}} card.",
+      retirement: "With retirement covered, the real choice is about today: keep {{spare_cash}} of spare cash in the bank, or put some of it on the {{card_rate}} card.",
       debt: "You pay {{card_rate}} on the card while your cash earns almost nothing. Putting some of the cash above your reserve on the card means less interest every month.",
       protection: "The same spare cash could pay down the card or pay for more cover. Your plan puts the card first and more life insurance right after it.",
       other: "You hold {{cash}} in cash and owe {{card_balance}} on the card. Keeping all the cash feels safe, yet the card costs far more than the cash earns.",
     },
     college_vs_retirement: f.free_cash ? {
       college: "Money goes into the college plan every year, while nothing goes into your retirement accounts. Retirement is the bigger gap, and both pull on the same savings.",
-      retirement: "The plan projects your money lasting to {{plan_end_age}}, with a thin cushion. Each dollar sent to college now is one that won't grow for retirement.",
+      retirement: "The plan projects your money lasting to {{plan_end_age}}, with a thin cushion. The college plan gets money every year and retirement gets none, so each dollar for college is one that won't grow for retirement.",
       debt: "The card at {{card_rate}}, college and retirement all wait on the same {{free_cash}} a year. The card costs the most per dollar; retirement is the biggest gap.",
       protection: "More life insurance and an umbrella policy cost money, and so do college and retirement. All of it comes from the same {{free_cash}} left over each year.",
-      other: "You and {{partner}} send money to college every year and none to retirement accounts. Both goals matter, and the plan leaves the order to the two of you.",
+      other: "You and {{partner}} save {{yearly_saving}} a year, but it goes to college, a brokerage account and cash, none of it to retirement accounts. Yet retirement is the bigger gap.",
     } : {
-      home: "A home in {{home_year}} adds a third call on the same money. Before that, college for {{kids}} and your own retirement already compete for your savings.",
+      home: (ctx.owns ? "Moving in {{home_year}}" : "A home in {{home_year}}") + " adds a third call on the same money. Before that, college for {{kids}} and your own retirement already compete for your savings.",
       college: "College is now and retirement is later, and both draw on the same savings. None of your savings go to retirement accounts yet, and {{college_gap}} for college is still to find.",
       retirement: "Your savings are projected to run out at {{runs_out_age}}. College payments are due now, and each dollar sent to college is one that won't grow for retirement.",
       protection: "Your cover is in place, so it isn't competing for money. The choice is between college for {{kids}} and saving for your own retirement.",
@@ -299,8 +395,8 @@ export function template(worryList, f, ctx) {
   const step = {
     "Raise mortality coverage": {
       college: "If something happened to you or {{partner}}, life insurance would help pay for college for {{kids}}. It adds no savings, but it protects the plan.",
-      retirement: "It doesn't add to retirement savings. It keeps the family's plan going if one income stops, and it takes little effort.",
-      debt: "It doesn't pay down the card. It means the mortgage, the card and the other debts wouldn't fall on one income alone.",
+      retirement: "It doesn't add to retirement savings. If one of you died, it would help the other keep the family going without spending retirement money.",
+      debt: "It doesn't pay down the card. If one of you died, the mortgage, the card and the other debts wouldn't fall on one income.",
       protection: "This goes straight at your worry: more life insurance toward the gap the plan found, and it takes little effort.",
       other: "Protection is the weakest part of your plan, and this step takes little effort. It lifts your score from {{score_before}} to {{score_after}}.",
     },
@@ -316,15 +412,49 @@ export function template(worryList, f, ctx) {
       college: "It doesn't pay for college. It keeps one bad event at home from eating into the money college depends on.",
       retirement: "It doesn't add to retirement. It stops your home, most of what you own, from being an uninsured risk.",
       protection: "The plan has no insurance on record for your home. If you already have it, tell your advisor so the plan is right.",
-      other: "It's the one gap in your protection. Insuring your home lifts your score from {{score_before}} to {{score_after}}.",
+      other: "It's the gap in your protection the plan ranks first. Insuring your home lifts your score from {{score_before}} to {{score_after}}.",
     },
     "Pay down revolving card": {
-      home: "It uses part of the cash above your reserve, not the reserve itself, and stops interest eating money the home could use.",
+      home: "It uses part of the cash above your reserve, not the reserve itself, and stops interest eating money the move could use.",
       college: "Every month of card interest is money that could go to college for {{kids}}. Paying the card down frees some of it.",
       retirement: "This works on what holds the plan back instead: the card at {{card_rate}} while cash sits idle in the bank.",
       debt: "This goes straight at your worry: pay down part of the card from the cash you already hold.",
-      protection: "The card comes first in the plan and more life insurance comes next. Paying down the card lifts a limit on your score.",
-      other: "It uses cash you already have, and it lifts your score from {{score_before}} to {{score_after}} by removing one limit holding it down.",
+      protection: "Paying down the card removes one of two limits on your score. The other is thin life insurance, the plan's very next step.",
+      other: "It uses cash you already have, and it lifts your score from {{score_before}} to {{score_after}} by removing one of the limits holding it down.",
+    },
+  }[f.first_step] ?? {};
+
+  // The closing sentence: what worries them, what the plan says about it, and the first step, in that order.
+  // The step is written in words here, lower case mid-sentence; {{first_step_lower}} is the fallback.
+  const link = {
+    "Raise mortality coverage": {
+      college: "College for {{kids}} rests on both your paychecks, so the plan starts by protecting them: more life insurance, which would help pay for college if one of you died.",
+      retirement: "Retirement is your biggest gap, and your plan gets there in order: more life insurance first, then an umbrella policy, then the {{free_cash}} left over each year into retirement.",
+      debt: "The card at {{card_rate}} stays on track to clear by {{card_payoff_year}}, so your plan starts with more life insurance, which keeps your debts from resting on one paycheck.",
+      protection: "Your family's cover is both your worry and the weakest part of your plan, so the plan starts right there: more life insurance for the two of you.",
+      other: "With {{free_cash}} a year pulled many ways, your plan starts with the step that takes little effort and lifts your score the most: more life insurance for you both.",
+    },
+    "Add umbrella cover": {
+      home: "As the plan stands, your pay can't fully fund both the {{home_year}} home and retirement, so the plan starts with what guards the savings they share: umbrella insurance against lawsuits.",
+      retirement: "Your savings are projected to last to about {{runs_out_age}}; the plan starts by guarding them with umbrella insurance, and its biggest change, taking less out once you retire, comes later.",
+      debt: "The card is small and on track to clear by {{card_payoff_year}}, so your plan starts elsewhere: umbrella insurance, which keeps a lawsuit from reaching what you've saved.",
+      protection: "You want to be covered if something goes wrong, and your plan starts right there: umbrella insurance, the cover against lawsuits you don't have yet.",
+      other: "Your pay has more jobs than dollars, so your plan starts with an easy step that guards what you've already saved: umbrella insurance against lawsuits.",
+    },
+    "Close a coverage gap": {
+      college: "College payments have started, and your plan's first step protects the savings they come from: making sure the home you live in is insured.",
+      home: "Before the {{home_year}} move, your plan looks at the home you live in now: insure it, or tell your advisor if it already is.",
+      retirement: "Your savings are projected to run out at {{runs_out_age}}, and the plan starts by keeping your biggest asset from being an uninsured risk: insure your home.",
+      protection: "Your family's cover is in place, so your plan starts with the one piece it can't find on record: insurance on your home.",
+      other: "Your plan is strong overall, and it starts with a practical step: insurance on the home you live in, the gap it ranks first.",
+    },
+    "Pay down revolving card": {
+      home: "Before the {{home_year}} move, your plan starts with the card: paying off part of it now from spare cash means less money lost to interest by the time you move.",
+      college: "College for {{kids}} is years away, and your plan says the card is the costlier problem today, so it starts by paying off part of it, leaving more for college later.",
+      retirement: "Your retirement is on track in the plan, so its first step deals with today instead: paying off part of the {{card_rate}} card with cash you already hold.",
+      debt: "The card is your worry and your plan agrees it comes first: pay off part of it now, from cash above your emergency reserve.",
+      protection: "Your family's cover matters and your plan gets to it second: first it pays off part of the card from spare cash, then it adds life insurance.",
+      other: "Your cash is strong and the card is costly, so your plan starts by putting some of that cash on the card.",
     },
   }[f.first_step] ?? {};
 
@@ -335,6 +465,8 @@ export function template(worryList, f, ctx) {
       tension_text: tension[ctx.kind]?.[w.id] ?? tension[ctx.kind]?.other ??
         "The same money is being asked to do two jobs. Choosing which comes first is a choice for you and your advisor.",
       step_why: step[w.id] ?? "This is the step your plan ranks first. It lifts your score from {{score_before}} to {{score_after}}.",
+      // closes the story: ties what worries them to the step, in one sentence (shown on the last card)
+      link: link[w.id] ?? link.other ?? "Whatever worries you most, your plan starts with one step: {{first_step_lower}}.",
     }];
   }));
 }
@@ -355,6 +487,7 @@ async function aiTexts(fh, persona, f, worryList) {
     `Person: ${f.name}. What motivates them (from the plan, low confidence): ${anchor}.`,
     `Voice: talk to ${f.name} in the second person, in short sentences and words they would use at the kitchen table. Start from the worry they picked, then say what the plan shows about it. Say hard news plainly, next to what they can do. No jargon (say "life insurance", not "mortality coverage"; say what umbrella insurance protects). No exclamation marks, no cheerleading, no alarm. No openers like "Here is" and no closing line that repeats the point. Each worry gets its own sentences: never reuse a sentence across worries.`,
     `If the first step ({{first_step_plain}}) does not address a worry directly, say what it does do instead; do not pretend.`,
+    ...(ownsHome(fh) ? [`They already own the home they live in: the planned home purchase is a move to a new home, not a first home.`] : []),
     `Tone examples (other families, do not copy their figures):\n- how_text: "As the plan stands, your savings last until about {{runs_out_age}}, and the plan runs to {{plan_end_age}}. Your retirement income covers {{income_share}} of what you'll spend; savings carry the rest."\n- step_why: "It doesn't add to retirement. It keeps a lawsuit from reaching the savings you're counting on later, and it takes little effort."`,
     `STRICT RULE: never write a digit. For any figure, name or amount, use only these placeholders, written as {{key}}:`,
     JSON.stringify(f, null, 1),
@@ -389,11 +522,77 @@ async function texts(fh, persona, f, worryList, fallback) {
       if (bad.length) { rejected++; console.warn(`  ${f.name}/${w.id} rejected: ${bad[0]}`); } else out[w.id] = v;
     }
   }
-  for (const w of worryList) out[w.id] ??= fallback[w.id];
+  for (const w of worryList) out[w.id] = { ...fallback[w.id], ...out[w.id] }; // the AI does not write every key (link)
   return { texts: out, rejected };
 }
 
-const WORDS = { how_headline: [3, 8], how_text: [15, 35], tension_text: [15, 40], step_why: [10, 25] };
+const WORDS = { how_headline: [3, 8], how_text: [15, 35], tension_text: [15, 40], step_why: [10, 25], link: [8, 40] };
+
+// What a step is worth in money, from the plan's own figures, for the moment a step is marked done.
+// The one computed figure is the card's yearly interest: the amount the plan pays off times the card's own rate.
+function impact(m, fh) {
+  const amounts = (m.action.match(/\$[\d,]+(?:\.\d+)?[MK]?/g) || []);
+  const first = amounts[0];
+  const card = fh.profile.liabilities.filter((l) => l.type === "PERSONAL_CREDIT_CARD" && l.balance > 0)
+    .sort((a, b) => b.interest_rate - a.interest_rate)[0];
+  const home = (fh.key_metrics?.netWorthStatement?.assets?.items ?? []).find((i) => i.name === "Real estate")?.total;
+  switch (m.title) {
+    case "Pay down revolving card":
+      return first && card ? { amount: usd(Number(first.replace(/[$,]/g, "")) * card.interest_rate), text: "less paid in card interest each year", basis: `${first} paid off a card at ${Math.round(card.interest_rate * 1000) / 10}%` } : null;
+    case "Raise mortality coverage": case "Add life cover":
+      return first ? { amount: first, text: fh.case.household.some((x) => x.role === "child") ? "more life insurance, paid to your family if one of you dies" : "more life insurance, paid out if you die" } : null;
+    case "Add umbrella cover":
+      return first ? { amount: first, text: "of protection if someone sues you for more than your other insurance pays" } : null;
+    case "Raise annual savings":
+      return first ? { amount: first, text: "a year now going into your retirement savings" } : null;
+    case "Lower the withdrawal rate":
+      return null; // a cap on what he takes out is not money gained: the celebration shows the score instead (26 to 62)
+    case "Raise growth allocation toward glide":
+      return amounts.length ? { amount: amounts.at(-1), text: "moved into stocks, closer to the mix your plan suggests for your age" } : null;
+    case "Reduce growth allocation toward glide":
+      return amounts.length ? { amount: amounts.at(-1), text: "moved out of stocks, so a market fall moves your savings a little less" } : null;
+    case "Reduce single-name concentration":
+      return amounts.length ? { amount: amounts.at(-1), text: "moved out of one fund and spread more widely" } : null;
+    case "Close a coverage gap":
+      return /homeowners/i.test(m.action) && home ? { amount: usd(home), text: "home, now insured" } : null;
+  }
+  return null;
+}
+
+// The family's money at a glance, before any worry: what they own and owe, and where a year of income goes.
+// Every figure is a line of the plan's own net worth and cash flow statements.
+const OWN = { "Cash account": "Cash", "Investment account": "Investments", "Real estate": "Home", "Vehicle": "Cars", "Other asset": "Other things",
+  "Insurance (Cash value)": "Insurance cash value", "Stock compensation": "Company stock", Annuity: "Annuity", Business: "Business" };
+const OWE = { "Real estate debt": "Mortgage", "Credit card": "Credit card", "Student loan": "Student loan", "Personal loan": "Personal loans",
+  "Business loan": "Business loan", "Investment loan": "Investment loan", "Other debt": "Other debt" };
+const CAR = /tesla|toyota|bmw|ford|honda|car|auto|vehicle|porsche/i;
+function overview(fh, adults) {
+  const nw = fh.key_metrics.netWorthStatement, cf = fh.key_metrics.cashflowStatement;
+  const owns = ownsHome(fh);
+  const rows = (node, names) => node.items.filter((i) => i.total > 0).map((i) => ({
+    label: i.name === "Vehicle" && i.items?.length === 1 ? "Car"
+      : i.name === "Personal loan" && i.items?.every((x) => CAR.test(x.name)) ? (i.items.length === 1 ? "Car loan" : "Car loans")
+      : names[i.name] ?? i.name,
+    amount: Math.round(i.total),
+    parts: (i.items ?? []).flatMap((x) => (x.items?.length ? x.items : [x])).filter((x) => x.total > 0).map((x) => ({ name: x.name, amount: Math.round(x.total) })),
+  })).sort((a, b) => b.amount - a.amount);
+  const OUT = { Taxes: "Taxes", Expenses: "Living costs", "Housing Expenses": owns ? "Your home" : "Rent", "Debt Payments": "Debt payments", Savings: "Saving" };
+  const couple = adults.length > 1;
+  const earners = adults.map((a) => ({ name: a.first_name, amount: Math.round(a.role === "co-client" ? cf.inflows.coClient : cf.inflows.client) })).filter((e) => e.amount > 0);
+  return [
+    {
+      type: "worth", title: couple ? "What your family owns and owes" : "What you own and owe",
+      own: rows(nw.assets, OWN), owe: rows(nw.liabilities, OWE),
+      assets: Math.round(nw.assets.total), debts: Math.round(nw.liabilities.total), net_worth: Math.round(nw.netWorth.total),
+    },
+    {
+      type: "money", title: "A year of your money",
+      income: Math.round(cf.inflows.total), earners: couple ? earners : [],
+      out: cf.outflows.items.filter((i) => i.total > 0).map((i) => ({ label: OUT[i.name] ?? i.name, amount: Math.round(i.total) })).sort((a, b) => b.amount - a.amount),
+      left: Math.round(cf.freeCashflow.total), // below zero: more goes out than comes in
+    },
+  ];
+}
 
 export async function buildStory(id) {
   const fh = JSON.parse(readFileSync(new URL(`${id}/financial-health.json`, CASES), "utf8"));
@@ -403,7 +602,7 @@ export async function buildStory(id) {
   const move = score.top_moves[0];
   const worryList = worries(fh);
   const tension = TENSIONS[id] ?? { t: "T1", paths: ["One goal", "The other goal"] };
-  const ctx = { kind: tension.kind, planYear: fh.projections.yearly[0].year };
+  const ctx = { kind: tension.kind, planYear: fh.projections.yearly[0].year, owns: ownsHome(fh) };
   const source = tensionText(persona, tension.t);
   const t1 = TENSION_SAID[id] ?? source;
   for (const n of figures(t1)) assert.ok(figures(source).includes(n), `${id}: "${n}" in TENSION_SAID is not in the plan's tension`);
@@ -419,6 +618,19 @@ export async function buildStory(id) {
         const n = t.split(/\s+/).length, [lo, hi] = WORDS[k];
         assert.ok(n >= lo && n <= hi, `${id}/${p.first_name}/${w}/${k}: ${n} words, want ${lo} to ${hi}: "${t}"`);
       }
+    // the overview sentences: same checks as the worry texts, plus the cash flow behind a "bills fit" claim
+    const cf = fh.key_metrics.cashflowStatement;
+    const said = Object.fromEntries(Object.entries(overviewSaid(id, f)).filter(([, v]) => v).map(([type, v]) => {
+      const t = typeof v === "string" ? v : v.text;
+      assert.deepEqual(problems(t, f), [], `${id}/${p.first_name}/${type}/said`);
+      const n = t.split(/\s+/).length;
+      assert.ok(n >= 8 && n <= 32, `${id}/${p.first_name}/${type}/said: ${n} words, want 8 to 32: "${t}"`);
+      if (v.billsFit) {
+        const saving = cf.outflows.items.find((i) => i.name === "Savings")?.total ?? 0;
+        assert.ok(cf.inflows.total > cf.outflows.total - saving, `${id}/${type}/said: the bills alone do not fit inside the pay`);
+      }
+      return [type, fill(t, f)];
+    }));
     const r = await texts(fh, persona, f, worryList, fallback);
     rejected += r.rejected;
     const by = (k) => Object.fromEntries(Object.entries(r.texts).map(([w, v]) => [w, fill(v[k], f)]));
@@ -430,6 +642,7 @@ export async function buildStory(id) {
       retirement_age: p.retirement_age,
       risk_profile: p.risk_profile,
       cards: [
+        ...overview(fh, adults).map((c) => (said[c.type] ? { ...c, said: said[c.type] } : c)),
         { type: "worry", title: `${p.first_name}, what keeps you up at night?`, options: worryList },
         {
           type: "how", title: "Where you stand", score: score.published_score, band: score.band,
@@ -460,10 +673,19 @@ export async function buildStory(id) {
             for (const n of figures(said ?? "")) assert.ok(known.includes(n), `${id}: "${n}" in PATH_SAID is not in the plan`);
             return { id: "ab"[k], label, ...(said && { said }) };
           }),
+          plan_path: PLAN_PATH[id] ?? null,
+          ...(PATHS_BY_WORRY[id] && {
+            by_worry: Object.fromEntries(Object.entries(PATHS_BY_WORRY[id]).map(([w, pair]) => [w, pair.map(([label, said], k) => {
+              const known = figures(persona + fh.narrative.summary_main);
+              for (const n of figures(label + " " + said)) assert.ok(known.includes(n), `${id}/${w}: "${n}" in PATHS_BY_WORRY is not in the plan`);
+              return { id: "ab"[k], label, said };
+            })])),
+          }),
         },
         { type: "step", title: "Where to start", move: move.title, move_plain: plainMove(move), action: sayAction(move.action), effort: move.effort, variants: by("step_why") },
         { type: "gain", title: "What that step changes", score_before: move.score_before, score_after: move.score_after },
       ],
+      end: { type: "end", title: `Your story, ${p.first_name}`, variants: by("link") },
     });
   }
   if (adults.length > 1)
@@ -472,13 +694,15 @@ export async function buildStory(id) {
         type: "couple", title: "One plan, two of you",
         profiles: adults.map((a) => ({ name: a.first_name, risk_profile: a.risk_profile })), move: move.title, move_plain: plainMove(move),
       });
+  // the closing card comes last, after the couple card when there is one
+  for (const p of people) { p.cards.push(p.end); delete p.end; }
 
   return {
     story: {
       id, household: adults.map((a) => a.first_name).join(" & "),
       kids: fh.case.household.filter((p) => p.role === "child").map((k) => ({ name: k.first_name, age: k.age })),
       city: `${fh.case.city}, ${fh.case.state}`, score: score.published_score, band: score.band,
-      moves: score.top_moves.map((m) => ({ title: m.title, plain: plainMove(m), action: sayAction(m.action), score_before: m.score_before, score_after: m.score_after })),
+      moves: score.top_moves.map((m) => ({ title: m.title, plain: plainMove(m), action: sayAction(m.action), score_before: m.score_before, score_after: m.score_after, impact: impact(m, fh) })),
       people,
     },
     rejected,
@@ -504,9 +728,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (const p of s.people) {
       assert.ok(p.cards.length >= 5);
       for (const c of p.cards.filter((c) => c.variants))
-        assert.deepEqual(Object.keys(c.variants).sort(), p.cards[0].options.map((o) => o.id).sort(), `${id}: a worry has no text`);
+        assert.deepEqual(Object.keys(c.variants).sort(), p.cards.find((c) => c.type === "worry").options.map((o) => o.id).sort(), `${id}: a worry has no text`);
     }
     writeFileSync(new URL(`${id}.json`, OUT), JSON.stringify(s, null, 2));
-    console.log(`${id}: ${s.people.map((p) => p.name).join(", ")} · ${s.people[0].cards[0].options.length} worries · ${rejected} AI texts rejected`);
+    console.log(`${id}: ${s.people.map((p) => p.name).join(", ")} · ${s.people[0].cards.find((c) => c.type === "worry").options.length} worries · ${rejected} AI texts rejected`);
   }
 }

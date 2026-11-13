@@ -11,21 +11,30 @@
       "plain": "Add umbrella insurance against lawsuits",
       "action": "Add $1M of umbrella insurance. It pays if someone sues you for more than your home or car insurance covers.",
       "score_before": 26,
-      "score_after": 31
+      "score_after": 31,
+      "impact": {
+        "amount": "$1M",
+        "text": "of protection if someone sues you for more than your other insurance pays"
+      }
     },
     {
       "title": "Lower the withdrawal rate",
       "plain": "Take less out of your investments",
-      "action": "Plan to take out $10,300 a year (6.0%) from your investments in retirement, a pace the plan rates as sustainable.",
+      "action": "Plan to take no more than $10,300 a year (6.0%) out of your investments once you retire. That means living on less from savings then; of all your steps, it lifts your score the most.",
       "score_before": 26,
-      "score_after": 62
+      "score_after": 62,
+      "impact": null
     },
     {
       "title": "Raise growth allocation toward glide",
       "plain": "Shift more investments into stocks",
       "action": "Move about $19,900 so that 88% of your investments are in stocks instead of 74%, closer to the mix the plan suggests for your age.",
       "score_before": 26,
-      "score_after": 31
+      "score_after": 31,
+      "impact": {
+        "amount": "$19,900",
+        "text": "moved into stocks, closer to the mix your plan suggests for your age"
+      }
     }
   ],
   "people": [
@@ -36,6 +45,130 @@
       "retirement_age": 58,
       "risk_profile": "Growth",
       "cards": [
+        {
+          "type": "worth",
+          "title": "What you own and owe",
+          "own": [
+            {
+              "label": "Investments",
+              "amount": 145000,
+              "parts": [
+                {
+                  "name": "Taxable Brokerage",
+                  "amount": 60000
+                },
+                {
+                  "name": "HSA",
+                  "amount": 5000
+                },
+                {
+                  "name": "401(k) - Michael",
+                  "amount": 80000
+                }
+              ]
+            },
+            {
+              "label": "Car",
+              "amount": 40000,
+              "parts": [
+                {
+                  "name": "BMW 3 Series",
+                  "amount": 40000
+                }
+              ]
+            },
+            {
+              "label": "Other things",
+              "amount": 35000,
+              "parts": [
+                {
+                  "name": "RSUs",
+                  "amount": 35000
+                }
+              ]
+            },
+            {
+              "label": "Cash",
+              "amount": 27000,
+              "parts": [
+                {
+                  "name": "Savings account",
+                  "amount": 15000
+                },
+                {
+                  "name": "Checking account",
+                  "amount": 12000
+                }
+              ]
+            }
+          ],
+          "owe": [
+            {
+              "label": "Car loan",
+              "amount": 15000,
+              "parts": [
+                {
+                  "name": "BMW 3 Series loan",
+                  "amount": 15000
+                }
+              ]
+            },
+            {
+              "label": "Student loan",
+              "amount": 10000,
+              "parts": [
+                {
+                  "name": "Student loan - Michael",
+                  "amount": 10000
+                }
+              ]
+            },
+            {
+              "label": "Credit card",
+              "amount": 3500,
+              "parts": [
+                {
+                  "name": "Amex Platinum",
+                  "amount": 3500
+                }
+              ]
+            }
+          ],
+          "assets": 247000,
+          "debts": 28500,
+          "net_worth": 218500,
+          "said": "You own far more than you owe, Michael: $218,500 is yours after your debts, and most of what you own is invested."
+        },
+        {
+          "type": "money",
+          "title": "A year of your money",
+          "income": 180000,
+          "earners": [],
+          "out": [
+            {
+              "label": "Living costs",
+              "amount": 66000
+            },
+            {
+              "label": "Taxes",
+              "amount": 40664
+            },
+            {
+              "label": "Saving",
+              "amount": 36000
+            },
+            {
+              "label": "Rent",
+              "amount": 34272
+            },
+            {
+              "label": "Debt payments",
+              "amount": 11400
+            }
+          ],
+          "left": -8336,
+          "said": "Your bills fit inside your pay; it's the $36,000 you put into savings each year that leaves the year about $8,336 short."
+        },
         {
           "type": "worry",
           "title": "Michael, what keeps you up at night?",
@@ -108,7 +241,7 @@
             },
             "other": {
               "headline": "Your pay has more jobs than dollars",
-              "text": "You save a lot, Michael, yet about $8,336 more goes out each year than comes in. A home, retirement and a cash cushion all draw on the same pay."
+              "text": "A home in 2027, retirement at 58 and a cash cushion all draw on the same pay, Michael, and today about $8,336 more goes out each year than comes in."
             }
           },
           "detail": "- You're starting from a strong position: about $247,000 in total assets, $145,000 of it investable, and $43,000 a year going into savings, which includes your employer match. You're capturing that match in full at $7,000 a year.\n- The tension is that the same income is being asked to do several jobs. Your cash flow runs about $8,336 a year negative, because retirement saving, near-term goals and a cash cushion all draw on the same dollars.\n- Two goals land in January 2027: a $113,300 home purchase and a $3,500 vacation. Your $30,000 in cash covers about 3 months of expenses, against a 5 to 6 month reserve of $46,530 to $55,836. Counting those goals, the cash target is $163,330 to $172,636.\n- As a projection, retiring at 58 leaves a retirement-account gap of about $1,177,586 in today's dollars. Guaranteed income would cover about 34% of an $89,649 yearly need, and savings would last to about age 85 against a plan to 91. Your net worth stays positive through the plan.\n- Protection and debt have gaps too. Life insurance is $180,000 against a recommended $900,000 to $1,800,000, and you have no umbrella policy. Your $3,500 credit card carries 20%, and at $200 a month it's on track to be paid off by July 2028.\n- The realistic path is to weigh the home purchase, the retirement gap and protection against each other and decide which matters most to you. Your income and savings habits give you a solid base to build a plan around that choice."
@@ -476,14 +609,15 @@
             {
               "id": "a",
               "label": "The down payment on a home",
-              "said": "You'd put the home first. The plan's first step doesn't buy it, but it keeps a lawsuit from reaching the $30,000 you have saved toward it."
+              "said": "You'd put the home first. The plan's first step doesn't buy it, but it keeps a lawsuit from reaching the $30,000 in cash you have for it."
             },
             {
               "id": "b",
               "label": "Saving for retirement",
-              "said": "You'd put retirement first. The step that helps it most comes later in your plan: taking less out of your investments, which lifts your score from 26 to 62."
+              "said": "You'd put retirement first. The step that lifts your score most comes later: planning to take less out of your investments once you retire, which moves it from 26 to 62."
             }
-          ]
+          ],
+          "plan_path": null
         },
         {
           "type": "step",
@@ -505,6 +639,17 @@
           "title": "What that step changes",
           "score_before": 26,
           "score_after": 31
+        },
+        {
+          "type": "end",
+          "title": "Your story, Michael",
+          "variants": {
+            "home": "As the plan stands, your pay can't fully fund both the 2027 home and retirement, so the plan starts with what guards the savings they share: umbrella insurance against lawsuits.",
+            "retirement": "Your savings are projected to last to about 85; the plan starts by guarding them with umbrella insurance, and its biggest change, taking less out once you retire, comes later.",
+            "debt": "The card is small and on track to clear by 2028, so your plan starts elsewhere: umbrella insurance, which keeps a lawsuit from reaching what you've saved.",
+            "protection": "You want to be covered if something goes wrong, and your plan starts right there: umbrella insurance, the cover against lawsuits you don't have yet.",
+            "other": "Your pay has more jobs than dollars, so your plan starts with an easy step that guards what you've already saved: umbrella insurance against lawsuits."
+          }
         }
       ]
     }
