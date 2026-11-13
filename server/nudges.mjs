@@ -18,13 +18,26 @@ export function nextGoal(chartGoals, at = new Date()) {
   return { what, when: `${MONTHS[Number(g.date.slice(5, 7)) - 1]} ${g.date.slice(0, 4)}` };
 }
 
-// kind: "date" (a goal of the plan is coming), "idle" (they stopped at a step), "done" (a step was just marked done).
-export function nudgeText({ kind, name, step, goal, link }) {
+// kind: "date" (a goal of the plan is coming), "idle" (they stopped at a step), "done" (a step was just marked done),
+// "remind" (they asked to be reminded this month), "partner" (their partner asks them to answer the story),
+// "partner_done" (their partner just did a step). `from` is the partner's name, or none when the advisor asks.
+export function nudgeText({ kind, name, step, goal, link, from }) {
   if (kind === "done") return `Noted, ${name}: "${step}" is done. See what it changed in your plan: ${link}`;
+  if (kind === "partner")
+    return `${name}, ${from ? `${from} has gone through your family's plan and` : "your advisor"} would like to hear from you: what worries you most about money? It takes two minutes. ${link}`;
+  if (kind === "partner_done" && step) return `${name}, ${from} just did a step in your family's plan: ${step}. See what it changed: ${link}`;
+  if (kind === "remind" && step)
+    return `${name}, you asked me to remind you about your plan this month. Your next step is still open: ${step}. Have you done it? Reply YES, or ask me anything about it. ${link}`;
   if (!step) return `${name}, every step in your plan is done. Your advisor can take it from here: ${link}`;
   if (kind === "date" && goal)
     return `${name}, your plan has ${goal.what} in ${goal.when}. Your next step is still open: ${step}. Have you done it? Reply YES, or ask me anything about it. ${link}`;
   return `${name}, your plan is waiting at one step: ${step}. Have you done it? Reply YES, or ask me anything about it. ${link}`;
+}
+
+// The month after `at`, for "remind me next month": the date it falls due (the 1st) and how to say it.
+export function nextMonth(at = new Date()) {
+  const d = new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth() + 1, 1));
+  return { at: d.toISOString().slice(0, 10), label: `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}` };
 }
 
 // "yes", "done", "sí", "hecho"... at the start of a reply means the open step is done.
@@ -81,6 +94,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   assert.deepEqual(people("+34600111222=michael-carter/michael, bad=x/y,+1=a/b"), [{ phone: "+34600111222", family: "michael-carter", person: "michael" }]);
   const text = nudgeText({ kind: "date", name: "Sam", step: "Insure your home", goal: { what: "Ava's college", when: "August 2028" }, link: "L" });
   assert.ok(text.includes("August 2028") && !text.includes("$"));
+  assert.ok(nudgeText({ kind: "partner", name: "Tim", from: "Melanie", link: "L" }).startsWith("Tim, Melanie has"));
+  assert.ok(nudgeText({ kind: "partner", name: "Tim", link: "L" }).includes("your advisor"));
+  assert.ok(nudgeText({ kind: "remind", name: "Sam", step: "Insure your home", link: "L" }).includes("remind you"));
+  assert.equal(nextMonth(new Date("2026-11-13")).label, "December 2026");
+  assert.equal(nextMonth(new Date("2026-12-31")).label, "January 2027");
   // signature: our own computation must verify, and any change must fail
   const params = { From: "whatsapp:+34600111222", Body: "yes" }, url = "https://example.test/api/whatsapp", token = "test-token";
   const sig = createHmac("sha1", token).update(url + "Body" + "yes" + "From" + "whatsapp:+34600111222").digest("base64");
