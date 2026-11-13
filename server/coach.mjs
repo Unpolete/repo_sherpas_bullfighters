@@ -28,6 +28,17 @@ function planContext(family) {
     `Goals: ${fh.goals.goalsSummary.map((g) => g.value).join(" ")}`,
     // the steps as the app says them: plain words, what each is worth, and whether it pays a debt in part or in full
     `Recommended steps, in order: ${story.moves.map((m, i) => `${i + 1}. ${m.plain}: ${m.action}${m.impact ? ` Worth: ${m.impact.amount} ${m.impact.text}${m.impact.basis ? ` (${m.impact.basis})` : ""}.` : ""} (score ${m.score_before} to ${m.score_after})`).join(" ")}`,
+    // the opening cards of the app, so the Coach can talk through exactly what the person just saw
+    ...(() => {
+      const c = (t) => story.people[0].cards.find((x) => x.type === t);
+      const usd = (n) => "$" + Math.round(n).toLocaleString("en-US");
+      const worth = c("worth"), money = c("money"), goals = c("goals");
+      return [
+        worth && `What they own (net worth statement): ${worth.own.map((g) => `${g.label} ${usd(g.amount)}`).join(", ")}. What they owe: ${worth.owe.map((g) => `${g.label} ${usd(g.amount)}`).join(", ") || "nothing"}. Net worth ${usd(worth.net_worth)}.`,
+        money && `A year of their money (cash flow statement): income ${usd(money.income)}${money.earners.length ? ` (${money.earners.map((e) => `${e.name} ${usd(e.amount)}`).join(", ")})` : ""}; it goes to ${money.out.map((o) => `${o.label.toLowerCase()} ${usd(o.amount)}`).join(", ")}; ${money.left >= 0 ? `${usd(money.left)} left over` : `${usd(-money.left)} more goes out than comes in`}.`,
+        goals && `Dated goals: ${goals.items.map((g) => `${g.label} in ${g.year}${g.amount ? ` (${usd(g.amount)} ${g.of})` : ""}${g.note ? ` (${g.note})` : ""}`).join("; ")}.${goals.cushion_months != null ? ` Cash covers ${goals.cushion_months} months of essential spending.` : ""}`,
+      ].filter(Boolean);
+    })(),
     `Key facts, each with its own meaning (use a figure only for what its label says):\n${facts.join("\n")}`,
     ...Object.entries(fh.narrative).map(([k, v]) => `${k.replaceAll("_", " ")}: ${corrected(family, v)}`),
     `Concerns the plan found (O1, T1 and similar are internal codes: never say them):\n${part("Objective concerns")}`,
@@ -76,6 +87,8 @@ export async function coachReply({ family, person, name, about, message, events,
     `- If they ask for something the plan does not answer, a personal decision (what to buy, sell, or choose), or anything legal or tax specific, start your reply with [ADVISOR] and say briefly that this is one for their advisor.`,
     channel === "whatsapp"
       ? `- This is a WhatsApp message: at most 45 words, plain text. Do not write any dollar amount; say that the figures are in their plan in the app.`
+      : channel === "voice"
+      ? `- This is read aloud by a voice, over a photo, while ${name} listens. At most 80 words, in short spoken sentences, like a calm advisor talking across a kitchen table. No lists, no markdown, no symbols other than $ and %. Say at most three figures, the ones that matter most. End with one short question they could ask next.`
       : `- Keep it short: at most 90 words, no lists, no markdown. End with one small, concrete next thing when it helps.`,
     memory && `What you know about ${name}: ${memory}`,
     `THE PLAN:\n${context}`,
@@ -86,12 +99,15 @@ export async function coachReply({ family, person, name, about, message, events,
 
   const ai = llm();
   if (!ai) throw new Error("no AI key in .env");
-  const r = await fetch(ai.url, {
+  const call = () => fetch(ai.url, {
     signal: AbortSignal.timeout(30_000), // a busy model must not leave the chat hanging
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${ai.key}` },
     body: JSON.stringify({ model: process.env.COACH_MODEL || ai.model, messages: [{ role: "system", content: system }, ...history, { role: "user", content: message }] }),
   });
+  let r = await call();
+  // a model that is busy for a moment (429, 5xx) gets one more try, a second later
+  if (r.status === 429 || r.status >= 500) { await new Promise((ok) => setTimeout(ok, 1200)); r = await call(); }
   if (!r.ok) throw new Error(`proxy ${r.status}`);
   let reply = ((await r.json()).choices?.[0]?.message?.content ?? "").trim();
   // the model may put the marker anywhere: any occurrence counts, and none is shown

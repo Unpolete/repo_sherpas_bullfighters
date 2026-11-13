@@ -118,7 +118,15 @@ export const server = createServer(async (req, res) => {
       const person = s?.people.find((p) => p.id === c);
       if (!person) return send(res, 404, { error: "not found" });
       const { people, ...family } = s;
-      return send(res, 200, { family, person, partners: people.filter((p) => p.id !== c).map((p) => p.name) });
+      // report: whether the plan's full PDF is in cases/, for the "full plan" tab
+      return send(res, 200, { family: { ...family, report: existsSync(new URL(`cases/${b}/report.pdf`, ROOT)) }, person, partners: people.filter((p) => p.id !== c).map((p) => p.name) });
+    }
+    // GET /api/report/:family -> the plan's full PDF report, shown in the browser's own viewer
+    if (a === "report" && req.method === "GET" && ID.test(b) && story(b)) {
+      const f = new URL(`cases/${b}/report.pdf`, ROOT);
+      if (!existsSync(f)) return send(res, 404, { error: "no report for this plan" });
+      res.writeHead(200, { "content-type": "application/pdf", "content-disposition": `inline; filename="${b}-plan.pdf"` });
+      return res.end(readFileSync(f));
     }
     // POST /api/event {family, person, type, payload}
     if (a === "event" && req.method === "POST") {
@@ -141,15 +149,16 @@ export const server = createServer(async (req, res) => {
       if (!llm()) return send(res, 503, { error: "coach not configured: put GOOGLE_API_KEY or TEAM_KEY in .env" });
       if (overLimit()) return send(res, 429, { error: "too many messages, try again in a minute" });
       const about = /^[a-z]+$/.test(q.about) ? q.about : undefined;
+      const channel = q.channel === "voice" ? "voice" : "web"; // voice: written to be read aloud
       let out;
       try {
-        out = await coachReply({ family: q.family, person: q.person, name: who.name, about, message, events: familyEvents(q.family) });
+        out = await coachReply({ family: q.family, person: q.person, name: who.name, about, message, events: familyEvents(q.family), channel });
       } catch (err) {
         console.error("coach:", err.message);
         return send(res, 502, { error: "coach unavailable" });
       }
-      addEvent.run(q.family, q.person, "chat_user", JSON.stringify({ label: message, about }));
-      addEvent.run(q.family, q.person, "chat_coach", JSON.stringify({ label: out.reply, advisor: out.advisor }));
+      addEvent.run(q.family, q.person, "chat_user", JSON.stringify({ label: message, about, ...(channel === "voice" && { channel }) }));
+      addEvent.run(q.family, q.person, "chat_coach", JSON.stringify({ label: out.reply, advisor: out.advisor, ...(channel === "voice" && { channel }) }));
       return send(res, 200, out);
     }
     // POST /api/remind {family, person} -> {when, at}: "remind me next month", from the story or the steps.

@@ -4,6 +4,7 @@ import Story from './Story.jsx'
 import Coach from './Coach.jsx'
 import Advisor from './Advisor.jsx'
 import Phone from './Phone.jsx'
+import Voice from './Voice.jsx'
 
 function Home() {
   const families = useApi('/api/families')
@@ -47,6 +48,7 @@ export default function App() {
         <Route path="/f/:family/:person" element={<Enter />} />
         <Route path="/f/:family/:person/story" element={<Story />} />
         <Route path="/f/:family/:person/coach" element={<Coach />} />
+        <Route path="/f/:family/:person/voice" element={<Voice />} />
         <Route path="/advisor/:family" element={<Advisor />} />
         <Route path="/phone/:family/:person" element={<Phone />} />
       </Routes>
