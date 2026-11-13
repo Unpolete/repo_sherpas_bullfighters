@@ -82,7 +82,8 @@ function Balance({ card }) {
         </pattern>
       </defs>
       <text x={OX - 12} y="16" textAnchor="end" fontSize="13" fontWeight="600" fill={MIST}>What you own</text>
-      <text x={RX + CW + 12} y="16" fontSize="13" fontWeight="600" fill={MIST}>What you owe</text>
+      {/* the right column is debts on top of what's yours: the heading names both, so the brass block is never read as owed */}
+      <text x={RX + CW + 12} y="16" fontSize="13" fontWeight="600" fill={MIST}>{card.debts > 0 ? 'Owed, then yours' : 'All yours'}</text>
 
       {own.map((g, n) => piece(OX, g.y, g.h, n % 2 ? PAPER : MIST, g.label))}
       {owe.map((g) => g.h > 2.5 && (

@@ -85,6 +85,7 @@ export function How({ card, worry }) {
 
 // 3. Two uses of the same money, side by side. The plan's view appears once they have chosen.
 export function Tension({ card, worry, path, onPath }) {
+  const said = pathsFor(card, worry).find((p) => p.id === path)?.said
   return (
     <>
       <h1 className="display text-[2.3rem]">{card.title}</h1>
@@ -107,29 +108,28 @@ export function Tension({ card, worry, path, onPath }) {
         ? (
           <motion.section key={path} className="mt-7 border-t border-current/20 pt-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, delay: 0.3 }}>
             <h2 className="text-sm font-semibold">What your plan says</h2>
-            <p className="mt-2 text-[0.9375rem] leading-relaxed text-mist/85">{card.detail}</p>
+            <p className="mt-2 text-[0.9375rem] leading-relaxed text-mist/85">{said ?? card.detail}</p>
           </motion.section>
         )
-        : <p className="mt-5 text-sm text-mist/70">If only one could come first.</p>}
+        : <p className="mt-5 text-sm text-mist/70">Pick the one you would fund first. Your plan answers.</p>}
     </>
   )
 }
 
 // 4. The step, in plain words and in the plan's words, with what it does to the score.
-export function Step({ card, data, worry, path }) {
+export function Step({ card, data, worry }) {
   const m = data.family.moves.find((x) => x.title === card.move)
-  // what the plan answers to the path they picked on the previous card
-  const said = pathsFor(data.person.cards.find((c) => c.type === 'tension'), worry).find((p) => p.id === path)?.said
   return (
     <>
       <h1 className="display text-[2.1rem]">{card.title}</h1>
       <div className="mt-6 border-l-2 border-brass pl-4">
         <p className="display text-[2rem]">{card.move_plain ?? card.move}</p>
       </div>
-      {said && <p className="mt-5 font-medium leading-relaxed">{said}</p>}
-      <p className={`${said ? 'mt-3' : 'mt-5'} leading-relaxed text-ink/80`}>{variant(card, worry)}</p>
+      <p className="mt-5 leading-relaxed text-ink/80">{variant(card, worry)}</p>
       <dl className="mt-7 divide-y divide-ink/15 border-y border-ink/15 text-[0.9375rem]">
         <div className="grid grid-cols-[6.5rem_1fr] gap-3 py-3"><dt className="text-ink/70">In your plan</dt><dd>{card.action}</dd></div>
+        {m?.impact && <div className="grid grid-cols-[6.5rem_1fr] gap-3 py-3"><dt className="text-ink/70">What it's worth</dt>
+          <dd><span className="font-semibold tabular-nums">{m.impact.amount}</span> {m.impact.text}</dd></div>}
         {card.effort && <div className="grid grid-cols-[6.5rem_1fr] gap-3 py-3"><dt className="text-ink/70">Effort</dt><dd className="first-letter:uppercase">{card.effort}</dd></div>}
         {m && <div className="grid grid-cols-[6.5rem_1fr] gap-3 py-3"><dt className="text-ink/70">Health score</dt>
           <dd className="tabular-nums">{m.score_after > m.score_before ? `${m.score_before} to ${m.score_after}` : `Stays at ${m.score_before} on its own`}</dd></div>}
@@ -159,7 +159,7 @@ function Moves({ moves, first }) {
                   <motion.div className={`absolute inset-y-0 origin-left ${lead ? 'bg-brass' : 'bg-ink'}`} style={{ left: `${m.score_before}%`, width: `${gain(m)}%` }}
                     initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.6, delay: 2 + n * 0.25, ease: 'easeOut' }} />
                 </div>
-              : <p className="mt-1 text-sm text-ink/70">Protects what you have. No change to the score on its own.</p>}
+              : <p className="mt-1 text-sm text-ink/70">{m.impact ? <><span className="font-semibold tabular-nums text-ink">{m.impact.amount}</span> {m.impact.text}. </> : 'Protects what you have. '}The score counts it with your other steps.</p>}
             {(lead || m === big) && gain(m) > 0 && (
               <p className={`mt-1 text-sm font-semibold ${lead ? 'text-brass-ink' : ''}`}>
                 {lead && m === big ? 'Your first step, and the biggest change' : lead ? 'Your first step' : 'The biggest change'}
@@ -175,17 +175,25 @@ function Moves({ moves, first }) {
 // 5. Before and after, then every step of the plan side by side, the first one in brass.
 export function Gain({ card, data }) {
   const first = data.person.cards.find((c) => c.type === 'step')?.move
+  const worth = data.family.moves.find((m) => m.title === first)?.impact
   return (
     <>
       <h1 className="display text-[2.3rem]">{card.title}</h1>
-      <div className="mt-5 grid grid-cols-2 gap-6 border-t border-ink/15 pt-3">
+      {/* what the step is worth in money leads; the score is the plan's way of counting it */}
+      {worth && (
+        <div className="mt-5 border-t border-ink/15 pt-3">
+          <p className="display text-[3.4rem] leading-none tabular-nums text-brass-ink">{worth.amount}</p>
+          <p className="mt-1.5 text-[1.0625rem] leading-snug">{worth.text}</p>
+        </div>
+      )}
+      <div className={`${worth ? 'mt-5' : 'mt-5 border-t border-ink/15 pt-3'} grid grid-cols-2 gap-6`}>
         <div>
-          <p className="text-sm text-ink/70">Today</p>
-          <p className="display mt-1 text-[3.75rem] leading-none tabular-nums text-ink/70">{card.score_before}</p>
+          <p className="text-sm text-ink/70">{worth ? 'Health score today' : 'Today'}</p>
+          <p className={`display mt-1 ${worth ? 'text-[2.25rem]' : 'text-[3.75rem]'} leading-none tabular-nums text-ink/70`}>{card.score_before}</p>
         </div>
         <div>
           <p className="text-sm text-ink/70">After your first step</p>
-          <p className="display mt-1 text-[3.75rem] leading-none tabular-nums"><ScoreRise from={card.score_before} to={card.score_after} /></p>
+          <p className={`display mt-1 ${worth ? 'text-[2.25rem]' : 'text-[3.75rem]'} leading-none tabular-nums`}><ScoreRise from={card.score_before} to={card.score_after} /></p>
         </div>
       </div>
       <Scale value={card.score_after} from={card.score_before} className="mt-4" />
@@ -212,8 +220,16 @@ function Once({ send, done, children, className = '' }) {
   )
 }
 
+// The plan's risk profiles in words a parent would use.
+const RISK = {
+  conservative: 'Conservative: wants to keep what they have',
+  moderate: 'Moderate: prefers a steadier ride',
+  growth: 'Growth: fine with bigger ups and downs',
+  aggressive: 'Aggressive: wants the most growth, swings and all',
+}
+
 // 6. The two of them side by side, row by row, and the one step they share.
-export function Couple({ card, data, family, person }) {
+export function Couple({ card, family, person }) {
   const events = useApi(`/api/events/${family}`)
   const last = (who, type) => events?.filter((e) => e.person === who && e.type === type).at(-1)?.payload
   const id = (p) => p.name.toLowerCase()
@@ -222,13 +238,9 @@ export function Couple({ card, data, family, person }) {
   const rows = [
     ['Worried most about', (p) => last(id(p), 'worry')?.label ?? 'Not answered yet'],
     ['Would fund first', (p) => last(id(p), 'choice')?.label ?? 'Not answered yet'],
-    ['Comfort with risk', (p) => p.risk_profile],
+    ['Comfort with risk', (p) => RISK[p.risk_profile?.toLowerCase()] ?? p.risk_profile],
   ]
   const waiting = events && partner && (!last(id(partner), 'worry') || !last(id(partner), 'choice'))
-  // the plan's answer to this person's own pick, so their choice and the shared step read as one story
-  const mine = last(person, 'choice')
-  const tension = data?.person.cards.find((c) => c.type === 'tension')
-  const said = mine?.said ?? [...(tension?.paths ?? []), ...Object.values(tension?.by_worry ?? {}).flat()].find((p) => p.label === mine?.label)?.said
   return (
     <>
       <h1 className="display text-[2.3rem]">{card.title}</h1>
@@ -254,7 +266,6 @@ export function Couple({ card, data, family, person }) {
       <div className="mt-auto border-l-2 border-brass pl-4 pt-1">
         <p className="text-sm text-ink/70">One step for both of you</p>
         <p className="display mt-1 text-[1.75rem]">{card.move_plain ?? card.move}</p>
-        {said && <p className="mt-2 text-[0.9375rem] leading-snug text-ink/80">{said}</p>}
       </div>
     </>
   )
@@ -272,7 +283,6 @@ export function End({ card, data, family, person, worry, path }) {
     worry.label && worry.id !== 'other' && { key: 'worry', head: 'What keeps you up', body: <p className="text-[1.0625rem] leading-snug">{worry.label}</p> },
     chosen && { key: 'path', head: 'What you would fund first', body: <>
       <p className="text-[1.0625rem] leading-snug">{chosen.label}</p>
-      {chosen.said && <p className="mt-1 text-sm leading-snug text-mist/75">{chosen.said}</p>}
     </> },
     { key: 'step', head: 'Where your plan starts', lead: true, body: <>
       <p className="display text-[1.55rem] text-brass">{joins ?? step?.move_plain ?? step?.move}</p>

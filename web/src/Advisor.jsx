@@ -11,28 +11,35 @@ const post = (body, path = '/api/nudge') => fetch(path, { method: 'POST', header
 
 // What the advisor can read from the answers, before the meeting: one plain sentence each, most useful first.
 // Built only from what the family told the app and the plan's own first step; nothing is inferred beyond that.
-function readings({ people, events, tension, first, done }) {
+function readings({ people, events, tension, first, done, moves, doneSet }) {
   const out = []
+  // progress first: how far the family got, who did it, and what is next
+  const did = events.filter((e) => e.type === 'step_done')
+  if (did.length) {
+    const by = [...new Set(did.map((e) => people.find((p) => p.id === e.person)?.name).filter(Boolean))]
+    const next = moves.find((m) => !doneSet.has(m.title))
+    out.push({ kind: 'progress', text: `${doneSet.size} of ${moves.length} steps done, by ${by.join(' and ')}.${next ? ` Next is ${lower(next.plain ?? next.title)}${people.length > 1 ? ': decide it with both of you' : ''}.` : ''}` })
+  }
   const answers = people.map((p) => ({
     p, worry: last(events, p.id, 'worry'), choice: lastEvent(events, p.id, 'choice')?.payload,
     remind: lastEvent(events, p.id, 'remind_me')?.payload,
   }))
   for (const { p, worry, choice } of answers) {
     if (!worry) { out.push({ who: p, kind: 'silent', text: `${p.name} has not answered yet, so you only have ${people.length > 1 ? 'one side' : 'the plan'} before the meeting.` }); continue }
-    if (!choice) { out.push({ who: p, text: `${p.name} worries most about ${lower(worry)}, and stopped before choosing what to fund first.` }); continue }
+    if (!choice) { out.push({ who: p, text: `${p.name} worries most about “${lower(worry)}”, and stopped before choosing what to fund first.` }); continue }
     const side = tension?.plan_path
     const step = lower(first.plain ?? first.title)
-    if (done) out.push({ who: p, text: `${p.name} worries most about ${lower(worry)} and would fund “${lower(choice.label)}” first. The first step, ${step}, is already done.` })
+    if (done) out.push({ who: p, text: `${p.name} worries most about “${lower(worry)}” and would fund “${lower(choice.label)}” first. The first step, ${step}, is already done.` })
     else if (side && choice.id !== side)
-      out.push({ who: p, kind: 'against', text: `${p.name} worries most about ${lower(worry)}, and would fund “${lower(choice.label)}” first. That goes against step 1, ${step}: explain why the plan starts there.` })
+      out.push({ who: p, kind: 'against', text: `${p.name} worries most about “${lower(worry)}”, and would fund “${lower(choice.label)}” first. That goes against step 1, ${step}: explain why the plan starts there.` })
     else if (side)
-      out.push({ who: p, text: `${p.name} worries most about ${lower(worry)}, and their choice, “${lower(choice.label)}”, agrees with step 1. A good moment to confirm it.` })
+      out.push({ who: p, text: `${p.name} worries most about “${lower(worry)}”, and their choice, “${lower(choice.label)}”, agrees with step 1. A good moment to confirm it.` })
     else
-      out.push({ who: p, text: `${p.name} worries most about ${lower(worry)} and would fund “${lower(choice.label)}” first. The plan's first step, ${step}, does not settle that choice: it is the conversation to have.` })
+      out.push({ who: p, text: `${p.name} worries most about “${lower(worry)}” and would fund “${lower(choice.label)}” first. The plan's first step, ${step}, does not settle that choice: it is the conversation to have.` })
   }
   const [a, b] = answers
   if (b && a.worry && b.worry && a.worry !== b.worry)
-    out.unshift({ kind: 'couple', text: `${a.p.name} and ${b.p.name} worry about different things: ${lower(a.worry)} and ${lower(b.worry)}. Open with both.` })
+    out.unshift({ kind: 'couple', text: `${a.p.name} and ${b.p.name} worry about different things: “${lower(a.worry)}” and “${lower(b.worry)}”. Open with both.` })
   if (b && a.choice && b.choice && a.choice.id !== b.choice.id)
     out.unshift({ kind: 'couple', text: `They disagree on what comes first: ${a.p.name} would fund “${lower(a.choice.label)}”, ${b.p.name} “${lower(b.choice.label)}”. This is the meeting's main topic.` })
   // a reminder asked for stays on the list until one is sent after it
@@ -47,7 +54,8 @@ function LastReminder({ events, p }) {
   if (k < 0) return null
   const e = events[k]
   const since = events.slice(k + 1).filter((x) => x.type === 'step_done').map((x) => x.payload?.label)
-  const text = e.payload.label.replace(/\s*https?:\/\/\S+$/, '')
+  // the link is for the phone: drop it, with the "See what it changed:" clause that leads to it
+  const text = e.payload.label.replace(/\s*https?:\/\/\S+$/, '').replace(/\s*[^.?!]*:$/, '')
   return (
     <div className="mt-3 border-l-2 border-ink/30 bg-white px-3 py-2.5 text-sm leading-relaxed" role="status">
       {since.length > 0
@@ -114,7 +122,9 @@ export default function Advisor() {
   const moves = story.family.moves
   const open = moves.some((m) => !done.has(m.title))
   const tension = story.person.cards.find((c) => c.type === 'tension')
-  const notes = readings({ people: f.people, events, tension, first: moves[0], done: done.has(moves[0].title) })
+  const notes = readings({ people: f.people, events, tension, first: moves[0], done: done.has(moves[0].title), moves, doneSet: done })
+  // the plan scores step 1 alone; with it done, say where that takes the score
+  const after = done.has(moves[0].title) && moves[0].score_after > moves[0].score_before ? moves[0].score_after : null
   const act = async (key, body, path) => { setBusy(key); await post(body, path); setBusy(null); setTick((t) => t + 1) }
   return (
     <main className="min-h-dvh bg-mist text-ink">
@@ -125,8 +135,8 @@ export default function Advisor() {
           <p className="mt-1 text-sm text-ink/70">{f.city}{story.family.kids.length > 0 && `, children ${story.family.kids.map((k) => `${k.name} (${k.age})`).join(' and ')}`}</p>
         </div>
         <div className="w-40">
-          <p className="flex items-baseline justify-between text-sm"><span className="text-ink/70">Health score</span><span className="display text-[1.75rem] tabular-nums">{f.score}</span></p>
-          <Scale value={f.score} />
+          <p className="flex items-baseline justify-between text-sm"><span className="text-ink/70">Health score</span><span className="display text-[1.75rem] tabular-nums">{after ?? f.score}</span></p>
+          {after ? <><Scale value={after} from={f.score} /><p className="text-xs text-ink/70">{f.score} before step 1, {after} with it done</p></> : <Scale value={f.score} />}
         </div>
       </header>
 
@@ -134,7 +144,7 @@ export default function Advisor() {
         <h2 className="display text-[1.6rem]">Before you meet</h2>
         <ul className="mt-3 divide-y divide-ink/15 border-y border-ink/15">
           {notes.map((n, k) => (
-            <li key={k} className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 text-[0.9375rem] leading-relaxed ${n.kind === 'against' || n.kind === 'couple' ? 'border-l-2 border-l-brass pl-3' : ''}`}>
+            <li key={k} className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 text-[0.9375rem] leading-relaxed ${n.kind === 'against' || n.kind === 'couple' || n.kind === 'progress' ? 'border-l-2 border-l-brass pl-3' : ''}`}>
               <p className="min-w-0 flex-1 basis-64">{n.text}</p>
               {n.kind === 'silent' && (
                 <button disabled={busy === k} onClick={() => act(k, { family, person: n.who.id, kind: 'partner' })}

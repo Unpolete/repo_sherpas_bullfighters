@@ -23,7 +23,8 @@
       "action": "Plan to take no more than $10,300 a year (6.0%) out of your investments once you retire. That means living on less from savings then; of all your steps, it lifts your score the most.",
       "score_before": 26,
       "score_after": 62,
-      "impact": null
+      "impact": null,
+      "decide": true
     },
     {
       "title": "Raise growth allocation toward glide",
