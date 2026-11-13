@@ -20,21 +20,33 @@
       "plain": "Insure your home",
       "action": "Insure your home. If you already have a policy, tell your advisor so the plan can count it.",
       "score_before": 82,
-      "score_after": 84
+      "score_after": 84,
+      "impact": {
+        "amount": "$900,000",
+        "text": "home, now insured"
+      }
     },
     {
       "title": "Reduce single-name concentration",
       "plain": "Rely less on one fund",
       "action": "Move about $58,300 out of VTI so it is 25% of your investments instead of 39%, spreading the risk.",
       "score_before": 82,
-      "score_after": 83
+      "score_after": 83,
+      "impact": {
+        "amount": "$58,300",
+        "text": "moved out of one fund and spread more widely"
+      }
     },
     {
       "title": "Reduce growth allocation toward glide",
       "plain": "Shift some investments out of stocks",
       "action": "Move about $17,100 out of stocks, so they are 80% of your investments instead of 85%.",
       "score_before": 82,
-      "score_after": 83
+      "score_after": 83,
+      "impact": {
+        "amount": "$17,100",
+        "text": "moved out of stocks, so a market fall moves your savings a little less"
+      }
     }
   ],
   "people": [
@@ -46,6 +58,95 @@
       "risk_profile": "Growth",
       "cards": [
         {
+          "type": "worth",
+          "title": "What you own and owe",
+          "own": [
+            {
+              "label": "Home",
+              "amount": 900000,
+              "parts": [
+                {
+                  "name": "Primary home",
+                  "amount": 900000
+                }
+              ]
+            },
+            {
+              "label": "Investments",
+              "amount": 335000,
+              "parts": [
+                {
+                  "name": "Taxable Brokerage",
+                  "amount": 300000
+                },
+                {
+                  "name": "Custodial Account (Ethan)",
+                  "amount": 20000
+                },
+                {
+                  "name": "Custodial Account (Ava)",
+                  "amount": 15000
+                }
+              ]
+            },
+            {
+              "label": "Cash",
+              "amount": 80000,
+              "parts": [
+                {
+                  "name": "Savings account",
+                  "amount": 50000
+                },
+                {
+                  "name": "Checking Account",
+                  "amount": 30000
+                }
+              ]
+            },
+            {
+              "label": "Car",
+              "amount": 80000,
+              "parts": [
+                {
+                  "name": "Porsche Cayenne",
+                  "amount": 80000
+                }
+              ]
+            }
+          ],
+          "owe": [],
+          "assets": 1395000,
+          "debts": 0,
+          "net_worth": 1395000,
+          "said": "You owe nothing, so the full $1,395,000 is yours, and most of it is your home, which you can live in but can't easily spend."
+        },
+        {
+          "type": "money",
+          "title": "A year of your money",
+          "income": 250000,
+          "earners": [],
+          "out": [
+            {
+              "label": "Living costs",
+              "amount": 116100
+            },
+            {
+              "label": "Taxes",
+              "amount": 66818
+            },
+            {
+              "label": "Saving",
+              "amount": 60000
+            },
+            {
+              "label": "Your home",
+              "amount": 13500
+            }
+          ],
+          "left": -6418,
+          "said": "Your bills fit well inside your pay; with the $60,000 you save each year, the year ends about $6,418 short, and that comes out of your cash."
+        },
+        {
           "type": "worry",
           "title": "Samantha, what keeps you up at night?",
           "options": [
@@ -55,7 +156,7 @@
             },
             {
               "id": "home",
-              "label": "Affording a home in 2030"
+              "label": "Moving to a new home in 2030"
             },
             {
               "id": "retirement",
@@ -104,8 +205,8 @@
               "text": "College for Ethan and Ava is planned at $50,000 each, and the payments have begun. About $98,838 is still to find, and the plan counts nothing saved in college plans."
             },
             "home": {
-              "headline": "A home in 2030, after college bills",
-              "text": "The plan has a $500,000 home in 2030, with $112,551 down. Before then, college for Ethan and Ava and a yearly shortfall of $6,418 draw on the same cash."
+              "headline": "Your 2030 move comes after college bills",
+              "text": "The plan has you moving to a $500,000 home in 2030, with $112,551 down. Before then, college for Ethan and Ava and a yearly shortfall of $6,418 draw on the same cash."
             },
             "retirement": {
               "headline": "Retiring at 65 needs more saved",
@@ -113,10 +214,10 @@
             },
             "protection": {
               "headline": "Your family's cover is in place",
-              "text": "Your $2,000,000 of life insurance is within the plan's range, and your umbrella and disability cover are in place. One gap: the plan has no insurance on record for your home."
+              "text": "Your $2,000,000 of life insurance is within the plan's range, and your umbrella and disability cover are in place. What's missing: the plan has no home or car insurance on record."
             },
             "other": {
-              "headline": "A strong plan with one loose end",
+              "headline": "A strong base with two loose ends",
               "text": "Debt, cash and cover are solid. What's left: your savings aren't aimed at retirement yet, and about $6,418 more goes out each year than comes in."
             }
           },
@@ -419,7 +520,7 @@
           "title": "Same money, two jobs",
           "variants": {
             "college": "College is now and retirement is later, and both draw on the same savings. None of your savings go to retirement accounts yet, and $98,838 for college is still to find.",
-            "home": "A home in 2030 adds a third call on the same money. Before that, college for Ethan and Ava and your own retirement already compete for your savings.",
+            "home": "Moving in 2030 adds a third call on the same money. Before that, college for Ethan and Ava and your own retirement already compete for your savings.",
             "retirement": "Your savings are projected to run out at 73. College payments are due now, and each dollar sent to college is one that won't grow for retirement.",
             "protection": "Your cover is in place, so it isn't competing for money. The choice is between college for Ethan and Ava and saving for your own retirement.",
             "other": "You save a lot, but none of it is aimed at retirement yet. College for Ethan and Ava is due now, retirement later, and both draw on the same savings."
@@ -436,7 +537,22 @@
               "label": "My own retirement",
               "said": "You'd put retirement first, where your plan sees the biggest risk: savings that run out at 73. Insuring your home protects the savings retirement depends on."
             }
-          ]
+          ],
+          "plan_path": null,
+          "by_worry": {
+            "home": [
+              {
+                "id": "a",
+                "label": "The kids' college",
+                "said": "You'd put college first, with the 2030 move after it. Insuring the home you live in now protects the savings both depend on."
+              },
+              {
+                "id": "b",
+                "label": "My own retirement",
+                "said": "You'd put retirement first, where your plan sees the biggest risk: savings that run out at 73. The 2030 move draws on those same savings, and insuring your home protects them."
+              }
+            ]
+          }
         },
         {
           "type": "step",
@@ -450,7 +566,7 @@
             "home": "It's about the home you own now. The plan has no insurance on record for it, and your house is most of what you own.",
             "retirement": "It doesn't add to retirement. It stops your home, most of what you own, from being an uninsured risk.",
             "protection": "The plan has no insurance on record for your home. If you already have it, tell your advisor so the plan is right.",
-            "other": "It's the one gap in your protection. Insuring your home lifts your score from 82 to 84."
+            "other": "It's the gap in your protection the plan ranks first. Insuring your home lifts your score from 82 to 84."
           }
         },
         {
@@ -458,6 +574,17 @@
           "title": "What that step changes",
           "score_before": 82,
           "score_after": 84
+        },
+        {
+          "type": "end",
+          "title": "Your story, Samantha",
+          "variants": {
+            "college": "College payments have started, and your plan's first step protects the savings they come from: making sure the home you live in is insured.",
+            "home": "Before the 2030 move, your plan looks at the home you live in now: insure it, or tell your advisor if it already is.",
+            "retirement": "Your savings are projected to run out at 73, and the plan starts by keeping your biggest asset from being an uninsured risk: insure your home.",
+            "protection": "Your family's cover is in place, so your plan starts with the one piece it can't find on record: insurance on your home.",
+            "other": "Your plan is strong overall, and it starts with a practical step: insurance on the home you live in, the gap it ranks first."
+          }
         }
       ]
     }
