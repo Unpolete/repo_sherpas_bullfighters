@@ -1,0 +1,171 @@
+{
+  "id": "samantha-lewis",
+  "household": "Samantha",
+  "kids": [
+    {
+      "name": "Ethan",
+      "age": 18
+    },
+    {
+      "name": "Ava",
+      "age": 16
+    }
+  ],
+  "city": "Miami, FL",
+  "score": 82,
+  "band": "strong",
+  "moves": [
+    {
+      "title": "Close a coverage gap",
+      "plain": "Insure your home",
+      "action": "Add homeowners insurance on Primary home so coverage integrity clears that gap",
+      "score_before": 82,
+      "score_after": 84
+    },
+    {
+      "title": "Reduce single-name concentration",
+      "plain": "Rely less on one fund",
+      "action": "Bring VTI from 39% to 25% of investable for the next concentration band — about $58,300 of that line",
+      "score_before": 82,
+      "score_after": 83
+    },
+    {
+      "title": "Reduce growth allocation toward glide",
+      "plain": "Shift some investments out of stocks",
+      "action": "Move the invested mix from 85% to 80% growth (glide 80%) for the next horizon-fit band — about $17,100 of the invested book",
+      "score_before": 82,
+      "score_after": 83
+    }
+  ],
+  "people": [
+    {
+      "id": "samantha",
+      "name": "Samantha",
+      "age": 47,
+      "retirement_age": 65,
+      "risk_profile": "Growth",
+      "cards": [
+        {
+          "type": "worry",
+          "title": "Samantha, what keeps you up at night?",
+          "options": [
+            {
+              "id": "college",
+              "label": "Paying for the kids' college"
+            },
+            {
+              "id": "home",
+              "label": "Affording a home in 2030"
+            },
+            {
+              "id": "retirement",
+              "label": "Having enough to retire"
+            },
+            {
+              "id": "protection",
+              "label": "My family if something happens to me"
+            },
+            {
+              "id": "other",
+              "label": "Something else"
+            }
+          ]
+        },
+        {
+          "type": "how",
+          "title": "Where you stand",
+          "score": 82,
+          "band": "strong",
+          "pillars": [
+            {
+              "name": "Savings and cash flow",
+              "points": "22/30"
+            },
+            {
+              "name": "Debt",
+              "points": "20/20"
+            },
+            {
+              "name": "Investments",
+              "points": "10/15"
+            },
+            {
+              "name": "Liquidity and emergency fund",
+              "points": "15/15"
+            },
+            {
+              "name": "Insurance and protection",
+              "points": "14/20"
+            }
+          ],
+          "variants": {
+            "college": {
+              "headline": "College bills are already arriving",
+              "text": "College for Ethan and Ava is planned at $50,000 each, and the payments have begun. About $98,838 is still to find, and the plan counts nothing saved in college plans."
+            },
+            "home": {
+              "headline": "A home in 2030, after college bills",
+              "text": "The plan has a $500,000 home in 2030, with $112,551 down. Before then, college for Ethan and Ava and a yearly shortfall of $6,418 draw on the same cash."
+            },
+            "retirement": {
+              "headline": "Retiring at 65 needs more saved",
+              "text": "As the plan stands, Samantha, your savings last until about 73, and the plan runs to 91. Your retirement income covers 25% of what you'll spend; savings carry the rest."
+            },
+            "protection": {
+              "headline": "Your family's cover is in place",
+              "text": "Your $2,000,000 of life insurance is within the plan's range, and your umbrella and disability cover are in place. One gap: the plan has no insurance on record for your home."
+            },
+            "other": {
+              "headline": "A strong plan with one loose end",
+              "text": "Debt, cash and cover are solid. What's left: your savings aren't aimed at retirement yet, and about $6,418 more goes out each year than comes in."
+            }
+          },
+          "detail": "- You're in a sound position: your net worth is $1,395,000 with no debt, and about 65% of it is your home, which you own outright. Your $80,000 in cash covers 7.9 months of essential expenses, above the 5 to 6 months we'd suggest.\n- The central tension is that you save 24% of your income, $60,000 a year, but it isn't yet pointed at your long-term goals. It goes to taxable accounts, while retirement accounts and college funds hold $0. Your yearly cash flow is about $6,418 short.\n- Retirement, college and your cash cushion all draw on the same cash. After $18,500 of near-term goals, only $750 of your cash is above the reserve. The studies don't rank these goals, so weighing them against each other is your call.\n- As a projection to age 91, your savings and investments run out at age 73. Guaranteed income covers 25% of a $153,672 yearly need, leaving about $115,335 a year to come from savings. On the college side, $98,838 is still needed beyond current 529 balances, with Ethan starting in August 2026 and Ava in August 2028.\n- Your children rely on your $250,000 income, and that income is protected: $2,000,000 of term life insurance sits within the recommended $1,250,000 to $2,500,000, a $2,000,000 umbrella policy meets the recommended minimum, and long-term disability cover pays $12,500 a month if you can't work. Your protection is in place and does not compete with your savings goals.\n- A realistic direction is to weigh retirement saving and college funding against your cash flow, one clear step at a time. You could contribute up to $7,500 to a deductible traditional IRA and up to $4,400 to an HSA if your health plan qualifies. You've contributed $0 to each so far, and both can be part of that weighing."
+        },
+        {
+          "type": "tension",
+          "title": "Same money, two jobs",
+          "variants": {
+            "college": "College is now and retirement is later, and both draw on the same savings. None of your savings go to retirement accounts yet, and $98,838 for college is still to find.",
+            "home": "A home in 2030 adds a third call on the same money. Before that, college for Ethan and Ava and your own retirement already compete for your savings.",
+            "retirement": "Your savings are projected to run out at 73. College payments are due now, and each dollar sent to college is one that won't grow for retirement.",
+            "protection": "Your cover is in place, so it isn't competing for money. The choice is between college for Ethan and Ava and saving for your own retirement.",
+            "other": "You save a lot, but none of it is aimed at retirement yet. College for Ethan and Ava is due now, retirement later, and both draw on the same savings."
+          },
+          "detail": "Retirement shortfall, college funding and negative cash flow. Her savings go to taxable and cash accounts while retirement accounts hold $0. The $98,838 college gap, the age 73 depletion and the $6,418 yearly shortfall compete for the same dollars, and the 2030 home purchase adds another call on cash. Urgency is high because college payments are under way.",
+          "paths": [
+            {
+              "id": "a",
+              "label": "The kids' college"
+            },
+            {
+              "id": "b",
+              "label": "My own retirement"
+            }
+          ]
+        },
+        {
+          "type": "step",
+          "title": "Where to start",
+          "move": "Close a coverage gap",
+          "move_plain": "Insure your home",
+          "action": "Add homeowners insurance on Primary home so coverage integrity clears that gap",
+          "effort": "medium",
+          "variants": {
+            "college": "It doesn't pay for college. It keeps one bad event at home from eating into the money college depends on.",
+            "home": "It's about the home you own now. The plan has no insurance on record for it, and your house is most of what you own.",
+            "retirement": "It doesn't add to retirement. It stops your home, most of what you own, from being an uninsured risk.",
+            "protection": "The plan has no insurance on record for your home. If you already have it, tell your advisor so the plan is right.",
+            "other": "It's the one gap in your protection. Insuring your home lifts your score from 82 to 84."
+          }
+        },
+        {
+          "type": "gain",
+          "title": "What that step changes",
+          "score_before": 82,
+          "score_after": 84
+        }
+      ]
+    }
+  ]
+}
