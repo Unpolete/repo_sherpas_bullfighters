@@ -1,0 +1,33 @@
+Model Context Protocol:
+
+-Conecta la IA (LLM) con la información de otras aplicaciones. 
+-Puede tanto pedir como dar.
+-Puedes conectar las herramientas con la IA
+-La página web tiene los datos (es como una base de datos a la que accede la IA)
+-Es un puerto usb ---> Es un conector para enchufar cualquier modelo a cualquier herramienta.
+
+Ideas:
+
+Bloques del wrapped:
+	Como estás 
+	Que tienes que hacer 
+	Que obtienes
+
+
+
+1-Wrapped de datos financieros más importantes (Creatividdad, cautivar, personalizado)
+	-Lados: Siguiente dato financiero
+	-Deslizar: Profundizar
+		-Modo completo
+		-Modo interactivo hablado
+		-Chatbot escrito: Genera un prompt al asistente de IA general
+2-Incentivar la inversión (motiva a actuar):
+	-Preguntar que han hecho hasta el momento (A invertido o no)
+	-Resaltando los puntos negativos que pueden pasar si no toma acción
+	-Enviar mensajes de whatsapp como recordatorio.
+		Enviar reporte semanal como seguridad del inversor y para incentivar.
+
+
+Wrapped:
+	1-Datos financieros de la familia
+	
