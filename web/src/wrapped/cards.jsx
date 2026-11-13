@@ -3,20 +3,23 @@ import { useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react' // eslint-disable-line no-unused-vars -- used as <motion.div>, which this lint setup does not see
 import { useApi, ScoreRise, Scale, Check } from '../shared.jsx'
 export { Years } from './years.jsx'
+export { Worth, Money } from './picture.jsx'
+import { pathsFor } from './plan.js'
 
-const names = (kids) => kids.map((k) => k.name).join(' and ')
 const variant = (card, worry) => card.variants?.[worry.id] ?? card.variants?.other
+const post = (url, body) => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+  .then((r) => (r.ok ? r.json() : Promise.reject(r)))
 
-// 1. The question, asked plainly, with whom the plan was prepared for at the foot of the page.
-export function Worry({ card, data, onWorry }) {
-  const f = data.family
+// 3. The question, asked plainly, once they have seen the whole picture.
+export function Worry({ card, onWorry }) {
   const calm = useReducedMotion()
   const [picked, setPicked] = useState(null)
   // The answer is confirmed with a check before the story moves on: long enough to see, short enough not to wait.
   const pick = (o) => { if (picked) return; setPicked(o.id); setTimeout(() => onWorry(o), calm ? 120 : 520) }
   return (
     <>
-      <h1 className="display text-[2.6rem]">{card.title}</h1>
+      {/* the question and its answers sit low, where a thumb reaches them */}
+      <h1 className="display mt-auto text-[2.9rem]">{card.title}</h1>
       <ul className="relative z-10 mt-8 border-t border-current/20">
         {card.options.map((o) => (
           <li key={o.id} className="border-b border-current/20">
@@ -30,10 +33,6 @@ export function Worry({ card, data, onWorry }) {
           </li>
         ))}
       </ul>
-      <footer className="mt-auto pt-6 text-sm leading-relaxed text-mist/70">
-        <p className="text-balance">Prepared for {f.household}{f.kids.length > 0 && `, with ${names(f.kids)}`}</p>
-        <p>{f.city}</p>
-      </footer>
     </>
   )
 }
@@ -91,7 +90,7 @@ export function Tension({ card, worry, path, onPath }) {
       <h1 className="display text-[2.3rem]">{card.title}</h1>
       <p className="mt-3 leading-relaxed text-mist/85">{variant(card, worry)}</p>
       <div className="relative z-10 mt-7 grid grid-cols-[1fr_auto_1fr] items-stretch gap-2.5">
-        {card.paths.map((p, k) => [
+        {pathsFor(card, worry).map((p, k) => [
           k > 0 && <span key="or" className="display self-center text-lg italic text-mist/70">or</span>,
           <button key={p.id} aria-pressed={path === p.id} onClick={() => onPath(p)}
             className={`relative flex min-h-32 flex-col justify-between overflow-hidden rounded-md border p-3.5 text-left transition-[opacity,border-color,color] duration-300 ${
@@ -120,7 +119,7 @@ export function Tension({ card, worry, path, onPath }) {
 export function Step({ card, data, worry, path }) {
   const m = data.family.moves.find((x) => x.title === card.move)
   // what the plan answers to the path they picked on the previous card
-  const said = data.person.cards.find((c) => c.type === 'tension')?.paths.find((p) => p.id === path)?.said
+  const said = pathsFor(data.person.cards.find((c) => c.type === 'tension'), worry).find((p) => p.id === path)?.said
   return (
     <>
       <h1 className="display text-[2.1rem]">{card.title}</h1>
@@ -196,17 +195,40 @@ export function Gain({ card, data }) {
   )
 }
 
+// A button that sends one request and then gives way to what it did. Above the tap zones, so a tap on it stays on the card.
+function Once({ send, done, children, className = '' }) {
+  const [state, setState] = useState('idle') // idle, busy, a result, or failed
+  if (state !== 'idle' && state !== 'busy' && state !== 'failed') {
+    return <p role="status" className={`relative z-10 flex min-h-12 items-center gap-2.5 ${className}`}><Check className="size-6 flex-none text-current" delay={0.1} />{done(state)}</p>
+  }
+  return (
+    <div className={`relative z-10 ${className}`}>
+      <button disabled={state === 'busy'} onClick={() => { setState('busy'); send().then(setState, () => setState('failed')) }}
+        className="flex min-h-12 w-full items-center justify-center rounded-md border border-current/45 px-4 font-semibold disabled:opacity-60">
+        {state === 'busy' ? 'Sending…' : children}
+      </button>
+      {state === 'failed' && <p role="alert" className="mt-2 text-sm">That did not go through. Try again in a moment.</p>}
+    </div>
+  )
+}
+
 // 6. The two of them side by side, row by row, and the one step they share.
 export function Couple({ card, data, family, person }) {
   const events = useApi(`/api/events/${family}`)
-  const last = (who, type) => events?.filter((e) => e.person === who && e.type === type).at(-1)?.payload?.label
+  const last = (who, type) => events?.filter((e) => e.person === who && e.type === type).at(-1)?.payload
   const id = (p) => p.name.toLowerCase()
   const cols = [...card.profiles].sort((a, b) => (id(a) === person) - (id(b) === person)) // the partner on the left, you on the right
+  const partner = cols.find((p) => id(p) !== person)
   const rows = [
-    ['Worried most about', (p) => last(id(p), 'worry') ?? 'Not answered yet'],
-    ['Would fund first', (p) => last(id(p), 'choice') ?? 'Not answered yet'],
+    ['Worried most about', (p) => last(id(p), 'worry')?.label ?? 'Not answered yet'],
+    ['Would fund first', (p) => last(id(p), 'choice')?.label ?? 'Not answered yet'],
     ['Comfort with risk', (p) => p.risk_profile],
   ]
+  const waiting = events && partner && (!last(id(partner), 'worry') || !last(id(partner), 'choice'))
+  // the plan's answer to this person's own pick, so their choice and the shared step read as one story
+  const mine = last(person, 'choice')
+  const tension = data?.person.cards.find((c) => c.type === 'tension')
+  const said = mine?.said ?? [...(tension?.paths ?? []), ...Object.values(tension?.by_worry ?? {}).flat()].find((p) => p.label === mine?.label)?.said
   return (
     <>
       <h1 className="display text-[2.3rem]">{card.title}</h1>
@@ -218,48 +240,68 @@ export function Couple({ card, data, family, person }) {
           <div key={label} className="border-b border-ink/15 py-3">
             <dt className="text-sm text-ink/70">{label}</dt>
             <div className="mt-1 grid grid-cols-2 gap-x-5 text-[0.9375rem] leading-snug">
-              {cols.map((p) => <dd key={p.name} className="first-letter:uppercase">{get(p)}</dd>)}
+              {cols.map((p) => <dd key={p.name} className={`first-letter:uppercase ${get(p) === 'Not answered yet' ? 'text-ink/70' : ''}`}>{get(p)}</dd>)}
             </div>
           </div>
         ))}
       </dl>
+      {waiting && (
+        <Once className="mt-4" send={() => post('/api/nudge', { family, person: id(partner), kind: 'partner', from: person })}
+          done={() => `Sent to ${partner.name}'s phone`}>
+          Ask {partner.name} to answer
+        </Once>
+      )}
       <div className="mt-auto border-l-2 border-brass pl-4 pt-1">
         <p className="text-sm text-ink/70">One step for both of you</p>
         <p className="display mt-1 text-[1.75rem]">{card.move_plain ?? card.move}</p>
-        {(() => {
-          // the plan's answer to this person's own pick, so their choice and the shared step read as one story
-          const mine = last(person, 'choice')
-          const said = data?.person.cards.find((c) => c.type === 'tension')?.paths.find((p) => p.label === mine)?.said
-          return said && <p className="mt-2 text-[0.9375rem] leading-snug text-ink/80">{said}</p>
-        })()}
+        {said && <p className="mt-2 text-[0.9375rem] leading-snug text-ink/80">{said}</p>}
       </div>
     </>
   )
 }
 
-// The close of the story: what they told it and what it gave back, in four lines, each settling in turn.
-export function End({ data, worry, path }) {
+// The close of the story: a thread drawn through what they told it, what they would fund first,
+// and the plan's sentence that joins the two to its first step. The thread draws itself once, top to bottom.
+export function End({ card, data, family, person, worry, path }) {
+  const calm = useReducedMotion()
   const cards = data.person.cards
-  const step = cards.find((c) => c.type === 'step'), gain = cards.find((c) => c.type === 'gain')
-  const chosen = cards.find((c) => c.type === 'tension')?.paths.find((p) => p.id === path)
-  const rows = [
-    worry.label && worry.id !== 'other' && ['What keeps you up', worry.label],
-    chosen && ['What you would fund first', chosen.label],
-    step && ['Your first step', step.move_plain ?? step.move],
-    gain && ['Your health score', `${gain.score_before} to ${gain.score_after}`],
+  const gain = cards.find((c) => c.type === 'gain'), step = cards.find((c) => c.type === 'step')
+  const chosen = pathsFor(cards.find((c) => c.type === 'tension'), worry).find((p) => p.id === path)
+  const joins = variant(card, worry)
+  const knots = [
+    worry.label && worry.id !== 'other' && { key: 'worry', head: 'What keeps you up', body: <p className="text-[1.0625rem] leading-snug">{worry.label}</p> },
+    chosen && { key: 'path', head: 'What you would fund first', body: <>
+      <p className="text-[1.0625rem] leading-snug">{chosen.label}</p>
+      {chosen.said && <p className="mt-1 text-sm leading-snug text-mist/75">{chosen.said}</p>}
+    </> },
+    { key: 'step', head: 'Where your plan starts', lead: true, body: <>
+      <p className="display text-[1.55rem] text-brass">{joins ?? step?.move_plain ?? step?.move}</p>
+      {gain && gain.score_after > gain.score_before && <p className="mt-1.5 text-sm text-mist/75">Your health score goes from {gain.score_before} to {gain.score_after}</p>}
+    </> },
   ].filter(Boolean)
+  const draw = (n) => (calm ? { duration: 0 } : { duration: 0.45, delay: 0.25 + n * 0.45, ease: 'easeInOut' })
   return (
     <>
-      <Check className="w-12 text-brass" delay={0.25} />
-      <h1 className="display mt-7 text-[2.5rem]">Your story, {data.person.name}</h1>
-      <dl className="mt-7 border-t border-current/20">
-        {rows.map(([k, v], n) => (
-          <motion.div key={k} className="grid grid-cols-[7.5rem_1fr] gap-4 border-b border-current/20 py-3.5"
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.55 + n * 0.18, duration: 0.35 }}>
-            <dt className="text-sm text-mist/70">{k}</dt><dd className={k === 'Your first step' ? 'display text-[1.35rem] leading-tight' : ''}>{v}</dd>
-          </motion.div>
+      <h1 className="display text-[2.4rem]">{card.title ?? `Your story, ${data.person.name}`}</h1>
+      <ol className="relative mt-6">
+        {knots.map((k, n) => (
+          <li key={k.key} className="relative grid grid-cols-[1.75rem_1fr] gap-x-3 pb-5 last:pb-0">
+            <svg className="absolute left-0 top-0 h-full w-7 overflow-visible" aria-hidden>
+              {n < knots.length - 1 && <motion.line x1="14" x2="14" y1="22" y2="100%" stroke="currentColor" strokeOpacity=".55" strokeWidth="1.5" strokeDasharray="1 0"
+                initial={{ pathLength: calm ? 1 : 0 }} animate={{ pathLength: 1 }} transition={draw(n)} />}
+              <circle cx="14" cy="11" r={k.lead ? 8 : 5} fill={k.lead ? 'var(--color-brass)' : 'none'} stroke={k.lead ? 'none' : 'currentColor'} strokeWidth="1.5" />
+            </svg>
+            <span />
+            <div>
+              <h2 className="text-sm text-mist/75">{k.head}</h2>
+              <div className="mt-1">{k.body}</div>
+            </div>
+          </li>
         ))}
-      </dl>
+      </ol>
+      <Once className="mt-auto pt-5" send={() => post('/api/remind', { family, person })} done={(r) => (r.when ? `We'll remind you in ${r.when}` : `We'll remind you next month`)}>
+        Remind me next month
+      </Once>
     </>
   )
 }

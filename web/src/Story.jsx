@@ -1,14 +1,17 @@
 import { useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { motion, AnimatePresence, MotionConfig } from 'motion/react'
+import { motion, AnimatePresence, MotionConfig } from 'motion/react' // eslint-disable-line no-unused-vars -- used as <motion.main>, which this lint setup does not see
 import { useApi, logEvent } from './shared.jsx'
-import { Worry, How, Years, Tension, Step, Gain, Couple, End } from './wrapped/cards.jsx'
+import { Worth, Money, Worry, How, Years, Tension, Step, Gain, Couple, End } from './wrapped/cards.jsx'
+import { usd } from './wrapped/plan.js'
 
 const INK = '#102a2c', MIST = '#f1f3f2'
 // Two settings, not one colour per card: the deep base while the story is about where you stand,
 // the light base once it turns to what you do about it. The cards themselves are in wrapped/cards.jsx.
 const DARK = { bg: INK, fg: MIST, dark: true }, LIGHT = { bg: MIST, fg: INK, dark: false }
 const SKY = {
+  worth: { ...DARK, card: Worth }, // the cover: who the plan is for, and what they own and owe
+  money: { ...DARK, card: Money },
   worry: { ...DARK, card: Worry },
   how: { ...DARK, card: How },
   years: { ...DARK, card: Years },
@@ -30,11 +33,13 @@ export default function Story() {
   const [sheet, setSheet] = useState(false)
   const swiped = useRef(false)
   if (!data) return null
-  const cards = [...data.person.cards.filter((c) => SKY[c.type]), { type: 'end' }]
+  const known = data.person.cards.filter((c) => SKY[c.type])
+  const cards = known.some((c) => c.type === 'end') ? known : [...known, { type: 'end' }]
   const card = cards[i]
   const sky = SKY[card.type], Card = sky.card
   // The plan's own text arrives as "- " lines: one list item each.
   const detail = card.type === 'gain' ? data.family.moves
+    : card.type === 'worth' ? [...card.own.map((g) => ({ ...g, owe: false })), ...card.owe.map((g) => ({ ...g, owe: true }))]
     : card.type !== 'tension' && card.detail ? card.detail.split(/^- /m).map((s) => s.trim()).filter(Boolean) : null
   const go = (d) => {
     if (swiped.current) return void (swiped.current = false) // a swipe ends in a click on the tap zone: ignore it
@@ -50,7 +55,7 @@ export default function Story() {
   return (
     <MotionConfig reducedMotion="user">
       <motion.main onPanEnd={onPanEnd} animate={{ backgroundColor: sky.bg, color: sky.fg }} transition={{ duration: 0.5 }}
-        className="relative mx-auto flex h-dvh max-w-md touch-pan-x flex-col overflow-clip px-6 pb-6 pt-4">
+        data-card={card.type} data-sky={sky.dark ? 'dark' : 'light'} className="paper relative mx-auto flex h-dvh max-w-md touch-pan-x flex-col overflow-clip px-6 pb-6 pt-4">
         <div className="relative flex gap-1.5" role="progressbar" aria-valuemin={1} aria-valuemax={cards.length} aria-valuenow={i + 1} aria-label="Story progress">
           {cards.map((_, k) => <div key={k} className={`h-0.5 flex-1 bg-current ${k <= i ? '' : 'opacity-25'}`} />)}
         </div>
@@ -81,8 +86,21 @@ export default function Story() {
             <motion.div key="sheet" role="dialog" aria-label="Detail from your plan" initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'tween', duration: 0.3 }}
               className="absolute inset-x-0 bottom-0 z-20 max-h-[80%] overflow-y-auto rounded-t-xl bg-white px-6 pb-8 pt-3 text-ink">
               <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-ink/20" aria-hidden />
-              <h2 className="display text-[1.75rem]">{card.type === 'gain' ? 'Every step in your plan' : 'From your plan'}</h2>
-              {card.type === 'gain'
+              <h2 className="display text-[1.75rem]">{card.type === 'gain' ? 'Every step in your plan' : card.type === 'worth' ? 'Everything in your plan' : 'From your plan'}</h2>
+              {card.type === 'worth'
+                ? [false, true].map((owe) => detail.some((g) => g.owe === owe) && (
+                  <section key={String(owe)} className="mt-5">
+                    <h3 className="font-semibold">{owe ? 'What you owe' : 'What you own'}</h3>
+                    <ul className="mt-2 divide-y divide-ink/15 border-y border-ink/15 text-[0.9375rem]">
+                      {detail.filter((g) => g.owe === owe).flatMap((g) => g.parts.map((part) => (
+                        <li key={g.label + part.name} className="flex items-baseline justify-between gap-4 py-2.5">
+                          <span>{part.name}</span><span className="tabular-nums">{usd(part.amount)}</span>
+                        </li>
+                      )))}
+                    </ul>
+                  </section>
+                ))
+                : card.type === 'gain'
                 ? <ol className="mt-4 divide-y divide-ink/15 border-y border-ink/15">{detail.map((m, k) => (
                   <li key={m.title} className="grid grid-cols-[1.5rem_1fr_auto] items-baseline gap-3 py-3 text-[0.9375rem]">
                     <span className="tabular-nums text-ink/70">{k + 1}</span>
