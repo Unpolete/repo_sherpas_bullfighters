@@ -1,4 +1,6 @@
 // The Coach: explains the family's existing Sherpas plan. It never advises, and it cannot show a figure the plan does not hold.
+import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 
@@ -105,7 +107,7 @@ export async function coachReply({ family, person, name, about, message, events,
 }
 
 // self-check: node server/coach.mjs
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) { // run directly (works on Windows too)
   const weah = planContext("timothy-melanie-weah");
   assert.ok(weah.includes("$3,240") && weah.includes("T3"), "persona concerns and tensions must reach the Coach");
   const plan = "The card costs about $3,240 a year at 18%. Retire in 2048 at 62. Cash of $150,800.";

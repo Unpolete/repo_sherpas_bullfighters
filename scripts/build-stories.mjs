@@ -5,13 +5,15 @@
 // Rule that keeps figures honest: the AI writes text with {{placeholders}} only, never digits.
 // This script fills every placeholder from the plan's JSON and rejects any text that holds a digit
 // or an unknown placeholder. A rejected text is retried once, then replaced by the template.
+import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
 import assert from "node:assert/strict";
 
 const ROOT = new URL("../", import.meta.url);
 const CASES = new URL("cases/", ROOT);
 const OUT = new URL("stories/", ROOT);
-try { process.loadEnvFile(new URL(".env", ROOT).pathname); } catch {}
+try { process.loadEnvFile(fileURLToPath(new URL(".env", ROOT))); } catch {}
 import { llm } from "../server/llm.mjs";
 import { corrected } from "../server/corrections.mjs";
 const AI = llm();
@@ -766,7 +768,7 @@ export async function buildStory(id) {
   };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) { // run directly (works on Windows too)
   // self-check of the figure guard
   const f0 = { score: "26" };
   assert.deepEqual(problems("You scored {{score}}", f0), []);

@@ -2,7 +2,7 @@
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { extname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 import { coachReply } from "./coach.mjs";
 import { llm } from "./llm.mjs";
@@ -92,7 +92,7 @@ async function inbound({ family, person, name, text }) {
 
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png" };
 function serveWeb(path, res) {
-  const dist = process.env.WEB_DIST ? new URL(`file://${process.env.WEB_DIST.replace(/\/?$/, "/")}`) : new URL("web/dist/", ROOT);
+  const dist = process.env.WEB_DIST ? pathToFileURL(resolve(process.env.WEB_DIST) + "/") : new URL("web/dist/", ROOT);
   let file = new URL("." + path, dist);
   if (!file.pathname.startsWith(dist.pathname) || !existsSync(file) || path.endsWith("/")) file = new URL("index.html", dist);
   if (!existsSync(file)) return send(res, 404, { error: "web not built: run npm run build" });

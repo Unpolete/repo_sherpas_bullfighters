@@ -1,5 +1,7 @@
 // Nudges and WhatsApp: the messages that bring a person back to their plan, and the Twilio plumbing to send them.
 // Messages never carry money figures: only a date from the plan, the step's name and a link back to the app.
+import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import assert from "node:assert/strict";
 
@@ -83,7 +85,7 @@ export function validTwilioSignature(signature, url, params, token = process.env
 }
 
 // self-check: node server/nudges.mjs
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) { // run directly (works on Windows too)
   const goals = [
     { date: "2027-01-01T00:00:00.000Z", goalType: "VACATION", name: "Take a vacation" },
     { date: "2028-08-01T00:00:00.000Z", goalType: "COLLEGE", name: "College Ava" },
