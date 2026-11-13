@@ -1,45 +1,35 @@
 @import "tailwindcss";
 
-/* The story runs from the worry that keeps you up at night to the morning after: each card is a later hour of the sky. */
+/* One palette for the whole app: a deep spruce and a cool light base, brass for the one accent,
+   and a warm red only where the plan shows a gap. Newsreader sets what is said, Public Sans what is read and counted. */
 @theme {
-  --font-sans: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  /* Handwriting, only for what a family writes by hand: a jar label, a note, a pencil mark on a door frame. */
-  --font-hand: "Kalam", "Bricolage Grotesque", cursive;
-  --color-midnight: #1b1f4b;
-  --color-plum: #45306e;
-  --color-rose: #b8436f;
-  --color-apricot: #f28a4b;
-  --color-daylight: #ffd95c;
-  --color-sky: #9ad0ee;
-  --color-paper: #fffdf5;
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Newsreader", Georgia, serif;
+  --color-ink: #102a2c;
+  --color-mist: #f1f3f2;
+  --color-brass: #c8a55f;
+  --color-brass-ink: #7d6127; /* brass as text on the light base */
+  --color-signal: #e8836a; /* a gap, on the deep base */
+  --color-signal-ink: #a9442c; /* a gap, on the light base */
 }
 
 body {
-  background: var(--color-midnight);
-  color: var(--color-paper);
-  font-optical-sizing: auto;
+  background: var(--color-ink);
+  color: var(--color-mist);
+  -webkit-font-smoothing: antialiased;
 }
 
 .display {
-  font-stretch: 80%;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 0.95;
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.06;
+  font-variant-numeric: lining-nums;
+  text-wrap: balance;
 }
 
 :focus-visible {
-  outline: 3px solid currentColor;
+  outline: 2px solid var(--color-brass);
   outline-offset: 3px;
-}
-
-/* Paper grain over the whole story, so every card reads as the same printed object. */
-.grain::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 40;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  mix-blend-mode: soft-light;
-  opacity: 0.45;
 }

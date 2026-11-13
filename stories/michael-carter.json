@@ -9,21 +9,21 @@
     {
       "title": "Add umbrella cover",
       "plain": "Add umbrella insurance against lawsuits",
-      "action": "Add $1M of umbrella to raise the liability shield",
+      "action": "Add $1M of umbrella insurance. It pays if someone sues you for more than your home or car insurance covers.",
       "score_before": 26,
       "score_after": 31
     },
     {
       "title": "Lower the withdrawal rate",
       "plain": "Take less out of your investments",
-      "action": "Cutting withdrawals to $10,300/year (6.0%) reaches the sustainable band",
+      "action": "Plan to take out $10,300 a year (6.0%) from your investments in retirement, a pace the plan rates as sustainable.",
       "score_before": 26,
       "score_after": 62
     },
     {
       "title": "Raise growth allocation toward glide",
       "plain": "Shift more investments into stocks",
-      "action": "Move the invested mix from 74% to 88% growth (glide 98%) for the next horizon-fit band — about $19,900 of the invested book",
+      "action": "Move about $19,900 so that 88% of your investments are in stocks instead of 74%, closer to the mix the plan suggests for your age.",
       "score_before": 26,
       "score_after": 31
     }
@@ -123,15 +123,17 @@
             "protection": "More insurance costs money, and it comes out of the same pay as the home and retirement. The bigger choice in your plan is the down payment against retirement.",
             "other": "Your pay is asked to fund a home in 2027 and a retirement at 58. Both pull on the same savings, and today's numbers don't cover both."
           },
-          "detail": "The $113,300 down payment competes with retirement saving for the same dollars, and the plan has only $30,000 in cash for it. The projection implies the purchase is paid mostly from investments, which cuts the base that has to carry retirement.",
+          "detail": "The $113,300 down payment and your retirement saving draw on the same money, and you have $30,000 in cash for it. So the plan pays for the home mostly from your investments, which leaves less to carry you after you stop working.",
           "paths": [
             {
               "id": "a",
-              "label": "The down payment on a home"
+              "label": "The down payment on a home",
+              "said": "You'd put the home first. The plan's first step doesn't buy it, but it keeps a lawsuit from reaching the $30,000 you have saved toward it."
             },
             {
               "id": "b",
-              "label": "Saving for retirement"
+              "label": "Saving for retirement",
+              "said": "You'd put retirement first. The step that helps it most comes later in your plan: taking less out of your investments, which lifts your score from 26 to 62."
             }
           ]
         },
@@ -140,7 +142,7 @@
           "title": "Where to start",
           "move": "Add umbrella cover",
           "move_plain": "Add umbrella insurance against lawsuits",
-          "action": "Add $1M of umbrella to raise the liability shield",
+          "action": "Add $1M of umbrella insurance. It pays if someone sues you for more than your home or car insurance covers.",
           "effort": "low",
           "variants": {
             "home": "It doesn't help with the down payment. It protects the savings you're building for the home if someone sues you.",

@@ -18,21 +18,21 @@
     {
       "title": "Raise mortality coverage",
       "plain": "Get more life insurance",
-      "action": "Add $1,166,000 of life cover to reach the next mortality-coverage anchor",
+      "action": "Add $1,166,000 of life insurance between you, so the family is covered if one of you dies.",
       "score_before": 52,
       "score_after": 57
     },
     {
       "title": "Add umbrella cover",
       "plain": "Add umbrella insurance against lawsuits",
-      "action": "Add $1M of umbrella to raise the liability shield",
+      "action": "Add $1M of umbrella insurance. It pays if someone sues you for more than your home or car insurance covers.",
       "score_before": 52,
       "score_after": 56
     },
     {
       "title": "Raise annual savings",
       "plain": "Put your leftover money toward retirement",
-      "action": "Redirect $15,032/year of free cash flow into savings to raise retirement-directed savings toward the next band",
+      "action": "Put the $15,032 a year you have left over into retirement savings.",
       "score_before": 52,
       "score_after": 55
     }
@@ -132,15 +132,17 @@
             "protection": "More life insurance and an umbrella policy cost money, and so do college and retirement. All of it comes from the same $15,032 left over each year.",
             "other": "You and Emily send money to college every year and none to retirement accounts. Both goals matter, and the plan leaves the order to the two of you."
           },
-          "detail": "The 529 receives $8,000 a year while retirement receives nothing, though retirement is the larger gap.",
+          "detail": "You put $8,000 a year into the college plan and nothing into retirement, although retirement is the bigger gap of the two.",
           "paths": [
             {
               "id": "a",
-              "label": "The kids' college"
+              "label": "The kids' college",
+              "said": "You'd put college first. Life insurance is what keeps college paid for if one of you dies, so this step protects that choice."
             },
             {
               "id": "b",
-              "label": "Our own retirement"
+              "label": "Our own retirement",
+              "said": "Your plan agrees that retirement is the bigger gap. Its first step protects the family, and putting the $15,032 a year you have left over into retirement comes next."
             }
           ]
         },
@@ -149,7 +151,7 @@
           "title": "Where to start",
           "move": "Raise mortality coverage",
           "move_plain": "Get more life insurance",
-          "action": "Add $1,166,000 of life cover to reach the next mortality-coverage anchor",
+          "action": "Add $1,166,000 of life insurance between you, so the family is covered if one of you dies.",
           "effort": "low",
           "variants": {
             "college": "If something happened to you or Emily, life insurance would help pay for college for Oliver and Sophia. It adds no savings, but it protects the plan.",
@@ -277,15 +279,17 @@
             "protection": "More life insurance and an umbrella policy cost money, and so do college and retirement. All of it comes from the same $15,032 left over each year.",
             "other": "You and Daniel send money to college every year and none to retirement accounts. Both goals matter, and the plan leaves the order to the two of you."
           },
-          "detail": "The 529 receives $8,000 a year while retirement receives nothing, though retirement is the larger gap.",
+          "detail": "You put $8,000 a year into the college plan and nothing into retirement, although retirement is the bigger gap of the two.",
           "paths": [
             {
               "id": "a",
-              "label": "The kids' college"
+              "label": "The kids' college",
+              "said": "You'd put college first. Life insurance is what keeps college paid for if one of you dies, so this step protects that choice."
             },
             {
               "id": "b",
-              "label": "Our own retirement"
+              "label": "Our own retirement",
+              "said": "Your plan agrees that retirement is the bigger gap. Its first step protects the family, and putting the $15,032 a year you have left over into retirement comes next."
             }
           ]
         },
@@ -294,7 +298,7 @@
           "title": "Where to start",
           "move": "Raise mortality coverage",
           "move_plain": "Get more life insurance",
-          "action": "Add $1,166,000 of life cover to reach the next mortality-coverage anchor",
+          "action": "Add $1,166,000 of life insurance between you, so the family is covered if one of you dies.",
           "effort": "low",
           "variants": {
             "college": "If something happened to you or Daniel, life insurance would help pay for college for Oliver and Sophia. It adds no savings, but it protects the plan.",

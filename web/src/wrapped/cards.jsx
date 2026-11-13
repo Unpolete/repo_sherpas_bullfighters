@@ -1,275 +1,191 @@
-// The six cards of the Wrapped. One material throughout: cut paper, printed slightly off register.
-// Handwriting appears only on things a family writes by hand: a jar label, a note, a pencil mark on a door frame.
-import { motion, useReducedMotion } from 'motion/react' // eslint-disable-line no-unused-vars -- used as <motion.div>, which this lint setup does not see
-import { useApi, ScoreRise } from '../shared.jsx'
-import { Drawing } from './drawings.jsx'
+// The cards of the Wrapped, one idea each. Type and the plan's own figures carry every card; nothing is decoration.
+import { motion } from 'motion/react' // eslint-disable-line no-unused-vars -- used as <motion.div>, which this lint setup does not see
+import { useApi, ScoreRise, Scale } from '../shared.jsx'
 
-const CUT = 'polygon(0 3%, 99% 0, 100% 97%, 1.5% 100%)'
-// A slip torn off a printer roll: this shape always carries the plan's own words.
-const SLIP = `polygon(0 0, 100% 1%, ${Array.from({ length: 25 }, (_, k) => `${100 - k * (100 / 24)}% ${k % 2 ? '100%' : 'calc(100% - 6px)'}`).join(', ')})`
+const names = (kids) => kids.map((k) => k.name).join(' and ')
+const variant = (card, worry) => card.variants?.[worry.id] ?? card.variants?.other
 
-// A piece of cut paper lying on the card: not quite square, with a hard shadow.
-function Paper({ turn = 0, cut = CUT, className = '', children }) {
-  return (
-    <div className="drop-shadow-[3px_3px_0_rgb(27_31_75/0.3)]" style={{ rotate: `${turn}deg` }}>
-      <div className={`bg-paper text-midnight ${className}`} style={{ clipPath: cut }}>{children}</div>
-    </div>
-  )
-}
-
-// 1. Night. The family's street: the children asleep by name, one window still lit.
-function NightStreet({ family }) {
-  const kids = family.kids.slice(0, 2) // shortcut: the house has room for two children's windows, widen it for a third
-  const sign = family.city.length * 6.7 + 18
-  return (
-    <div className="relative -mx-6 -mb-6 min-h-28 flex-1 overflow-hidden" aria-hidden>
-      <svg viewBox="0 0 375 230" className="absolute inset-x-0 bottom-0 w-full" fill="none">
-        <path d="M62 14A24 24 0 1 0 84 50 19 19 0 0 1 62 14Z" fill="#ffe98a" />
-        <path d="M65 12A24 24 0 1 0 87 48 19 19 0 0 1 65 12Z" stroke="#fffdf5" strokeWidth="1.6" opacity=".7" />
-        <path d="M130 18v8M126 22h8M322 30v6M319 33h6M352 84v6M349 87h6M108 60v5M105.500 62.500h5" stroke="#fffdf5" strokeWidth="1.6" strokeLinecap="round" opacity=".7" />
-        <path d="M-10 230V132L30 102 70 131V230Z" fill="#262b62" />
-        <path d="M335 230V146L362 124 392 146V230Z" fill="#262b62" />
-        <path d="M150 94H345V214H150Z" fill="#45306e" />
-        <path d="M136 97 247 36 359 97Z" fill="#33245a" />
-        <path d="M290 60V44H306V70Z" fill="#33245a" />
-        <path d="M139 95 250 34 362 95M153 95V212M348 95V212" stroke="#fffdf5" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" opacity=".5" />
-        <rect x="160" y="108" width="50" height="42" fill="#ffd95c" />
-        <path d="M163 106H213V148H163ZM188 106V148M163 127H213" stroke="#1b1f4b" strokeWidth="2" />
-        <text x="185" y="168" textAnchor="middle" fill="#ffd95c" className="font-hand" fontSize="15">you</text>
-        {kids.map((k, n) => (
-          <g key={k.name} transform={`translate(${222 + n * 62} 0)`}>
-            <rect y="108" width="50" height="42" fill="#1b1f4b" />
-            <path d="M3 106H53V148H3Z" stroke="#fffdf5" strokeWidth="1.6" opacity=".5" />
-            <text x="25" y="134" textAnchor="middle" fill="#fffdf5" opacity=".75" className="font-hand" fontSize="15">z z z</text>
-            <text x="25" y="168" textAnchor="middle" fill="#fffdf5" className="font-hand" fontSize="15">{k.name}, {k.age}</text>
-          </g>
-        ))}
-        <rect x="160" y="180" width="62" height="24" fill="#1b1f4b" />
-        <path d="M296 214V174H326V214Z" fill="#b8436f" />
-        <path d="M299 212V172H329V212M322 194v2" stroke="#fffdf5" strokeWidth="1.6" strokeLinecap="round" opacity=".6" />
-        <path d="M0 212 375 207V230H0Z" fill="#12153a" />
-        <path d="M32 118V211" stroke="#fffdf5" strokeWidth="3" strokeLinecap="round" opacity=".8" />
-        <rect x="14" y="124" width={sign} height="23" fill="#9ad0ee" transform="rotate(-1.5 14 124)" />
-        <text x="23" y="140.500" fill="#1b1f4b" fontSize="13" fontWeight="700" transform="rotate(-1.5 14 124)">{family.city}</text>
-      </svg>
-    </div>
-  )
-}
-
+// 1. The question, asked plainly, with whom the plan was prepared for at the foot of the page.
 export function Worry({ card, data, onWorry }) {
+  const f = data.family
   return (
     <>
       <h1 className="display text-[2.6rem]">{card.title}</h1>
-      <ul className="relative z-10 mt-4">
+      <ul className="relative z-10 mt-8 border-t border-current/20">
         {card.options.map((o) => (
-          <li key={o.id}>
-            <button onClick={() => onWorry(o)} className="flex min-h-[3.25rem] w-full items-center gap-4 py-1 text-left text-[1.15rem] leading-tight">
-              <Drawing of={o.id} className="w-10 flex-none" />{o.label}
+          <li key={o.id} className="border-b border-current/20">
+            <button onClick={() => onWorry(o)} className="group flex min-h-14 w-full items-center justify-between gap-5 py-3 text-left text-[1.0625rem] leading-snug">
+              {o.label}
+              <span className="size-5 flex-none rounded-full border border-current/50 group-hover:border-brass group-active:bg-brass" />
             </button>
           </li>
         ))}
       </ul>
-      <NightStreet family={data.family} />
+      <footer className="mt-auto pt-6 text-sm leading-relaxed text-mist/70">
+        <p className="text-balance">Prepared for {f.household}{f.kids.length > 0 && `, with ${names(f.kids)}`}</p>
+        <p>{f.city}</p>
+      </footer>
     </>
   )
 }
 
-const TICKS = Array.from({ length: 101 }, (_, k) => `M${k} 10V${k % 10 ? 6 : 0}`).join('')
-
-// 2. Before dawn. What they said first, then each area as a strip of its points: one square a point, inked if earned.
-export function How({ card, worry }) {
-  const v = card.variants[worry.id] ?? card.variants.other
-  const rows = card.pillars.map((p) => { const [got, max] = p.points.split('/').map(Number); return { ...p, got, max } })
+// Each area of the plan as a bar as long as the points it can earn, filled to the points it has. The weakest is marked.
+function Pillars({ pillars }) {
+  const rows = pillars.map((p) => { const [got, max] = p.points.split('/').map(Number); return { ...p, got, max } })
   const most = Math.max(...rows.map((r) => r.max))
   const weak = rows.reduce((a, b) => (b.got / b.max < a.got / a.max ? b : a))
   return (
+    <ul className="space-y-3.5">
+      {rows.map((r, n) => (
+        <li key={r.name} className={r === weak ? 'text-signal' : ''}>
+          <div className="flex items-baseline justify-between gap-4 text-[0.9375rem]">
+            <span>{r.name}</span><span className="tabular-nums">{r.got} <span className="opacity-70">of {r.max}</span></span>
+          </div>
+          <div className="mt-1.5 h-1.5 bg-current/20" style={{ width: `${(r.max / most) * 100}%` }}>
+            <motion.div className="h-full origin-left bg-current" style={{ width: `${(r.got / r.max) * 100}%` }}
+              initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.6, delay: 0.15 + n * 0.07, ease: 'easeOut' }} />
+          </div>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+// 2. Their own words first, then the plan's areas, and the score last as context.
+export function How({ card, worry }) {
+  const v = variant(card, worry)
+  return (
     <>
       {worry.label && worry.id !== 'other' && (
-        <div className="mb-4 self-start">
-          <Paper turn={-1.5} className="flex items-center gap-3 py-2 pl-3 pr-5">
-            <Drawing of={worry.id} className="w-10 flex-none" />
-            <p><span className="block text-sm leading-none">You said</span><span className="font-hand text-xl font-bold leading-tight">{worry.label}</span></p>
-          </Paper>
-        </div>
+        <blockquote className="mb-6 border-l-2 border-brass pl-4">
+          <p className="display text-[1.5rem] italic"><span className="sr-only">You said: </span>“{worry.label}”</p>
+        </blockquote>
       )}
       <h1 className="display text-[2.1rem]">{v.headline}</h1>
-      <p className="mt-3 text-[1.05rem] leading-snug">{v.text}</p>
-      <ul className="mt-5 space-y-2.5">
-        {rows.map((r, n) => (
-          <li key={r.name} className={r === weak ? 'text-daylight' : ''}>
-            <div className="flex items-baseline justify-between"><span>{r.name}</span><span className="font-hand text-lg leading-none">{r.got} of {r.max}</span></div>
-            <div className="mt-1 grid gap-[2px]" style={{ gridTemplateColumns: `repeat(${most}, 1fr)` }}>
-              {Array.from({ length: r.max }, (_, k) => k < r.got
-                ? <motion.i key={k} className="h-3.5 origin-bottom bg-current" initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ delay: 0.3 + n * 0.15 + k * 0.02, duration: 0.2 }} />
-                : <i key={k} className="h-3.5 border-[1.5px] border-current/50" />)}
-            </div>
-          </li>
-        ))}
-      </ul>
-      <div className="mt-auto pt-4">
-        <div className="flex items-baseline justify-between"><span>Your health score today</span><span className="font-hand text-lg leading-none">{card.score} of 100</span></div>
-        <div className="relative mt-2 h-4">
-          <svg viewBox="0 0 100 10" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden>
-            <path d={TICKS} stroke="currentColor" vectorEffect="non-scaling-stroke" opacity=".6" />
-          </svg>
-          <span className="absolute -top-1.5 h-7 w-[3px] -translate-x-1/2 rotate-6 bg-daylight" style={{ left: `${card.score}%` }} />
+      <p className="mt-3 leading-relaxed text-mist/85">{v.text}</p>
+      <div className="mt-7"><Pillars pillars={card.pillars} /></div>
+      <div className="mt-auto pt-6">
+        <div className="flex items-baseline justify-between text-[0.9375rem]">
+          <span>Your health score</span><span className="tabular-nums">{card.score} <span className="opacity-70">of 100</span></span>
         </div>
+        <Scale value={card.score} className="mt-2" />
       </div>
     </>
   )
 }
 
-// 3. Dawn. One dollar, two jars with the family's own labels. The bill drops into the jar they tap.
+// 3. Two uses of the same money, side by side. The plan's view appears once they have chosen.
 export function Tension({ card, worry, path, onPath }) {
-  const calm = useReducedMotion()
-  const at = card.paths.findIndex((p) => p.id === path) // -1 until a jar is picked
-  const drop = calm ? { duration: 0 } : { type: 'spring', stiffness: 170, damping: 17 }
-  return (
-    <>
-      <h1 className="display text-[2.4rem]">{card.title}</h1>
-      <p className="mt-3 text-[1.05rem] leading-snug">{card.variants[worry.id] ?? card.variants.other}</p>
-      <div className="relative mt-4 min-h-52 max-h-80 flex-1">
-        <motion.div aria-hidden className="absolute -ml-10 w-20" initial={false} transition={drop}
-          animate={at < 0 ? { left: '50%', bottom: 200 } : { left: at ? '77%' : '23%', bottom: 104 }}>
-          <motion.svg viewBox="0 0 80 38" initial={false} animate={{ rotate: at < 0 ? -8 : at ? 96 : 84 }} transition={drop}>
-            <path d="M1 3 78 1 79 36 2 37Z" fill="#fffdf5" />
-            <path d="M4 5 77 4 76 34 5 35ZM33 19a7 9 0 1 0 14 0 7 9 0 1 0-14 0M11 12v14M69 12v14" fill="none" stroke="#1b1f4b" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" />
-            <text x="40" y="24" textAnchor="middle" fontSize="13" fontWeight="800" fill="#1b1f4b">$</text>
-          </motion.svg>
-        </motion.div>
-        <div className="absolute inset-x-0 bottom-0 flex h-56 items-end justify-between">
-          {card.paths.map((p) => (
-            <button key={p.id} aria-pressed={path === p.id} onClick={() => onPath(p)} className="relative z-10 h-full w-[46%]">
-              <svg viewBox="0 0 150 160" className="absolute inset-x-0 bottom-2 w-full" fill="none" aria-hidden>
-                <path d="M39 24Q17 32 17 54V138Q17 154 33 154H111Q127 154 127 138V54Q127 32 105 24Z" fill="#fffdf5" opacity=".25" />
-                <path d="M42 22Q20 30 20 52V136Q20 152 36 152H114Q130 152 130 136V52Q130 30 108 22M38 12H112V22H38ZM31 58V112" stroke="#fffdf5" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              <span className={`absolute inset-x-[19%] bottom-6 flex min-h-[4.25rem] -rotate-2 items-center justify-center px-1 py-1.5 font-hand text-[1.05rem] font-bold leading-[1.15] text-midnight ${path === p.id ? 'bg-daylight' : 'bg-paper'}`}>{p.label}</span>
-            </button>
-          ))}
-        </div>
-        <div className="absolute -inset-x-6 bottom-0 h-2 bg-midnight/70" />
-      </div>
-      {at < 0
-        ? <p className="mt-4 font-hand text-xl">Which comes first? Tap a jar.</p>
-        : (
-          <motion.div className="mt-5" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: calm ? 0 : 0.5 }}>
-            <Paper cut={SLIP} turn={0.6} className="px-4 pb-5 pt-3 text-[0.95rem] leading-snug">
-              <p className="font-bold">What your plan says</p>
-              <p className="mt-1">{card.detail}</p>
-            </Paper>
-          </motion.div>
-        )}
-    </>
-  )
-}
-
-// 4. Sunrise. One note, taped up where the family will see it, with the step in their own hand.
-export function Step({ card, worry }) {
-  const move = card.move_plain ?? card.move
-  return (
-    <>
-      <h1 className="display text-[2rem]">{card.title}</h1>
-      <div className="mt-6 px-1">
-        <Paper turn={-2} className="relative px-5 pb-6 pt-9">
-          <span className="absolute left-1/2 top-0 h-6 w-24 -translate-x-1/2 -rotate-2 bg-sky/80" />
-          <Drawing of={card.move} className="float-right -mr-2 ml-1 w-28" />
-          <p className={`font-hand font-bold leading-[1.05] ${move.length > 28 ? 'text-[1.75rem]' : 'text-[2.3rem]'}`}>{move}</p>
-          {card.effort && <p className="mt-4 inline-block -rotate-3 border-2 border-rose px-2 py-0.5 text-sm font-bold text-rose first-letter:uppercase">{card.effort} effort</p>}
-        </Paper>
-      </div>
-      <p className="mt-7 text-[1.15rem] leading-snug">{card.variants[worry.id] ?? card.variants.other}</p>
-      <div className="mt-8">
-        <Paper cut={SLIP} turn={0.8} className="px-4 pb-5 pt-3 text-[0.95rem] leading-snug">
-          <p className="font-bold">In your plan's words</p>
-          <p className="mt-1">{card.action}</p>
-        </Paper>
-      </div>
-    </>
-  )
-}
-
-function Pencil({ className }) {
-  return (
-    <svg viewBox="0 0 160 8" preserveAspectRatio="none" className={`absolute left-0 -top-1 h-2 ${className}`} fill="none" aria-hidden>
-      <path d="M0 4Q40 1 80 4.500T160 3" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-    </svg>
-  )
-}
-
-// 5. Morning. The door frame where a family marks how the children have grown: today's mark, and the next one up.
-export function Gain({ card }) {
-  const calm = useReducedMotion()
-  const rise = calm ? { duration: 0 } : { duration: 1.6, delay: 0.5, ease: 'easeOut' } // in step with ScoreRise
-  return (
-    <>
-      <h1 className="display text-[2.75rem]">{card.title}</h1>
-      <div className="relative -mx-6 mt-5 min-h-0 flex-1">
-        <div className="absolute inset-y-0 left-0 w-16 bg-sky" />
-        <div className="absolute bottom-4 left-16 top-0 w-12 bg-paper shadow-[4px_0_0_rgb(27_31_75/0.25)]">
-          <svg viewBox="0 0 10 100" preserveAspectRatio="none" className="h-full w-full" aria-hidden>
-            <path d={Array.from({ length: 101 }, (_, k) => `M0 ${k}H${k % 10 ? 3 : 6}`).join('')} stroke="#1b1f4b" vectorEffect="non-scaling-stroke" opacity=".55" />
-          </svg>
-        </div>
-        <div className="absolute inset-x-0 bottom-0 h-4 bg-midnight" />
-        {/* shortcut: the labels assume a score between about 8 and 88 so they stay inside the frame, move them beside the mark if a plan goes beyond */}
-        <div className="absolute bottom-4 left-16 right-6 top-0">
-          <div className="absolute inset-x-0" style={{ bottom: `${card.score_before}%` }}>
-            <Pencil className="w-28" />
-            <p className="absolute left-16 top-2 font-hand text-xl leading-none">today <b className="text-2xl">{card.score_before}</b></p>
-          </div>
-          <motion.div className="absolute inset-x-0" initial={{ bottom: `${card.score_before}%` }} animate={{ bottom: `${card.score_after}%` }} transition={rise}>
-            <Pencil className="w-full text-rose" />
-            <p className="absolute bottom-2 left-16 flex items-end gap-3">
-              <span className="display text-[4.5rem]"><ScoreRise from={card.score_before} to={card.score_after} /></span>
-              <span className="w-28 pb-1 font-hand text-xl leading-[1.1]">after your first step</span>
-            </p>
-          </motion.div>
-        </div>
-      </div>
-    </>
-  )
-}
-
-function Partner({ p, mine, worry, choice }) {
-  return (
-    <div className={`leading-snug ${mine ? 'text-right' : ''}`}>
-      <p className="font-hand text-[1.7rem] font-bold leading-none">{mine ? 'You' : p.name}</p>
-      {worry ? <p className="mt-1"><span className="opacity-75">Kept up by</span> {worry.toLowerCase()}</p> : <p className="mt-1">Has not opened the story yet</p>}
-      {choice && <p><span className="opacity-75">Would fund first</span> {choice.toLowerCase()}</p>}
-      <p><span className="opacity-75">Comfort with risk</span> {p.risk_profile.toLowerCase()}</p>
-    </div>
-  )
-}
-
-// 6. Day. The kitchen table from above: the partner across from you, your two mugs, the one note between you.
-export function Couple({ card, family, person }) {
-  const events = useApi(`/api/events/${family}`)
-  const last = (who, type) => events?.filter((e) => e.person === who && e.type === type).at(-1)?.payload?.label
-  const side = (p) => { const id = p.name.toLowerCase(); return <Partner key={id} p={p} mine={id === person} worry={last(id, 'worry')} choice={last(id, 'choice')} /> }
-  const mine = card.profiles.filter((p) => p.name.toLowerCase() === person)
   return (
     <>
       <h1 className="display text-[2.3rem]">{card.title}</h1>
-      <div className="mt-5">{card.profiles.filter((p) => !mine.includes(p)).map(side)}</div>
-      <div className="flex flex-1 items-center"><div className="relative my-4 h-44 w-full">
-        <svg viewBox="0 0 327 176" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" fill="none" aria-hidden>
-          <path d="M17 22Q160 6 303 18 322 88 307 156 160 172 15 158-1 90 17 22Z" fill="#f28a4b" />
-          <path d="M21 19Q164 3 307 15 326 85 311 153 164 169 19 155 3 87 21 19Z" stroke="#1b1f4b" strokeWidth="2.2" />
-          <g stroke="#1b1f4b" strokeWidth="2.2">
-            <path d="M66 28a11 11 0 1 0-20 0M281 148a11 11 0 1 0 20 0" strokeLinecap="round" />
-            <circle cx="56" cy="46" r="21" fill="#fffdf5" /><circle cx="56" cy="46" r="14" fill="#45306e" />
-            <circle cx="271" cy="130" r="21" fill="#fffdf5" /><circle cx="271" cy="130" r="14" fill="#45306e" />
-          </g>
-        </svg>
-        <div className="absolute left-1/2 top-1/2 w-44 -translate-x-1/2 -translate-y-1/2">
-          <Paper turn={3} className="px-4 pb-4 pt-3 text-center">
-            <p className="text-sm">For both of you</p>
-            <p className="mt-0.5 font-hand text-[1.35rem] font-bold leading-[1.1]">{card.move_plain ?? card.move}</p>
-          </Paper>
+      <p className="mt-3 leading-relaxed text-mist/85">{variant(card, worry)}</p>
+      <div className="relative z-10 mt-7 grid grid-cols-[1fr_auto_1fr] items-stretch gap-2.5">
+        {card.paths.map((p, k) => [
+          k > 0 && <span key="or" className="display self-center text-lg italic text-mist/70">or</span>,
+          <button key={p.id} aria-pressed={path === p.id} onClick={() => onPath(p)}
+            className={`flex min-h-28 flex-col justify-between rounded-md border p-3.5 text-left transition-colors duration-300 ${
+              path === p.id ? 'border-brass bg-brass text-ink' : `border-current/35 ${path ? 'opacity-60' : ''}`}`}>
+            <span className="display text-[1.3rem] leading-tight">{p.label}</span>
+            <span className="mt-3 text-sm">{path === p.id ? 'Your choice' : 'Choose'}</span>
+          </button>,
+        ])}
+      </div>
+      {path
+        ? (
+          <motion.section className="mt-7 border-t border-current/20 pt-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}>
+            <h2 className="text-sm font-semibold">What your plan says</h2>
+            <p className="mt-2 text-[0.9375rem] leading-relaxed text-mist/85">{card.detail}</p>
+          </motion.section>
+        )
+        : <p className="mt-5 text-sm text-mist/70">If only one could come first.</p>}
+    </>
+  )
+}
+
+// 4. The step, in plain words and in the plan's words, with what it does to the score.
+export function Step({ card, data, worry, path }) {
+  const m = data.family.moves.find((x) => x.title === card.move)
+  // what the plan answers to the path they picked on the previous card
+  const said = data.person.cards.find((c) => c.type === 'tension')?.paths.find((p) => p.id === path)?.said
+  return (
+    <>
+      <h1 className="display text-[2.1rem]">{card.title}</h1>
+      <div className="mt-6 border-l-2 border-brass pl-4">
+        <p className="display text-[2rem]">{card.move_plain ?? card.move}</p>
+      </div>
+      {said && <p className="mt-5 font-medium leading-relaxed">{said}</p>}
+      <p className={`${said ? 'mt-3' : 'mt-5'} leading-relaxed text-ink/80`}>{variant(card, worry)}</p>
+      <dl className="mt-7 divide-y divide-ink/15 border-y border-ink/15 text-[0.9375rem]">
+        <div className="grid grid-cols-[6.5rem_1fr] gap-3 py-3"><dt className="text-ink/70">In your plan</dt><dd>{card.action}</dd></div>
+        {card.effort && <div className="grid grid-cols-[6.5rem_1fr] gap-3 py-3"><dt className="text-ink/70">Effort</dt><dd className="first-letter:uppercase">{card.effort}</dd></div>}
+        {m && <div className="grid grid-cols-[6.5rem_1fr] gap-3 py-3"><dt className="text-ink/70">Health score</dt>
+          <dd className="tabular-nums">{m.score_after > m.score_before ? `${m.score_before} to ${m.score_after}` : `Stays at ${m.score_before} on its own`}</dd></div>}
+      </dl>
+    </>
+  )
+}
+
+// 5. Before and after, as two figures and one scale.
+export function Gain({ card }) {
+  return (
+    <>
+      <h1 className="display text-[2.4rem]">{card.title}</h1>
+      <div className="my-auto pb-10">
+        <div className="grid grid-cols-2 gap-6 border-t border-ink/15 pt-4">
+          <div>
+            <p className="text-sm text-ink/70">Today</p>
+            <p className="display mt-1 text-[5rem] leading-none tabular-nums text-ink/70">{card.score_before}</p>
+          </div>
+          <div>
+            <p className="text-sm text-ink/70">After your first step</p>
+            <p className="display mt-1 text-[5rem] leading-none tabular-nums"><ScoreRise from={card.score_before} to={card.score_after} /></p>
+          </div>
         </div>
-      </div></div>
-      <div>{mine.map(side)}</div>
+        <Scale value={card.score_after} from={card.score_before} className="mt-6" />
+        <p className="mt-6 text-sm text-ink/70">Your health score, out of 100</p>
+      </div>
+    </>
+  )
+}
+
+// 6. The two of them side by side, row by row, and the one step they share.
+export function Couple({ card, data, family, person }) {
+  const events = useApi(`/api/events/${family}`)
+  const last = (who, type) => events?.filter((e) => e.person === who && e.type === type).at(-1)?.payload?.label
+  const id = (p) => p.name.toLowerCase()
+  const cols = [...card.profiles].sort((a, b) => (id(a) === person) - (id(b) === person)) // the partner on the left, you on the right
+  const rows = [
+    ['Worried most about', (p) => last(id(p), 'worry') ?? 'Not answered yet'],
+    ['Would fund first', (p) => last(id(p), 'choice') ?? 'Not answered yet'],
+    ['Comfort with risk', (p) => p.risk_profile],
+  ]
+  return (
+    <>
+      <h1 className="display text-[2.3rem]">{card.title}</h1>
+      <div className="mt-7 grid grid-cols-2 gap-x-5 border-b border-ink/15 pb-2">
+        {cols.map((p) => <p key={p.name} className="display text-[1.6rem]">{id(p) === person ? 'You' : p.name}</p>)}
+      </div>
+      <dl>
+        {rows.map(([label, get]) => (
+          <div key={label} className="border-b border-ink/15 py-3">
+            <dt className="text-sm text-ink/70">{label}</dt>
+            <div className="mt-1 grid grid-cols-2 gap-x-5 text-[0.9375rem] leading-snug">
+              {cols.map((p) => <dd key={p.name} className="first-letter:uppercase">{get(p)}</dd>)}
+            </div>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-auto border-l-2 border-brass pl-4 pt-1">
+        <p className="text-sm text-ink/70">One step for both of you</p>
+        <p className="display mt-1 text-[1.75rem]">{card.move_plain ?? card.move}</p>
+        {(() => {
+          // the plan's answer to this person's own pick, so their choice and the shared step read as one story
+          const mine = last(person, 'choice')
+          const said = data?.person.cards.find((c) => c.type === 'tension')?.paths.find((p) => p.label === mine)?.said
+          return said && <p className="mt-2 text-[0.9375rem] leading-snug text-ink/80">{said}</p>
+        })()}
+      </div>
     </>
   )
 }

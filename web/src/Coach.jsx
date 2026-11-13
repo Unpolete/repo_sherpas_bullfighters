@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence, MotionConfig } from 'motion/react'
-import { useApi, logEvent, ScoreRise } from './shared.jsx'
+import { useApi, logEvent, ScoreRise, Scale } from './shared.jsx'
 
 const gainText = (m) => m.score_after > m.score_before
   ? `Takes your health score from ${m.score_before} to ${m.score_after}.`
@@ -52,32 +52,34 @@ function Chat({ family, person, events }) {
   const starters = [STARTERS[about], ...COMMON].filter(Boolean)
 
   return (
-    <section ref={box} className="mt-10 scroll-mt-6" aria-label="Your Coach">
-      <h2 className="display text-3xl">Ask your Coach</h2>
-      <p className="mt-2">It explains your plan in plain words. Decisions stay with you and your advisor.</p>
+    <section ref={box} className="mt-14 scroll-mt-6 border-t border-ink/15 pt-8" aria-label="Your Coach">
+      <h2 className="display text-[2rem]">Ask your Coach</h2>
+      <p className="mt-2 leading-relaxed text-ink/80">It explains your plan in plain words. Decisions stay with you and your advisor.</p>
 
-      <ul className="mt-4 space-y-3" aria-live="polite">
+      <ul className="mt-6 space-y-3" aria-live="polite">
         {log.map((m, k) => (
-          <li key={k} className={m.me ? 'ml-10 rounded-3xl rounded-br-md bg-midnight px-4 py-3 text-paper' : 'mr-10 rounded-3xl rounded-bl-md bg-sky/50 px-4 py-3'}>
+          <li key={k} className={m.me
+            ? 'ml-12 rounded-xl rounded-br-sm bg-ink px-4 py-3 leading-relaxed text-mist'
+            : 'mr-6 rounded-xl rounded-bl-sm border border-ink/15 bg-white px-4 py-3 leading-relaxed'}>
             <p>{m.text}</p>
             {m.advisor && m.question && (sent.includes(m.question)
-              ? <p className="mt-2 font-semibold">Sent to your advisor.</p>
-              : <button onClick={() => toAdvisor(m.question)} className="mt-2 rounded-full bg-midnight px-4 py-2 font-semibold text-paper">Send this question to my advisor</button>)}
+              ? <p className="mt-3 border-t border-ink/15 pt-3 text-sm font-semibold">Sent to your advisor</p>
+              : <button onClick={() => toAdvisor(m.question)} className="mt-3 min-h-11 rounded-md border border-ink/40 px-4 text-sm font-semibold">Send this question to my advisor</button>)}
           </li>
         ))}
-        {busy && <li className="mr-10 rounded-3xl rounded-bl-md bg-sky/50 px-4 py-3">Reading your plan…</li>}
+        {busy && <li className="mr-6 rounded-xl rounded-bl-sm border border-ink/15 bg-white px-4 py-3 text-ink/70">Reading your plan</li>}
       </ul>
 
-      {log.length === 0 && <div className="mt-4 flex flex-col items-start gap-2">
-        {starters.map((q) => <button key={q} onClick={() => ask(q)} className="rounded-full border border-midnight/40 px-4 py-2 text-left">{q}</button>)}
-      </div>}
+      {log.length === 0 && <ul className="mt-2 border-t border-ink/15">
+        {starters.map((q) => <li key={q} className="border-b border-ink/15"><button onClick={() => ask(q)} className="min-h-12 w-full py-3 text-left">{q}</button></li>)}
+      </ul>}
 
-      {error && <p role="alert" className="mt-3 font-semibold text-rose">{error}</p>}
-      <form onSubmit={(e) => { e.preventDefault(); ask(text) }} className="mt-4 flex gap-2">
+      {error && <p role="alert" className="mt-3 font-semibold text-signal-ink">{error}</p>}
+      <form onSubmit={(e) => { e.preventDefault(); ask(text) }} className="mt-5 flex gap-2">
         <label className="sr-only" htmlFor="coach-q">Your question</label>
         <input id="coach-q" value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} placeholder="Ask about your plan"
-          className="min-w-0 flex-1 rounded-full border border-midnight/40 bg-white px-4 py-3" />
-        <button disabled={busy || !text.trim()} className="rounded-full bg-midnight px-5 py-3 font-semibold text-paper disabled:opacity-40">Send</button>
+          className="min-h-12 min-w-0 flex-1 rounded-md border border-ink/30 bg-white px-4 placeholder:text-ink/60" />
+        <button disabled={busy || !text.trim()} className="min-h-12 rounded-md bg-ink px-5 font-semibold text-mist disabled:opacity-40">Send</button>
       </form>
     </section>
   )
@@ -104,52 +106,65 @@ export default function Coach() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <main className="relative mx-auto min-h-dvh max-w-md bg-paper px-6 py-10 text-midnight">
-        <h1 className="display text-5xl">{current ? 'Your next step' : 'You did every step in your plan'}</h1>
-        <p className="mt-3 text-lg">
+      <main className="relative mx-auto min-h-dvh max-w-md bg-mist px-6 pb-12 pt-10 text-ink">
+        <h1 className="display text-[2.6rem]">{current ? 'Your next step' : 'You did every step in your plan'}</h1>
+        <p className="mt-3 leading-relaxed text-ink/80">
           {current ? `${left} of ${moves.length} ${left === 1 ? 'step' : 'steps'} left, ${data.person.name}.` : 'Your advisor can see it. Talk to them about what comes after.'}
         </p>
 
         {current && (
-          <section className="mt-8 rounded-[2rem] bg-apricot p-6">
-            <h2 className="display text-3xl">{current.plain ?? current.title}</h2>
-            <p className="mt-3 text-lg leading-snug">In your plan's words: {current.action}.</p>
-            <p className="mt-3 font-semibold">{gainText(current)}</p>
-            <p className="mt-6 font-semibold">Have you done it?</p>
-            <button onClick={() => markDone(current)} className="mt-2 w-full rounded-full bg-midnight py-3 font-semibold text-paper">Yes, it's done</button>
+          <section className="mt-8 border-l-2 border-brass pl-5">
+            <h2 className="display text-[1.9rem]">{current.plain ?? current.title}</h2>
+            <p className="mt-3 leading-relaxed text-ink/80">In your plan's words: {current.action.replace(/\.$/, '')}.</p>
+            <p className="mt-4 text-[0.9375rem] font-semibold">{gainText(current)}</p>
+            {current.score_after > current.score_before && <Scale value={current.score_after} from={current.score_before} className="mt-3" />}
+            <button onClick={() => markDone(current)} className="mt-6 min-h-12 w-full rounded-md bg-ink font-semibold text-mist">Yes, it's done</button>
           </section>
         )}
 
-        <ol className="mt-8 divide-y divide-midnight/15 border-y border-midnight/15">
-          {moves.map((m, k) => (
-            <li key={m.title} className={`flex gap-3 py-4 ${m === current ? 'font-semibold' : done.has(m.title) ? '' : 'opacity-50'}`}>
-              <span className="w-6 tabular-nums">{k + 1}.</span>
-              <span className="flex-1">{m.plain ?? m.title}</span>
-              <span>{done.has(m.title) ? 'Done' : m === current ? 'Now' : 'Later'}</span>
-            </li>
-          ))}
+        <h2 className="mt-12 text-sm font-semibold">Every step in your plan</h2>
+        <ol className="mt-2 divide-y divide-ink/15 border-y border-ink/15">
+          {moves.map((m, k) => {
+            const state = done.has(m.title) ? 'Done' : m === current ? 'Now' : 'Later'
+            return (
+              <li key={m.title} className={`grid grid-cols-[1.5rem_1fr_auto] items-baseline gap-3 py-3.5 ${state === 'Later' ? 'text-ink/70' : ''}`}>
+                <span className="tabular-nums">{k + 1}</span>
+                <span className={state === 'Now' ? 'font-semibold' : state === 'Done' ? 'line-through decoration-ink/40' : ''}>{m.plain ?? m.title}</span>
+                <span className={`text-sm ${state === 'Now' ? 'font-semibold text-brass-ink' : ''}`}>{state}</span>
+              </li>
+            )
+          })}
         </ol>
 
         <Chat family={family} person={person} events={events} />
 
-        <Link className="mt-8 inline-block underline underline-offset-4" to={`/f/${family}/${person}/story`}>See your story again</Link>
+        <Link className="mt-10 inline-flex min-h-11 items-center underline decoration-ink/40 underline-offset-4" to={`/f/${family}/${person}/story`}>See your story again</Link>
 
         <AnimatePresence>
           {cheer && (
-            <motion.div role="dialog" aria-label="Step done" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              className="fixed inset-0 z-30 mx-auto flex max-w-md flex-col justify-between overflow-clip bg-daylight px-6 py-10 text-midnight">
-              <motion.div aria-hidden initial={{ top: '70%' }} animate={{ top: '8%' }} transition={{ duration: 1.4, ease: 'easeOut' }}
-                className="absolute -right-24 aspect-square w-80 rounded-full bg-[#fff0a8]" />
-              <div className="relative">
-                <h2 className="display text-5xl">Done: {(cheer.plain ?? cheer.title).toLowerCase()}</h2>
+            <motion.div role="dialog" aria-label="Step done" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}
+              className="fixed inset-0 z-30 mx-auto flex max-w-md flex-col bg-ink px-6 pb-8 pt-16 text-mist">
+              <svg viewBox="0 0 48 48" className="w-12 text-brass" fill="none" aria-hidden>
+                <circle cx="24" cy="24" r="22" stroke="currentColor" strokeWidth="1.5" />
+                <motion.path d="M15 24.5 21.5 31 33.5 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+                  initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.6, delay: 0.2, ease: 'easeOut' }} />
+              </svg>
+              <h2 className="display mt-8 text-[2.4rem]">Done: {(cheer.plain ?? cheer.title).toLowerCase()}</h2>
+              <div className="mt-auto">
                 {cheer.score_after > cheer.score_before
-                  ? <><p className="display mt-8 text-[5.5rem]"><ScoreRise from={cheer.score_before} to={cheer.score_after} /></p>
-                      <p className="text-lg">Your plan's health score for this step. Before it was {cheer.score_before}.</p></>
-                  : <p className="mt-6 text-lg">This one protects your family. Your plan counts it toward your score together with your other steps.</p>}
+                  ? <>
+                      <div className="grid grid-cols-2 gap-6 border-t border-mist/20 pt-4">
+                        <div><p className="text-sm text-mist/70">Before</p><p className="display mt-1 text-[3.25rem] tabular-nums text-mist/70">{cheer.score_before}</p></div>
+                        <div><p className="text-sm text-mist/70">Now</p><p className="display mt-1 text-[3.25rem] tabular-nums"><ScoreRise from={cheer.score_before} to={cheer.score_after} /></p></div>
+                      </div>
+                      <Scale value={cheer.score_after} from={cheer.score_before} className="mt-5" />
+                      <p className="mt-5 text-sm text-mist/70">Your plan's health score, out of 100</p>
+                    </>
+                  : <p className="border-t border-mist/20 pt-4 leading-relaxed text-mist/85">This one protects your family. Your plan counts it toward your score together with your other steps.</p>}
+                <button onClick={() => setCheer(null)} className="mt-8 min-h-12 w-full rounded-md bg-brass font-semibold text-ink">
+                  {left > 0 ? 'See your next step' : 'Back to your plan'}
+                </button>
               </div>
-              <button onClick={() => setCheer(null)} className="relative rounded-full bg-midnight py-3 font-semibold text-paper">
-                {left > 0 ? 'See your next step' : 'Back to your plan'}
-              </button>
             </motion.div>
           )}
         </AnimatePresence>

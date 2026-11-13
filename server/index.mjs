@@ -4,6 +4,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { extname } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { coachReply } from "./coach.mjs";
+import { llm } from "./llm.mjs";
 import { nextGoal, nudgeText, saysDone, people, sendWhatsApp, twilioReady, validTwilioSignature } from "./nudges.mjs";
 
 const ROOT = new URL("../", import.meta.url);
@@ -70,7 +71,7 @@ async function inbound({ family, person, name, text }) {
   if (saysDone(text) && step) {
     addEvent.run(family, person, "step_done", JSON.stringify({ label: step.title }));
     reply = nudgeText({ kind: "done", name, step: step.plain ?? step.title, link: link(family, person) });
-  } else if (!process.env.TEAM_KEY) {
+  } else if (!llm()) {
     reply = `I can't answer from here right now. Your plan and your steps are in the app: ${link(family, person)}`;
   } else {
     try {
@@ -134,7 +135,7 @@ export const server = createServer(async (req, res) => {
       const who = ID.test(q.family) && ID.test(q.person) && story(q.family)?.people.find((p) => p.id === q.person);
       const message = typeof q.message === "string" ? q.message.trim() : "";
       if (!who || !message || message.length > 1000) return send(res, 400, { error: "invalid message" });
-      if (!process.env.TEAM_KEY) return send(res, 503, { error: "coach not configured: put TEAM_KEY in .env" });
+      if (!llm()) return send(res, 503, { error: "coach not configured: put GOOGLE_API_KEY or TEAM_KEY in .env" });
       if (overLimit()) return send(res, 429, { error: "too many messages, try again in a minute" });
       const about = /^[a-z]+$/.test(q.about) ? q.about : undefined;
       let out;
@@ -209,4 +210,4 @@ export const server = createServer(async (req, res) => {
 });
 
 if (import.meta.url === `file://${process.argv[1]}`)
-  server.listen(PORT, () => console.log(`API on http://localhost:${PORT}`));
+  server.listen(PORT, () => console.log(`App on http://localhost:${PORT} · Coach: ${llm()?.name ?? "off (no AI key in .env)"}`));
