@@ -1,0 +1,213 @@
+// One server: the API and the built web app. Run: node server/index.mjs  (or npm start)
+import { createServer } from "node:http";
+import { readFileSync, existsSync } from "node:fs";
+import { extname } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { coachReply } from "./coach.mjs";
+import { llm } from "./llm.mjs";
+import { nextGoal, nudgeText, saysDone, people, sendWhatsApp, twilioReady, validTwilioSignature } from "./nudges.mjs";
+
+const ROOT = new URL("../", import.meta.url);
+try { process.loadEnvFile(new URL(".env", ROOT).pathname); } catch {}
+const PORT = Number(process.env.PORT || 3001);
+const PUBLIC_URL = (process.env.PUBLIC_URL || `http://localhost:${PORT}`).replace(/\/$/, "");
+const ID = /^[a-z-]+$/; // family and person ids are lowercase slugs
+
+const db = new DatabaseSync(process.env.DB_PATH || new URL("server/db.sqlite", ROOT).pathname);
+db.exec(`CREATE TABLE IF NOT EXISTS events (
+  id INTEGER PRIMARY KEY, family TEXT NOT NULL, person TEXT NOT NULL,
+  type TEXT NOT NULL, payload TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)`);
+// what the web app may log itself; chat and nudge rows are written by the server only
+const TYPES = new Set(["worry", "choice", "step_done", "advisor_request"]);
+const addEvent = db.prepare("INSERT INTO events (family, person, type, payload) VALUES (?, ?, ?, ?)");
+const familyEvents = (family) =>
+  db.prepare("SELECT person, type, payload, created_at FROM events WHERE family = ? ORDER BY id").all(family)
+    .map((r) => ({ ...r, payload: JSON.parse(r.payload) }));
+// The Coach and the nudges spend the team's AI credits and Twilio messages, and the app has no login:
+// cap them together at 20 a minute.
+let calls = [];
+const overLimit = () => {
+  calls = calls.filter((t) => t > Date.now() - 60_000);
+  if (calls.length >= 20) return true;
+  calls.push(Date.now());
+  return false;
+};
+
+const story = (family) => {
+  const f = new URL(`stories/${family}.json`, ROOT);
+  return existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : null;
+};
+const send = (res, code, body) => {
+  res.writeHead(code, { "content-type": "application/json" });
+  res.end(JSON.stringify(body));
+};
+const readRaw = (req) =>
+  new Promise((ok, fail) => {
+    let s = "";
+    req.on("data", (c) => {
+      s += c;
+      if (s.length > 1e5) req.destroy(new Error("body too big"));
+    });
+    req.on("error", fail);
+    req.on("end", () => ok(s));
+  });
+const readBody = async (req) => JSON.parse((await readRaw(req)) || "{}");
+
+const findPerson = (family, person) =>
+  ID.test(family) && ID.test(person) ? story(family)?.people.find((p) => p.id === person) : undefined;
+const link = (family, person) => `${PUBLIC_URL}/f/${family}/${person}`;
+// The family's first step not yet marked done.
+const openStep = (family) => {
+  const done = new Set(familyEvents(family).filter((e) => e.type === "step_done").map((e) => e.payload?.label));
+  return story(family).moves.find((m) => !done.has(m.title));
+};
+
+// A message that arrives over WhatsApp (real, through Twilio, or typed in the app's simulated phone).
+// "Yes" marks the open step done; anything else goes to the same Coach as the web chat. Returns the reply.
+async function inbound({ family, person, name, text }) {
+  addEvent.run(family, person, "chat_user", JSON.stringify({ label: text, channel: "whatsapp" }));
+  const step = openStep(family);
+  let reply, advisor = false;
+  if (saysDone(text) && step) {
+    addEvent.run(family, person, "step_done", JSON.stringify({ label: step.title }));
+    reply = nudgeText({ kind: "done", name, step: step.plain ?? step.title, link: link(family, person) });
+  } else if (!llm()) {
+    reply = `I can't answer from here right now. Your plan and your steps are in the app: ${link(family, person)}`;
+  } else {
+    try {
+      const out = await coachReply({ family, person, name, message: text, events: familyEvents(family), channel: "whatsapp" });
+      advisor = out.advisor;
+      reply = `${out.reply} ${link(family, person)}`;
+    } catch (err) {
+      console.error("coach (whatsapp):", err.message);
+      reply = `I could not read your plan just now. Try again in a moment, or open it here: ${link(family, person)}`;
+    }
+  }
+  addEvent.run(family, person, "chat_coach", JSON.stringify({ label: reply, advisor, channel: "whatsapp" }));
+  return reply;
+}
+
+const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png" };
+function serveWeb(path, res) {
+  const dist = new URL("web/dist/", ROOT);
+  let file = new URL("." + path, dist);
+  if (!file.pathname.startsWith(dist.pathname) || !existsSync(file) || path.endsWith("/")) file = new URL("index.html", dist);
+  if (!existsSync(file)) return send(res, 404, { error: "web not built: run npm run build" });
+  res.writeHead(200, { "content-type": MIME[extname(file.pathname)] || "application/octet-stream" });
+  res.end(readFileSync(file));
+}
+
+export const server = createServer(async (req, res) => {
+  const url = new URL(req.url, "http://x");
+  const [, api, a, b, c] = url.pathname.split("/");
+  try {
+    if (api !== "api") return serveWeb(url.pathname, res);
+
+    if (a === "families" && req.method === "GET") {
+      const ids = ["timothy-melanie-weah", "michael-carter", "daniel-emily-johnson", "samantha-lewis"];
+      return send(res, 200, ids.map(story).filter(Boolean).map((s) => ({
+        id: s.id, household: s.household, city: s.city, score: s.score, people: s.people.map((p) => ({ id: p.id, name: p.name })),
+      })));
+    }
+    // GET /api/story/:family/:person
+    if (a === "story" && req.method === "GET" && ID.test(b) && ID.test(c)) {
+      const s = story(b);
+      const person = s?.people.find((p) => p.id === c);
+      if (!person) return send(res, 404, { error: "not found" });
+      const { people, ...family } = s;
+      return send(res, 200, { family, person, partners: people.filter((p) => p.id !== c).map((p) => p.name) });
+    }
+    // POST /api/event {family, person, type, payload}
+    if (a === "event" && req.method === "POST") {
+      const e = await readBody(req);
+      if (!ID.test(e.family) || !ID.test(e.person) || !TYPES.has(e.type) || !story(e.family))
+        return send(res, 400, { error: "invalid event" });
+      addEvent.run(e.family, e.person, e.type, JSON.stringify(e.payload ?? null));
+      return send(res, 201, { ok: true });
+    }
+    // GET /api/events/:family  (feeds the advisor view and the coach memory later)
+    if (a === "events" && req.method === "GET" && ID.test(b)) {
+      return send(res, 200, familyEvents(b));
+    }
+    // POST /api/coach {family, person, about?, message} -> {reply, advisor}
+    if (a === "coach" && req.method === "POST") {
+      const q = await readBody(req);
+      const who = ID.test(q.family) && ID.test(q.person) && story(q.family)?.people.find((p) => p.id === q.person);
+      const message = typeof q.message === "string" ? q.message.trim() : "";
+      if (!who || !message || message.length > 1000) return send(res, 400, { error: "invalid message" });
+      if (!llm()) return send(res, 503, { error: "coach not configured: put GOOGLE_API_KEY or TEAM_KEY in .env" });
+      if (overLimit()) return send(res, 429, { error: "too many messages, try again in a minute" });
+      const about = /^[a-z]+$/.test(q.about) ? q.about : undefined;
+      let out;
+      try {
+        out = await coachReply({ family: q.family, person: q.person, name: who.name, about, message, events: familyEvents(q.family) });
+      } catch (err) {
+        console.error("coach:", err.message);
+        return send(res, 502, { error: "coach unavailable" });
+      }
+      addEvent.run(q.family, q.person, "chat_user", JSON.stringify({ label: message, about }));
+      addEvent.run(q.family, q.person, "chat_coach", JSON.stringify({ label: out.reply, advisor: out.advisor }));
+      return send(res, 200, out);
+    }
+    // POST /api/nudge {family, person, kind: "date" | "idle", at?} -> {text, sent}
+    // Writes the message that brings the person back and sends it over WhatsApp when Twilio is set up.
+    // `at` (a date) lets the advisor view play "it is now August 2028" for the demo.
+    if (a === "nudge" && req.method === "POST") {
+      const q = await readBody(req);
+      const who = findPerson(q.family, q.person);
+      const at = q.at ? new Date(q.at) : new Date();
+      if (!who || !["date", "idle"].includes(q.kind) || Number.isNaN(at.getTime())) return send(res, 400, { error: "invalid nudge" });
+      if (overLimit()) return send(res, 429, { error: "too many messages, try again in a minute" });
+      const fh = JSON.parse(readFileSync(new URL(`cases/${q.family}/financial-health.json`, ROOT), "utf8"));
+      const step = openStep(q.family);
+      const text = nudgeText({
+        kind: q.kind, name: who.name, step: step && (step.plain ?? step.title),
+        goal: nextGoal(fh.goals.chartGoals, at), link: link(q.family, q.person),
+      });
+      addEvent.run(q.family, q.person, "nudge_sent", JSON.stringify({ label: text, kind: q.kind }));
+      const phone = people().find((p) => p.family === q.family && p.person === q.person)?.phone;
+      const { sent } = await sendWhatsApp(phone, text);
+      return send(res, 200, { text, sent });
+    }
+    // GET /api/phone/:family/:person -> the WhatsApp thread as the app's simulated phone shows it
+    if (a === "phone" && req.method === "GET" && findPerson(b, c)) {
+      const thread = familyEvents(b)
+        .filter((e) => e.person === c && (e.type === "nudge_sent" || (e.payload?.channel === "whatsapp" && e.type.startsWith("chat_"))))
+        .map((e) => ({ me: e.type === "chat_user", text: e.payload.label, at: e.created_at }));
+      return send(res, 200, { thread, live: twilioReady() });
+    }
+    // POST /api/phone {family, person, message} -> {reply}: a reply typed in the simulated phone
+    if (a === "phone" && req.method === "POST") {
+      const q = await readBody(req);
+      const who = findPerson(q.family, q.person);
+      const text = typeof q.message === "string" ? q.message.trim() : "";
+      if (!who || !text || text.length > 1000) return send(res, 400, { error: "invalid message" });
+      if (overLimit()) return send(res, 429, { error: "too many messages, try again in a minute" });
+      return send(res, 200, { reply: await inbound({ family: q.family, person: q.person, name: who.name, text }) });
+    }
+    // POST /api/whatsapp: Twilio's webhook for an incoming WhatsApp message (form-encoded, signed)
+    if (a === "whatsapp" && req.method === "POST") {
+      const params = Object.fromEntries(new URLSearchParams(await readRaw(req)));
+      if (!validTwilioSignature(req.headers["x-twilio-signature"], `${PUBLIC_URL}/api/whatsapp`, params))
+        return send(res, 403, { error: "bad signature" });
+      // Twilio waits only a few seconds: acknowledge now, answer through its API when the Coach is done
+      res.writeHead(200, { "content-type": "text/xml" });
+      res.end("<Response/>");
+      const from = (params.From || "").replace(/^whatsapp:/, "");
+      const p = people().find((x) => x.phone === from);
+      const who = p && findPerson(p.family, p.person);
+      const text = (params.Body || "").trim().slice(0, 1000);
+      if (!who || !text || overLimit()) return;
+      const reply = await inbound({ family: p.family, person: p.person, name: who.name, text });
+      await sendWhatsApp(from, reply);
+      return;
+    }
+    send(res, 404, { error: "not found" });
+  } catch (err) {
+    if (res.headersSent) return console.error("after response:", err.message);
+    send(res, 400, { error: err.message });
+  }
+});
+
+if (import.meta.url === `file://${process.argv[1]}`)
+  server.listen(PORT, () => console.log(`App on http://localhost:${PORT} · Coach: ${llm()?.name ?? "off (no AI key in .env)"}`));

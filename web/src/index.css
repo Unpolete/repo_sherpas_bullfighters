@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+/* One palette for the whole app: a deep spruce and a cool light base, brass for the one accent,
+   and a warm red only where the plan shows a gap. Newsreader sets what is said, Public Sans what is read and counted. */
+@theme {
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Newsreader", Georgia, serif;
+  --color-ink: #102a2c;
+  --color-mist: #f1f3f2;
+  --color-brass: #c8a55f;
+  --color-brass-ink: #7d6127; /* brass as text on the light base */
+  --color-signal: #e8836a; /* a gap, on the deep base */
+  --color-signal-ink: #a9442c; /* a gap, on the light base */
+}
+
+body {
+  background: var(--color-ink);
+  color: var(--color-mist);
+  -webkit-font-smoothing: antialiased;
+}
+
+.display {
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.06;
+  font-variant-numeric: lining-nums;
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brass);
+  outline-offset: 3px;
+}

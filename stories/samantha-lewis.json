@@ -1,0 +1,465 @@
+{
+  "id": "samantha-lewis",
+  "household": "Samantha",
+  "kids": [
+    {
+      "name": "Ethan",
+      "age": 18
+    },
+    {
+      "name": "Ava",
+      "age": 16
+    }
+  ],
+  "city": "Miami, FL",
+  "score": 82,
+  "band": "strong",
+  "moves": [
+    {
+      "title": "Close a coverage gap",
+      "plain": "Insure your home",
+      "action": "Insure your home. If you already have a policy, tell your advisor so the plan can count it.",
+      "score_before": 82,
+      "score_after": 84
+    },
+    {
+      "title": "Reduce single-name concentration",
+      "plain": "Rely less on one fund",
+      "action": "Move about $58,300 out of VTI so it is 25% of your investments instead of 39%, spreading the risk.",
+      "score_before": 82,
+      "score_after": 83
+    },
+    {
+      "title": "Reduce growth allocation toward glide",
+      "plain": "Shift some investments out of stocks",
+      "action": "Move about $17,100 out of stocks, so they are 80% of your investments instead of 85%.",
+      "score_before": 82,
+      "score_after": 83
+    }
+  ],
+  "people": [
+    {
+      "id": "samantha",
+      "name": "Samantha",
+      "age": 47,
+      "retirement_age": 65,
+      "risk_profile": "Growth",
+      "cards": [
+        {
+          "type": "worry",
+          "title": "Samantha, what keeps you up at night?",
+          "options": [
+            {
+              "id": "college",
+              "label": "Paying for the kids' college"
+            },
+            {
+              "id": "home",
+              "label": "Affording a home in 2030"
+            },
+            {
+              "id": "retirement",
+              "label": "Having enough to retire"
+            },
+            {
+              "id": "protection",
+              "label": "My family if something happens to me"
+            },
+            {
+              "id": "other",
+              "label": "Something else"
+            }
+          ]
+        },
+        {
+          "type": "how",
+          "title": "Where you stand",
+          "score": 82,
+          "band": "strong",
+          "pillars": [
+            {
+              "name": "Savings and cash flow",
+              "points": "22/30"
+            },
+            {
+              "name": "Debt",
+              "points": "20/20"
+            },
+            {
+              "name": "Investments",
+              "points": "10/15"
+            },
+            {
+              "name": "Liquidity and emergency fund",
+              "points": "15/15"
+            },
+            {
+              "name": "Insurance and protection",
+              "points": "14/20"
+            }
+          ],
+          "variants": {
+            "college": {
+              "headline": "College bills are already arriving",
+              "text": "College for Ethan and Ava is planned at $50,000 each, and the payments have begun. About $98,838 is still to find, and the plan counts nothing saved in college plans."
+            },
+            "home": {
+              "headline": "A home in 2030, after college bills",
+              "text": "The plan has a $500,000 home in 2030, with $112,551 down. Before then, college for Ethan and Ava and a yearly shortfall of $6,418 draw on the same cash."
+            },
+            "retirement": {
+              "headline": "Retiring at 65 needs more saved",
+              "text": "As the plan stands, Samantha, your savings last until about 73, and the plan runs to 91. Your retirement income covers 25% of what you'll spend; savings carry the rest."
+            },
+            "protection": {
+              "headline": "Your family's cover is in place",
+              "text": "Your $2,000,000 of life insurance is within the plan's range, and your umbrella and disability cover are in place. One gap: the plan has no insurance on record for your home."
+            },
+            "other": {
+              "headline": "A strong plan with one loose end",
+              "text": "Debt, cash and cover are solid. What's left: your savings aren't aimed at retirement yet, and about $6,418 more goes out each year than comes in."
+            }
+          },
+          "detail": "- You're in a sound position: your net worth is $1,395,000 with no debt, and about 65% of it is your home, which you own outright. Your $80,000 in cash covers 7.9 months of essential expenses, above the 5 to 6 months we'd suggest.\n- The central tension is that you save 24% of your income, $60,000 a year, but it isn't yet pointed at your long-term goals. It goes to taxable accounts, while retirement accounts and college funds hold $0. Your yearly cash flow is about $6,418 short.\n- Retirement, college and your cash cushion all draw on the same cash. After $18,500 of near-term goals, only $750 of your cash is above the reserve. The studies don't rank these goals, so weighing them against each other is your call.\n- As a projection to age 91, your savings and investments run out at age 73. Guaranteed income covers 25% of a $153,672 yearly need, leaving about $115,335 a year to come from savings. On the college side, $98,838 is still needed beyond current 529 balances, with Ethan starting in August 2026 and Ava in August 2028.\n- Your children rely on your $250,000 income, and that income is protected: $2,000,000 of term life insurance sits within the recommended $1,250,000 to $2,500,000, a $2,000,000 umbrella policy meets the recommended minimum, and long-term disability cover pays $12,500 a month if you can't work. Your protection is in place and does not compete with your savings goals.\n- A realistic direction is to weigh retirement saving and college funding against your cash flow, one clear step at a time. You could contribute up to $7,500 to a deductible traditional IRA and up to $4,400 to an HSA if your health plan qualifies. You've contributed $0 to each so far, and both can be part of that weighing."
+        },
+        {
+          "type": "years",
+          "title": "Your years ahead",
+          "series": [
+            {
+              "year": 2026,
+              "age": 47,
+              "invested": 420006,
+              "net_worth": 1397932
+            },
+            {
+              "year": 2027,
+              "age": 48,
+              "invested": 480397,
+              "net_worth": 1432697
+            },
+            {
+              "year": 2028,
+              "age": 49,
+              "invested": 533657,
+              "net_worth": 1459301
+            },
+            {
+              "year": 2029,
+              "age": 50,
+              "invested": 593049,
+              "net_worth": 1490341
+            },
+            {
+              "year": 2030,
+              "age": 51,
+              "invested": 496954,
+              "net_worth": 1499733
+            },
+            {
+              "year": 2031,
+              "age": 52,
+              "invested": 525022,
+              "net_worth": 1520607
+            },
+            {
+              "year": 2032,
+              "age": 53,
+              "invested": 572728,
+              "net_worth": 1557387
+            },
+            {
+              "year": 2033,
+              "age": 54,
+              "invested": 625175,
+              "net_worth": 1596514
+            },
+            {
+              "year": 2034,
+              "age": 55,
+              "invested": 682749,
+              "net_worth": 1637954
+            },
+            {
+              "year": 2035,
+              "age": 56,
+              "invested": 745865,
+              "net_worth": 1681688
+            },
+            {
+              "year": 2036,
+              "age": 57,
+              "invested": 814995,
+              "net_worth": 1727732
+            },
+            {
+              "year": 2037,
+              "age": 58,
+              "invested": 890624,
+              "net_worth": 1776100
+            },
+            {
+              "year": 2038,
+              "age": 59,
+              "invested": 973281,
+              "net_worth": 1826824
+            },
+            {
+              "year": 2039,
+              "age": 60,
+              "invested": 1063532,
+              "net_worth": 1879944
+            },
+            {
+              "year": 2040,
+              "age": 61,
+              "invested": 1162011,
+              "net_worth": 1935529
+            },
+            {
+              "year": 2041,
+              "age": 62,
+              "invested": 1269362,
+              "net_worth": 1993529
+            },
+            {
+              "year": 2042,
+              "age": 63,
+              "invested": 1386319,
+              "net_worth": 2055119
+            },
+            {
+              "year": 2043,
+              "age": 64,
+              "invested": 1513656,
+              "net_worth": 2119245
+            },
+            {
+              "year": 2044,
+              "age": 65,
+              "invested": 1522924,
+              "net_worth": 2110822
+            },
+            {
+              "year": 2045,
+              "age": 66,
+              "invested": 1329758,
+              "net_worth": 1988498
+            },
+            {
+              "year": 2046,
+              "age": 67,
+              "invested": 1161215,
+              "net_worth": 1886793
+            },
+            {
+              "year": 2047,
+              "age": 68,
+              "invested": 1020820,
+              "net_worth": 1806092
+            },
+            {
+              "year": 2048,
+              "age": 69,
+              "invested": 863460,
+              "net_worth": 1721546
+            },
+            {
+              "year": 2049,
+              "age": 70,
+              "invested": 687623,
+              "net_worth": 1632978
+            },
+            {
+              "year": 2050,
+              "age": 71,
+              "invested": 491677,
+              "net_worth": 1540200
+            },
+            {
+              "year": 2051,
+              "age": 72,
+              "invested": 273853,
+              "net_worth": 1443020
+            },
+            {
+              "year": 2052,
+              "age": 73,
+              "invested": 32242,
+              "net_worth": 1341231
+            },
+            {
+              "year": 2053,
+              "age": 74,
+              "invested": -227414,
+              "net_worth": 1238092
+            },
+            {
+              "year": 2054,
+              "age": 75,
+              "invested": -494204,
+              "net_worth": 1138737
+            },
+            {
+              "year": 2055,
+              "age": 76,
+              "invested": -768277,
+              "net_worth": 1043090
+            },
+            {
+              "year": 2056,
+              "age": 77,
+              "invested": -1049868,
+              "net_worth": 951045
+            },
+            {
+              "year": 2057,
+              "age": 78,
+              "invested": -1339219,
+              "net_worth": 862497
+            },
+            {
+              "year": 2058,
+              "age": 79,
+              "invested": -1636578,
+              "net_worth": 777347
+            },
+            {
+              "year": 2059,
+              "age": 80,
+              "invested": -1942197,
+              "net_worth": 695502
+            },
+            {
+              "year": 2060,
+              "age": 81,
+              "invested": -2220413,
+              "net_worth": 616446
+            },
+            {
+              "year": 2061,
+              "age": 82,
+              "invested": -2507437,
+              "net_worth": 539602
+            },
+            {
+              "year": 2062,
+              "age": 83,
+              "invested": -2803553,
+              "net_worth": 464904
+            },
+            {
+              "year": 2063,
+              "age": 84,
+              "invested": -3109054,
+              "net_worth": 392286
+            },
+            {
+              "year": 2064,
+              "age": 85,
+              "invested": -3424245,
+              "net_worth": 321685
+            },
+            {
+              "year": 2065,
+              "age": 86,
+              "invested": -3749439,
+              "net_worth": 253039
+            },
+            {
+              "year": 2066,
+              "age": 87,
+              "invested": -4084960,
+              "net_worth": 186288
+            },
+            {
+              "year": 2067,
+              "age": 88,
+              "invested": -4431142,
+              "net_worth": 121374
+            },
+            {
+              "year": 2068,
+              "age": 89,
+              "invested": -4788332,
+              "net_worth": 58240
+            },
+            {
+              "year": 2069,
+              "age": 90,
+              "invested": -5156887,
+              "net_worth": -3167
+            },
+            {
+              "year": 2070,
+              "age": 90,
+              "invested": -5360262,
+              "net_worth": -33615
+            }
+          ],
+          "milestones": [
+            {
+              "year": 2028,
+              "label": "Ava's college"
+            },
+            {
+              "year": 2030,
+              "label": "Home"
+            },
+            {
+              "year": 2044,
+              "label": "Samantha retires"
+            }
+          ],
+          "said": "Your score is strong today, and this is the loose end: as the plan stands, your savings run out at 73.",
+          "runs_out_year": 2053
+        },
+        {
+          "type": "tension",
+          "title": "Same money, two jobs",
+          "variants": {
+            "college": "College is now and retirement is later, and both draw on the same savings. None of your savings go to retirement accounts yet, and $98,838 for college is still to find.",
+            "home": "A home in 2030 adds a third call on the same money. Before that, college for Ethan and Ava and your own retirement already compete for your savings.",
+            "retirement": "Your savings are projected to run out at 73. College payments are due now, and each dollar sent to college is one that won't grow for retirement.",
+            "protection": "Your cover is in place, so it isn't competing for money. The choice is between college for Ethan and Ava and saving for your own retirement.",
+            "other": "You save a lot, but none of it is aimed at retirement yet. College for Ethan and Ava is due now, retirement later, and both draw on the same savings."
+          },
+          "detail": "Your savings go to taxable and cash accounts, and your retirement accounts hold $0. The $98,838 still needed for college, savings that run out at 73 and a $6,418 yearly shortfall all compete for the same money, and the 2030 home adds one more call on it. College payments have already started.",
+          "paths": [
+            {
+              "id": "a",
+              "label": "The kids' college",
+              "said": "You'd put college first, and the payments have already started. Insuring your home protects the savings those payments come from."
+            },
+            {
+              "id": "b",
+              "label": "My own retirement",
+              "said": "You'd put retirement first, where your plan sees the biggest risk: savings that run out at 73. Insuring your home protects the savings retirement depends on."
+            }
+          ]
+        },
+        {
+          "type": "step",
+          "title": "Where to start",
+          "move": "Close a coverage gap",
+          "move_plain": "Insure your home",
+          "action": "Insure your home. If you already have a policy, tell your advisor so the plan can count it.",
+          "effort": "medium",
+          "variants": {
+            "college": "It doesn't pay for college. It keeps one bad event at home from eating into the money college depends on.",
+            "home": "It's about the home you own now. The plan has no insurance on record for it, and your house is most of what you own.",
+            "retirement": "It doesn't add to retirement. It stops your home, most of what you own, from being an uninsured risk.",
+            "protection": "The plan has no insurance on record for your home. If you already have it, tell your advisor so the plan is right.",
+            "other": "It's the one gap in your protection. Insuring your home lifts your score from 82 to 84."
+          }
+        },
+        {
+          "type": "gain",
+          "title": "What that step changes",
+          "score_before": 82,
+          "score_after": 84
+        }
+      ]
+    }
+  ]
+}

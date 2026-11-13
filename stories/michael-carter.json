@@ -1,0 +1,512 @@
+{
+  "id": "michael-carter",
+  "household": "Michael",
+  "kids": [],
+  "city": "Austin, TX",
+  "score": 26,
+  "band": "critical",
+  "moves": [
+    {
+      "title": "Add umbrella cover",
+      "plain": "Add umbrella insurance against lawsuits",
+      "action": "Add $1M of umbrella insurance. It pays if someone sues you for more than your home or car insurance covers.",
+      "score_before": 26,
+      "score_after": 31
+    },
+    {
+      "title": "Lower the withdrawal rate",
+      "plain": "Take less out of your investments",
+      "action": "Plan to take out $10,300 a year (6.0%) from your investments in retirement, a pace the plan rates as sustainable.",
+      "score_before": 26,
+      "score_after": 62
+    },
+    {
+      "title": "Raise growth allocation toward glide",
+      "plain": "Shift more investments into stocks",
+      "action": "Move about $19,900 so that 88% of your investments are in stocks instead of 74%, closer to the mix the plan suggests for your age.",
+      "score_before": 26,
+      "score_after": 31
+    }
+  ],
+  "people": [
+    {
+      "id": "michael",
+      "name": "Michael",
+      "age": 37,
+      "retirement_age": 58,
+      "risk_profile": "Growth",
+      "cards": [
+        {
+          "type": "worry",
+          "title": "Michael, what keeps you up at night?",
+          "options": [
+            {
+              "id": "home",
+              "label": "Affording a home in 2027"
+            },
+            {
+              "id": "retirement",
+              "label": "Having enough to retire"
+            },
+            {
+              "id": "debt",
+              "label": "The credit card debt"
+            },
+            {
+              "id": "protection",
+              "label": "Being covered if something goes wrong"
+            },
+            {
+              "id": "other",
+              "label": "Something else"
+            }
+          ]
+        },
+        {
+          "type": "how",
+          "title": "Where you stand",
+          "score": 26,
+          "band": "critical",
+          "pillars": [
+            {
+              "name": "Savings and cash flow",
+              "points": "0/25"
+            },
+            {
+              "name": "Debt",
+              "points": "8/10"
+            },
+            {
+              "name": "Investments",
+              "points": "11/25"
+            },
+            {
+              "name": "Liquidity and emergency fund",
+              "points": "4/20"
+            },
+            {
+              "name": "Insurance and protection",
+              "points": "4/20"
+            }
+          ],
+          "variants": {
+            "home": {
+              "headline": "A home in 2027 needs cash first",
+              "text": "The plan sets aside $113,300 for the down payment, Michael. You have $30,000 in cash, so the plan's projection takes most of it from your investments."
+            },
+            "retirement": {
+              "headline": "Retiring at 58 needs more saved",
+              "text": "As the plan stands, Michael, your savings last until about 85, and the plan runs to 91. Your retirement income covers 34% of what you'll spend; savings carry the rest."
+            },
+            "debt": {
+              "headline": "The card is small but costly",
+              "text": "You owe $3,500 on the card at 20%. At today's payments it's paid off in 2028. Your other debts are cheaper and manageable."
+            },
+            "protection": {
+              "headline": "Two gaps in your cover",
+              "text": "You have $180,000 of life insurance, $720,000 short of the plan's lowest amount. There's no umbrella policy, which pays when a lawsuit costs more than your other insurance covers."
+            },
+            "other": {
+              "headline": "Your pay has more jobs than dollars",
+              "text": "You save a lot, Michael, yet about $8,336 more goes out each year than comes in. A home, retirement and a cash cushion all draw on the same pay."
+            }
+          },
+          "detail": "- You're starting from a strong position: about $247,000 in total assets, $145,000 of it investable, and $43,000 a year going into savings, which includes your employer match. You're capturing that match in full at $7,000 a year.\n- The tension is that the same income is being asked to do several jobs. Your cash flow runs about $8,336 a year negative, because retirement saving, near-term goals and a cash cushion all draw on the same dollars.\n- Two goals land in January 2027: a $113,300 home purchase and a $3,500 vacation. Your $30,000 in cash covers about 3 months of expenses, against a 5 to 6 month reserve of $46,530 to $55,836. Counting those goals, the cash target is $163,330 to $172,636.\n- As a projection, retiring at 58 leaves a retirement-account gap of about $1,177,586 in today's dollars. Guaranteed income would cover about 34% of an $89,649 yearly need, and savings would last to about age 85 against a plan to 91. Your net worth stays positive through the plan.\n- Protection and debt have gaps too. Life insurance is $180,000 against a recommended $900,000 to $1,800,000, and you have no umbrella policy. Your $3,500 credit card carries 20%, and at $200 a month it's on track to be paid off by July 2028.\n- The realistic path is to weigh the home purchase, the retirement gap and protection against each other and decide which matters most to you. Your income and savings habits give you a solid base to build a plan around that choice."
+        },
+        {
+          "type": "years",
+          "title": "Your years ahead",
+          "series": [
+            {
+              "year": 2026,
+              "age": 37,
+              "invested": 178717,
+              "net_worth": 225892
+            },
+            {
+              "year": 2027,
+              "age": 38,
+              "invested": 81172,
+              "net_worth": 260276
+            },
+            {
+              "year": 2028,
+              "age": 39,
+              "invested": 95902,
+              "net_worth": 293944
+            },
+            {
+              "year": 2029,
+              "age": 40,
+              "invested": 125852,
+              "net_worth": 337086
+            },
+            {
+              "year": 2030,
+              "age": 41,
+              "invested": 168253,
+              "net_worth": 385945
+            },
+            {
+              "year": 2031,
+              "age": 42,
+              "invested": 220835,
+              "net_worth": 440183
+            },
+            {
+              "year": 2032,
+              "age": 43,
+              "invested": 279056,
+              "net_worth": 496745
+            },
+            {
+              "year": 2033,
+              "age": 44,
+              "invested": 343382,
+              "net_worth": 555662
+            },
+            {
+              "year": 2034,
+              "age": 45,
+              "invested": 414064,
+              "net_worth": 616779
+            },
+            {
+              "year": 2035,
+              "age": 46,
+              "invested": 490947,
+              "net_worth": 679634
+            },
+            {
+              "year": 2036,
+              "age": 47,
+              "invested": 574395,
+              "net_worth": 744195
+            },
+            {
+              "year": 2037,
+              "age": 48,
+              "invested": 664934,
+              "net_worth": 810536
+            },
+            {
+              "year": 2038,
+              "age": 49,
+              "invested": 763133,
+              "net_worth": 878741
+            },
+            {
+              "year": 2039,
+              "age": 50,
+              "invested": 869605,
+              "net_worth": 948903
+            },
+            {
+              "year": 2040,
+              "age": 51,
+              "invested": 985008,
+              "net_worth": 1021120
+            },
+            {
+              "year": 2041,
+              "age": 52,
+              "invested": 1110046,
+              "net_worth": 1095443
+            },
+            {
+              "year": 2042,
+              "age": 53,
+              "invested": 1245478,
+              "net_worth": 1172524
+            },
+            {
+              "year": 2043,
+              "age": 54,
+              "invested": 1392123,
+              "net_worth": 1251911
+            },
+            {
+              "year": 2044,
+              "age": 55,
+              "invested": 1550861,
+              "net_worth": 1333736
+            },
+            {
+              "year": 2045,
+              "age": 56,
+              "invested": 1722644,
+              "net_worth": 1418142
+            },
+            {
+              "year": 2046,
+              "age": 57,
+              "invested": 1908497,
+              "net_worth": 1505272
+            },
+            {
+              "year": 2047,
+              "age": 58,
+              "invested": 1949763,
+              "net_worth": 1510337
+            },
+            {
+              "year": 2048,
+              "age": 59,
+              "invested": 1915159,
+              "net_worth": 1475859
+            },
+            {
+              "year": 2049,
+              "age": 60,
+              "invested": 1873361,
+              "net_worth": 1439741
+            },
+            {
+              "year": 2050,
+              "age": 61,
+              "invested": 1823675,
+              "net_worth": 1401908
+            },
+            {
+              "year": 2051,
+              "age": 62,
+              "invested": 1760504,
+              "net_worth": 1359998
+            },
+            {
+              "year": 2052,
+              "age": 63,
+              "invested": 1663937,
+              "net_worth": 1305390
+            },
+            {
+              "year": 2053,
+              "age": 64,
+              "invested": 1548941,
+              "net_worth": 1246003
+            },
+            {
+              "year": 2054,
+              "age": 65,
+              "invested": 1405516,
+              "net_worth": 1178131
+            },
+            {
+              "year": 2055,
+              "age": 66,
+              "invested": 1237402,
+              "net_worth": 1104290
+            },
+            {
+              "year": 2056,
+              "age": 67,
+              "invested": 1125478,
+              "net_worth": 1058071
+            },
+            {
+              "year": 2057,
+              "age": 68,
+              "invested": 1066679,
+              "net_worth": 1021342
+            },
+            {
+              "year": 2058,
+              "age": 69,
+              "invested": 1008458,
+              "net_worth": 986603
+            },
+            {
+              "year": 2059,
+              "age": 70,
+              "invested": 948978,
+              "net_worth": 953078
+            },
+            {
+              "year": 2060,
+              "age": 71,
+              "invested": 881919,
+              "net_worth": 918465
+            },
+            {
+              "year": 2061,
+              "age": 72,
+              "invested": 805174,
+              "net_worth": 882202
+            },
+            {
+              "year": 2062,
+              "age": 73,
+              "invested": 717522,
+              "net_worth": 844101
+            },
+            {
+              "year": 2063,
+              "age": 74,
+              "invested": 623386,
+              "net_worth": 805868
+            },
+            {
+              "year": 2064,
+              "age": 75,
+              "invested": 559828,
+              "net_worth": 779446
+            },
+            {
+              "year": 2065,
+              "age": 76,
+              "invested": 497847,
+              "net_worth": 754894
+            },
+            {
+              "year": 2066,
+              "age": 77,
+              "invested": 436531,
+              "net_worth": 731833
+            },
+            {
+              "year": 2067,
+              "age": 78,
+              "invested": 376111,
+              "net_worth": 710259
+            },
+            {
+              "year": 2068,
+              "age": 79,
+              "invested": 316843,
+              "net_worth": 690169
+            },
+            {
+              "year": 2069,
+              "age": 80,
+              "invested": 259007,
+              "net_worth": 671562
+            },
+            {
+              "year": 2070,
+              "age": 81,
+              "invested": 202914,
+              "net_worth": 654439
+            },
+            {
+              "year": 2071,
+              "age": 82,
+              "invested": 148903,
+              "net_worth": 638802
+            },
+            {
+              "year": 2072,
+              "age": 83,
+              "invested": 97348,
+              "net_worth": 624658
+            },
+            {
+              "year": 2073,
+              "age": 84,
+              "invested": 48660,
+              "net_worth": 612013
+            },
+            {
+              "year": 2074,
+              "age": 85,
+              "invested": 3288,
+              "net_worth": 600877
+            },
+            {
+              "year": 2075,
+              "age": 86,
+              "invested": -38276,
+              "net_worth": 591262
+            },
+            {
+              "year": 2076,
+              "age": 87,
+              "invested": -75495,
+              "net_worth": 583181
+            },
+            {
+              "year": 2077,
+              "age": 88,
+              "invested": -107780,
+              "net_worth": 576652
+            },
+            {
+              "year": 2078,
+              "age": 89,
+              "invested": -134488,
+              "net_worth": 571693
+            },
+            {
+              "year": 2079,
+              "age": 90,
+              "invested": -154919,
+              "net_worth": 568325
+            },
+            {
+              "year": 2080,
+              "age": 90,
+              "invested": -160752,
+              "net_worth": 567450
+            }
+          ],
+          "milestones": [
+            {
+              "year": 2027,
+              "label": "Home"
+            },
+            {
+              "year": 2047,
+              "label": "Michael retires"
+            }
+          ],
+          "said": "Your plan has your savings lasting until about 85, six years before it ends at 91. Retiring at 58 is what draws them down.",
+          "runs_out_year": 2075
+        },
+        {
+          "type": "tension",
+          "title": "Same money, two jobs",
+          "variants": {
+            "home": "Every dollar of the down payment is a dollar that stops growing for retirement at 58. As the plan stands, it can't fully fund both.",
+            "retirement": "Your savings are projected to run out at 85. Buying the home in 2027 draws on those same savings, so the two goals pull against each other.",
+            "debt": "The card, the down payment and retirement all come out of the same pay, and about $8,336 more already goes out than comes in. The bigger choice is home or retirement.",
+            "protection": "More insurance costs money, and it comes out of the same pay as the home and retirement. The bigger choice in your plan is the down payment against retirement.",
+            "other": "Your pay is asked to fund a home in 2027 and a retirement at 58. Both pull on the same savings, and today's numbers don't cover both."
+          },
+          "detail": "The $113,300 down payment and your retirement saving draw on the same money, and you have $30,000 in cash for it. So the plan pays for the home mostly from your investments, which leaves less to carry you after you stop working.",
+          "paths": [
+            {
+              "id": "a",
+              "label": "The down payment on a home",
+              "said": "You'd put the home first. The plan's first step doesn't buy it, but it keeps a lawsuit from reaching the $30,000 you have saved toward it."
+            },
+            {
+              "id": "b",
+              "label": "Saving for retirement",
+              "said": "You'd put retirement first. The step that helps it most comes later in your plan: taking less out of your investments, which lifts your score from 26 to 62."
+            }
+          ]
+        },
+        {
+          "type": "step",
+          "title": "Where to start",
+          "move": "Add umbrella cover",
+          "move_plain": "Add umbrella insurance against lawsuits",
+          "action": "Add $1M of umbrella insurance. It pays if someone sues you for more than your home or car insurance covers.",
+          "effort": "low",
+          "variants": {
+            "home": "It doesn't help with the down payment. It protects the savings you're building for the home if someone sues you.",
+            "retirement": "It doesn't add to retirement. It keeps a lawsuit from reaching the savings you're counting on later, and it takes little effort.",
+            "debt": "It doesn't touch the card. Your plan ranks it first because it takes little effort and shields what you've built.",
+            "protection": "This is the cover you don't have yet: it pays when someone sues you for more than your other insurance covers.",
+            "other": "It's the easiest step on your list. It protects your savings from a lawsuit and lifts your score from 26 to 31."
+          }
+        },
+        {
+          "type": "gain",
+          "title": "What that step changes",
+          "score_before": 26,
+          "score_after": 31
+        }
+      ]
+    }
+  ]
+}

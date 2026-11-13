@@ -1,3 +1,39 @@
+# Your Financial Story — team Bullfighters
+
+A mobile web app that turns each family's Sherpas plan into a personal Wrapped: it asks each person what worries them, tells their plan around that worry, gives one first step, and follows up (Coach & Advisor) until they take it.
+
+## Run it
+
+Node 22.5 or later (uses the built-in `node:sqlite`).
+
+```bash
+npm --prefix web install
+npm run stories   # builds stories/*.json from cases/ (figures copied from the plan, never invented)
+npm run build     # builds the web app into web/dist
+npm start         # http://localhost:3001
+```
+
+For development with hot reload: `npm run dev` (API on 3001, web on 5173).
+
+| Path | What |
+|---|---|
+| `scripts/build-stories.mjs` | Reads `cases/`, writes one Wrapped per adult to `stories/` |
+| `server/index.mjs` | API (`/api/families`, `/api/story/:family/:person`, `/api/event`, `/api/events/:family`) and the built web app |
+| `server/coach.mjs` | The Coach (`POST /api/coach`): explains the plan with the family's own answers as memory, hands decisions to the advisor, and drops any reply holding a figure that is not in the plan |
+| `server/nudges.mjs` | Reminders and WhatsApp: `POST /api/nudge`, the phone preview (`/api/phone`) and Twilio's webhook (`POST /api/whatsapp`, signature checked) |
+| `web/` | Vite + React + Tailwind: `/f/:family/:person/story` (the Wrapped), `/f/:family/:person/coach` (steps and Coach), `/advisor/:family` (the advisor's sheet and reminders), `/phone/:family/:person` (preview of the WhatsApp conversation) |
+| `.claude/agents/` | The art director, copywriter and critic briefs used to design and write the cards |
+
+**Card texts.** Copy `.env.example` to `.env` and put your team key in `TEAM_KEY`; `npm run stories` then asks the AI proxy for one text per worry. The AI may only write `{{placeholders}}`: the script fills every figure from the plan and rejects any text with a digit or an unknown placeholder. Without a key (or with `npm run stories -- --mock`) it writes fixed templates.
+
+**Coach.** Needs `TEAM_KEY` in `.env` (model `gpt-5-mini`, change with `COACH_MODEL`). Check its figure guard with `node server/coach.mjs`.
+
+**Reminders and WhatsApp.** From the advisor's sheet, a reminder is written from the plan (its next dated goal and the open step, never a money figure) and shows up in the phone preview; replying YES there marks the step done, anything else goes to the Coach. To send real WhatsApp messages through the Twilio sandbox, fill the `TWILIO_*`, `PUBLIC_URL` and `WHATSAPP_PEOPLE` lines of `.env` and point the sandbox's "when a message comes in" webhook to `PUBLIC_URL/api/whatsapp`. In production WhatsApp only lets a business start a conversation with an approved template, and free replies are allowed for 24 hours after the person's last message.
+
+Known limits: no login (synthetic data only), so the Coach endpoint is open; it is capped at 20 messages a minute to protect the team's AI credits.
+
+---
+
 <p align="center">
   <img src="assets/banner.png" alt="Bring the plan to life. Sherpas x UPV Sigma Data Club, 12 to 19 November 2026" width="100%">
 </p>
