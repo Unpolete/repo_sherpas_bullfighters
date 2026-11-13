@@ -1,0 +1,352 @@
+{
+  "id": "timothy-melanie-weah",
+  "household": "Timothy & Melanie",
+  "kids": [
+    {
+      "name": "Liam",
+      "age": 6
+    },
+    {
+      "name": "Josh",
+      "age": 3
+    }
+  ],
+  "city": "San Francisco, CA",
+  "score": 60,
+  "band": "stable",
+  "moves": [
+    {
+      "title": "Pay down revolving card",
+      "plain": "Pay down the credit card",
+      "action": "Pay $6,800 on the 18% card from cash to remove high revolving exposure and clear the gate",
+      "score_before": 60,
+      "score_after": 62
+    },
+    {
+      "title": "Add life cover",
+      "plain": "Get more life insurance",
+      "action": "Add $235,000 of life cover to raise the mortality ratio and clear the gate",
+      "score_before": 60,
+      "score_after": 60
+    },
+    {
+      "title": "Add umbrella cover",
+      "plain": "Add umbrella insurance against lawsuits",
+      "action": "Add $1M of umbrella to raise the liability shield",
+      "score_before": 60,
+      "score_after": 60
+    }
+  ],
+  "people": [
+    {
+      "id": "timothy",
+      "name": "Timothy",
+      "age": 40,
+      "retirement_age": 62,
+      "risk_profile": "Growth",
+      "cards": [
+        {
+          "type": "worry",
+          "title": "Timothy, what keeps you up at night?",
+          "options": [
+            {
+              "id": "home",
+              "label": "Affording a home in 2030"
+            },
+            {
+              "id": "college",
+              "label": "Paying for the kids' college"
+            },
+            {
+              "id": "retirement",
+              "label": "Having enough to retire"
+            },
+            {
+              "id": "debt",
+              "label": "The credit card debt"
+            },
+            {
+              "id": "protection",
+              "label": "My family if something happens to me"
+            },
+            {
+              "id": "other",
+              "label": "Something else"
+            }
+          ]
+        },
+        {
+          "type": "how",
+          "title": "Where you stand",
+          "score": 60,
+          "band": "stable",
+          "pillars": [
+            {
+              "name": "Savings and cash flow",
+              "points": "26/30"
+            },
+            {
+              "name": "Debt",
+              "points": "12/20"
+            },
+            {
+              "name": "Investments",
+              "points": "8/15"
+            },
+            {
+              "name": "Liquidity and emergency fund",
+              "points": "15/15"
+            },
+            {
+              "name": "Insurance and protection",
+              "points": "7/20"
+            }
+          ],
+          "variants": {
+            "home": {
+              "headline": "Planning your cash for a 2030 home",
+              "text": "The plan has a $600,000 home in 2030, with $135,061 down. You hold $150,800 in cash today, but part of it is your emergency reserve and part has other jobs."
+            },
+            "college": {
+              "headline": "College for Liam and Josh starts in 2038",
+              "text": "Each child's college is planned at $45,000. Nothing is saved for it yet and about $113,509 is needed, but you have time on your side."
+            },
+            "retirement": {
+              "headline": "Retirement looks on track",
+              "text": "As a projection, your retirement income covers 93% of what you'll spend, and your savings last to the end of the plan at 91. Both employer matches are fully used."
+            },
+            "debt": {
+              "headline": "A card balance beside plenty of cash",
+              "text": "You owe $18,000 at 18% while $150,800 sits in cash. At today's payments the card clears in 2039, and nearly all of each payment is interest."
+            },
+            "protection": {
+              "headline": "Your cash is strong, your cover is thin",
+              "text": "Liam and Josh rely on both your incomes. You have $140,000 of life insurance, $610,000 short of the plan's lowest amount, and there's no umbrella policy yet."
+            },
+            "other": {
+              "headline": "Strong cash, open gaps",
+              "text": "About $60,223 sits above your emergency reserve and near-term goals. Meanwhile life insurance is short, there's no umbrella policy, and the card charges 18%."
+            }
+          },
+          "detail": "- You earn $270,000 a year together and have $728,500 in equity, yet only $210,000 is in investable assets. Another $150,000 sits in cash, and your home makes up 44% of your total assets.\n- Your retirement plan is a real strength. As a projection to age 91, income covers 93% of your yearly spending need, you capture both full employer matches, and your savings never run out in the plan.\n- Your cash is also a strength: $150,800 covers about 16 months of essentials, against the 8 to 9 months recommended. About $60,223 sits above that reserve and your near-term goals.\n- The central tension is that this spare cash sits idle while protection is open. Timothy has $140,000 of life insurance against a $750,000 recommended minimum. Melanie has $110,000 against $600,000. You have no umbrella policy, a $1,000,000 gap, and an $18,000 card balance at 18%.\n- Education is the other open need. You have $0 in 529s, and about $113,509 of college funding is still needed, or roughly $4,609 more saved each year. Liam starts college in 2038 and Josh in 2041. Your invested mix is about 81% stocks, and Timothy and Melanie have different comfort levels with risk.\n- A realistic direction is to decide together how to use the spare cash and your yearly cash flow across life insurance, an umbrella policy, the card and education saving. They compete for the same dollars, so the order is your choice. Keep the retirement plan and employer matches as they are."
+        },
+        {
+          "type": "tension",
+          "title": "Same money, two jobs",
+          "variants": {
+            "home": "Your cash could pay down the 18% card or wait for the 2030 home. The card costs far more in interest than the cash earns in the bank.",
+            "college": "The cash above your reserve could pay down the card, start college savings, or both. Today it earns very little, while the card charges 18%.",
+            "retirement": "With retirement covered, the real choice is closer to home: keep $60,223 of spare cash in the bank, or put some of it on the 18% card.",
+            "debt": "You pay 18% on the card while your cash earns almost nothing. Putting some of the cash above your reserve on the card means less interest every month.",
+            "protection": "The same spare cash could pay down the card or pay for more cover. Your plan puts the card first and more life insurance right after it.",
+            "other": "You hold $150,800 in cash and owe $18,000 on the card. Keeping all the cash feels safe, yet the card costs far more than the cash earns."
+          },
+          "detail": "An 18% card balance is carried while accessible cash far exceeds the reserve. The card costs about $3,240 a year in interest (18% of $18,000), against roughly $150 a year earned on the cash.",
+          "paths": [
+            {
+              "id": "a",
+              "label": "Keeping our cash as it is"
+            },
+            {
+              "id": "b",
+              "label": "Paying off the credit card"
+            }
+          ]
+        },
+        {
+          "type": "step",
+          "title": "Where to start",
+          "move": "Pay down revolving card",
+          "move_plain": "Pay down the credit card",
+          "action": "Pay $6,800 on the 18% card from cash to remove high revolving exposure and clear the gate",
+          "effort": "medium",
+          "variants": {
+            "home": "It uses part of the cash above your reserve, not the reserve itself, and stops interest eating money the home could use.",
+            "college": "Every month of card interest is money that could go to college for Liam and Josh. Paying the card down frees some of it.",
+            "retirement": "This works on what holds the plan back instead: the card at 18% while cash sits idle in the bank.",
+            "debt": "This goes straight at your worry: pay down part of the card from the cash you already hold.",
+            "protection": "The card comes first in the plan and more life insurance comes next. Paying down the card lifts a limit on your score.",
+            "other": "It uses cash you already have, and it lifts your score from 60 to 62 by removing one limit holding it down."
+          }
+        },
+        {
+          "type": "gain",
+          "title": "What that step changes",
+          "score_before": 60,
+          "score_after": 62
+        },
+        {
+          "type": "couple",
+          "title": "One plan, two of you",
+          "profiles": [
+            {
+              "name": "Timothy",
+              "risk_profile": "Growth"
+            },
+            {
+              "name": "Melanie",
+              "risk_profile": "Moderate"
+            }
+          ],
+          "move": "Pay down revolving card",
+          "move_plain": "Pay down the credit card"
+        }
+      ]
+    },
+    {
+      "id": "melanie",
+      "name": "Melanie",
+      "age": 38,
+      "retirement_age": 60,
+      "risk_profile": "Moderate",
+      "cards": [
+        {
+          "type": "worry",
+          "title": "Melanie, what keeps you up at night?",
+          "options": [
+            {
+              "id": "home",
+              "label": "Affording a home in 2030"
+            },
+            {
+              "id": "college",
+              "label": "Paying for the kids' college"
+            },
+            {
+              "id": "retirement",
+              "label": "Having enough to retire"
+            },
+            {
+              "id": "debt",
+              "label": "The credit card debt"
+            },
+            {
+              "id": "protection",
+              "label": "My family if something happens to me"
+            },
+            {
+              "id": "other",
+              "label": "Something else"
+            }
+          ]
+        },
+        {
+          "type": "how",
+          "title": "Where you stand",
+          "score": 60,
+          "band": "stable",
+          "pillars": [
+            {
+              "name": "Savings and cash flow",
+              "points": "26/30"
+            },
+            {
+              "name": "Debt",
+              "points": "12/20"
+            },
+            {
+              "name": "Investments",
+              "points": "8/15"
+            },
+            {
+              "name": "Liquidity and emergency fund",
+              "points": "15/15"
+            },
+            {
+              "name": "Insurance and protection",
+              "points": "7/20"
+            }
+          ],
+          "variants": {
+            "home": {
+              "headline": "Planning your cash for a 2030 home",
+              "text": "The plan has a $600,000 home in 2030, with $135,061 down. You hold $150,800 in cash today, but part of it is your emergency reserve and part has other jobs."
+            },
+            "college": {
+              "headline": "College for Liam and Josh starts in 2038",
+              "text": "Each child's college is planned at $45,000. Nothing is saved for it yet and about $113,509 is needed, but you have time on your side."
+            },
+            "retirement": {
+              "headline": "Retirement looks on track",
+              "text": "As a projection, your retirement income covers 93% of what you'll spend, and your savings last to the end of the plan at 91. Both employer matches are fully used."
+            },
+            "debt": {
+              "headline": "A card balance beside plenty of cash",
+              "text": "You owe $18,000 at 18% while $150,800 sits in cash. At today's payments the card clears in 2039, and nearly all of each payment is interest."
+            },
+            "protection": {
+              "headline": "Your cash is strong, your cover is thin",
+              "text": "Liam and Josh rely on both your incomes. You have $110,000 of life insurance, $490,000 short of the plan's lowest amount, and there's no umbrella policy yet."
+            },
+            "other": {
+              "headline": "Strong cash, open gaps",
+              "text": "About $60,223 sits above your emergency reserve and near-term goals. Meanwhile life insurance is short, there's no umbrella policy, and the card charges 18%."
+            }
+          },
+          "detail": "- You earn $270,000 a year together and have $728,500 in equity, yet only $210,000 is in investable assets. Another $150,000 sits in cash, and your home makes up 44% of your total assets.\n- Your retirement plan is a real strength. As a projection to age 91, income covers 93% of your yearly spending need, you capture both full employer matches, and your savings never run out in the plan.\n- Your cash is also a strength: $150,800 covers about 16 months of essentials, against the 8 to 9 months recommended. About $60,223 sits above that reserve and your near-term goals.\n- The central tension is that this spare cash sits idle while protection is open. Timothy has $140,000 of life insurance against a $750,000 recommended minimum. Melanie has $110,000 against $600,000. You have no umbrella policy, a $1,000,000 gap, and an $18,000 card balance at 18%.\n- Education is the other open need. You have $0 in 529s, and about $113,509 of college funding is still needed, or roughly $4,609 more saved each year. Liam starts college in 2038 and Josh in 2041. Your invested mix is about 81% stocks, and Timothy and Melanie have different comfort levels with risk.\n- A realistic direction is to decide together how to use the spare cash and your yearly cash flow across life insurance, an umbrella policy, the card and education saving. They compete for the same dollars, so the order is your choice. Keep the retirement plan and employer matches as they are."
+        },
+        {
+          "type": "tension",
+          "title": "Same money, two jobs",
+          "variants": {
+            "home": "Your cash could pay down the 18% card or wait for the 2030 home. The card costs far more in interest than the cash earns in the bank.",
+            "college": "The cash above your reserve could pay down the card, start college savings, or both. Today it earns very little, while the card charges 18%.",
+            "retirement": "With retirement covered, the real choice is closer to home: keep $60,223 of spare cash in the bank, or put some of it on the 18% card.",
+            "debt": "You pay 18% on the card while your cash earns almost nothing. Putting some of the cash above your reserve on the card means less interest every month.",
+            "protection": "The same spare cash could pay down the card or pay for more cover. Your plan puts the card first and more life insurance right after it.",
+            "other": "You hold $150,800 in cash and owe $18,000 on the card. Keeping all the cash feels safe, yet the card costs far more than the cash earns."
+          },
+          "detail": "An 18% card balance is carried while accessible cash far exceeds the reserve. The card costs about $3,240 a year in interest (18% of $18,000), against roughly $150 a year earned on the cash.",
+          "paths": [
+            {
+              "id": "a",
+              "label": "Keeping our cash as it is"
+            },
+            {
+              "id": "b",
+              "label": "Paying off the credit card"
+            }
+          ]
+        },
+        {
+          "type": "step",
+          "title": "Where to start",
+          "move": "Pay down revolving card",
+          "move_plain": "Pay down the credit card",
+          "action": "Pay $6,800 on the 18% card from cash to remove high revolving exposure and clear the gate",
+          "effort": "medium",
+          "variants": {
+            "home": "It uses part of the cash above your reserve, not the reserve itself, and stops interest eating money the home could use.",
+            "college": "Every month of card interest is money that could go to college for Liam and Josh. Paying the card down frees some of it.",
+            "retirement": "This works on what holds the plan back instead: the card at 18% while cash sits idle in the bank.",
+            "debt": "This goes straight at your worry: pay down part of the card from the cash you already hold.",
+            "protection": "The card comes first in the plan and more life insurance comes next. Paying down the card lifts a limit on your score.",
+            "other": "It uses cash you already have, and it lifts your score from 60 to 62 by removing one limit holding it down."
+          }
+        },
+        {
+          "type": "gain",
+          "title": "What that step changes",
+          "score_before": 60,
+          "score_after": 62
+        },
+        {
+          "type": "couple",
+          "title": "One plan, two of you",
+          "profiles": [
+            {
+              "name": "Timothy",
+              "risk_profile": "Growth"
+            },
+            {
+              "name": "Melanie",
+              "risk_profile": "Moderate"
+            }
+          ],
+          "move": "Pay down revolving card",
+          "move_plain": "Pay down the credit card"
+        }
+      ]
+    }
+  ]
+}

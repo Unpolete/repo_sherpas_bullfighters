@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+/* The story runs from the worry that keeps you up at night to the morning after: each card is a later hour of the sky. */
+@theme {
+  --font-sans: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  /* Handwriting, only for what a family writes by hand: a jar label, a note, a pencil mark on a door frame. */
+  --font-hand: "Kalam", "Bricolage Grotesque", cursive;
+  --color-midnight: #1b1f4b;
+  --color-plum: #45306e;
+  --color-rose: #b8436f;
+  --color-apricot: #f28a4b;
+  --color-daylight: #ffd95c;
+  --color-sky: #9ad0ee;
+  --color-paper: #fffdf5;
+}
+
+body {
+  background: var(--color-midnight);
+  color: var(--color-paper);
+  font-optical-sizing: auto;
+}
+
+.display {
+  font-stretch: 80%;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* Paper grain over the whole story, so every card reads as the same printed object. */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: soft-light;
+  opacity: 0.45;
+}

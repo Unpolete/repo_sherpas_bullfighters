@@ -1,0 +1,13 @@
+{
+  "name": "your-financial-story",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "stories": "node scripts/build-stories.mjs",
+    "server": "node server/index.mjs",
+    "dev": "npm run server & npm --prefix web run dev",
+    "build": "npm --prefix web run build",
+    "start": "node server/index.mjs"
+  }
+}
