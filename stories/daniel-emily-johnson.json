@@ -24,7 +24,8 @@
       "impact": {
         "amount": "$1,166,000",
         "text": "more life insurance, paid to your family if one of you dies"
-      }
+      },
+      "how": "Ask your advisor or an insurer for term life quotes; a quote takes a short form and sometimes a health check."
     },
     {
       "title": "Add umbrella cover",
@@ -35,7 +36,8 @@
       "impact": {
         "amount": "$1M",
         "text": "of protection if someone sues you for more than your other insurance pays"
-      }
+      },
+      "how": "Call the insurer of your home or car and ask for an umbrella policy; it is usually a short call."
     },
     {
       "title": "Raise annual savings",
@@ -46,7 +48,8 @@
       "impact": {
         "amount": "$15,032",
         "text": "a year now going into your retirement savings"
-      }
+      },
+      "how": "Raise your retirement contributions in your employer's payroll or benefits portal, or set up a monthly transfer."
     }
   ],
   "people": [
@@ -639,7 +642,7 @@
             {
               "id": "a",
               "label": "The kids' college",
-              "said": "You'd put college first. Life insurance would help keep college paid for if one of you died, so this step protects that choice."
+              "said": "Your plan starts with life insurance, and that protects college too: it would help keep college paid for if one of you died."
             },
             {
               "id": "b",
@@ -653,7 +656,7 @@
               {
                 "id": "a",
                 "label": "The kids' college",
-                "said": "You'd keep college first. The college plan already holds $30,000 and gets $8,000 a year, while retirement gets nothing and is the bigger gap."
+                "said": "Your plan sees retirement as the bigger gap: the college plan already holds $30,000 and gets $8,000 a year, while retirement gets nothing."
               },
               {
                 "id": "b",
@@ -665,7 +668,7 @@
               {
                 "id": "a",
                 "label": "The kids' college",
-                "said": "You'd put college first. The card at 24.9% costs more per dollar than either goal, yet at today's payments it is on track to clear by January 2034."
+                "said": "Your plan starts with insurance: the card at 24.9% costs more per dollar than either goal, but at today's payments it clears by January 2034."
               },
               {
                 "id": "b",
@@ -677,7 +680,7 @@
               {
                 "id": "a",
                 "label": "The kids' college",
-                "said": "You'd put college first. More life insurance, the plan's first step, would help keep college paid for if one of you died."
+                "said": "Your plan starts with more life insurance, and that protects college too: it would help keep college paid for if one of you died."
               },
               {
                 "id": "b",
@@ -693,6 +696,7 @@
           "move": "Raise mortality coverage",
           "move_plain": "Get more life insurance",
           "action": "Add $1,166,000 of life insurance between you, so the family is covered if one of you dies.",
+          "detail": "Add $1,166,000 of life insurance between you, so the family is covered if one of you dies.",
           "effort": "low",
           "variants": {
             "college": "If something happened to you or Emily, life insurance would help pay for college for Oliver and Sophia. It adds no savings, but it protects the plan.",
@@ -1326,7 +1330,7 @@
             {
               "id": "a",
               "label": "The kids' college",
-              "said": "You'd put college first. Life insurance would help keep college paid for if one of you died, so this step protects that choice."
+              "said": "Your plan starts with life insurance, and that protects college too: it would help keep college paid for if one of you died."
             },
             {
               "id": "b",
@@ -1340,7 +1344,7 @@
               {
                 "id": "a",
                 "label": "The kids' college",
-                "said": "You'd keep college first. The college plan already holds $30,000 and gets $8,000 a year, while retirement gets nothing and is the bigger gap."
+                "said": "Your plan sees retirement as the bigger gap: the college plan already holds $30,000 and gets $8,000 a year, while retirement gets nothing."
               },
               {
                 "id": "b",
@@ -1352,7 +1356,7 @@
               {
                 "id": "a",
                 "label": "The kids' college",
-                "said": "You'd put college first. The card at 24.9% costs more per dollar than either goal, yet at today's payments it is on track to clear by January 2034."
+                "said": "Your plan starts with insurance: the card at 24.9% costs more per dollar than either goal, but at today's payments it clears by January 2034."
               },
               {
                 "id": "b",
@@ -1364,7 +1368,7 @@
               {
                 "id": "a",
                 "label": "The kids' college",
-                "said": "You'd put college first. More life insurance, the plan's first step, would help keep college paid for if one of you died."
+                "said": "Your plan starts with more life insurance, and that protects college too: it would help keep college paid for if one of you died."
               },
               {
                 "id": "b",
@@ -1380,6 +1384,7 @@
           "move": "Raise mortality coverage",
           "move_plain": "Get more life insurance",
           "action": "Add $1,166,000 of life insurance between you, so the family is covered if one of you dies.",
+          "detail": "Add $1,166,000 of life insurance between you, so the family is covered if one of you dies.",
           "effort": "low",
           "variants": {
             "college": "If something happened to you or Daniel, life insurance would help pay for college for Oliver and Sophia. It adds no savings, but it protects the plan.",

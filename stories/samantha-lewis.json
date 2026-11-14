@@ -24,7 +24,8 @@
       "impact": {
         "amount": "$900,000",
         "text": "home, covered once it is insured"
-      }
+      },
+      "how": "If you have a homeowners policy, send it to your advisor; if not, ask an insurer for a quote."
     },
     {
       "title": "Reduce single-name concentration",
@@ -35,7 +36,8 @@
       "impact": {
         "amount": "$58,300",
         "text": "moved out of one fund and spread more widely"
-      }
+      },
+      "how": "Your advisor can spread this across other funds inside your accounts; you approve the change."
     },
     {
       "title": "Reduce growth allocation toward glide",
@@ -46,7 +48,8 @@
       "impact": {
         "amount": "$17,100",
         "text": "moved out of stocks, so a market fall moves your savings a little less"
-      }
+      },
+      "how": "Your advisor can rebalance this inside your accounts; you approve the change."
     }
   ],
   "people": [
@@ -565,12 +568,12 @@
             {
               "id": "a",
               "label": "The kids' college",
-              "said": "You'd put college first, and the payments have already started. Insuring your home protects the savings those payments come from."
+              "said": "Your plan starts with insuring your home, and that protects college too: the payments have started, and they come from the savings the insurance guards."
             },
             {
               "id": "b",
               "label": "My own retirement",
-              "said": "You'd put retirement first, where your plan sees the biggest risk: savings that run out at 73. Insuring your home protects the savings retirement depends on."
+              "said": "Your plan starts with insuring your home, and that protects retirement too, where it sees the biggest risk: savings that run out at 73."
             }
           ],
           "plan_path": null,
@@ -579,12 +582,12 @@
               {
                 "id": "a",
                 "label": "The kids' college",
-                "said": "You'd put college first, with the 2030 move after it. Insuring the home you live in now protects the savings both depend on."
+                "said": "Your plan starts with insuring the home you live in now, which protects the savings both college and the 2030 move depend on."
               },
               {
                 "id": "b",
                 "label": "My own retirement",
-                "said": "You'd put retirement first, where your plan sees the biggest risk: savings that run out at 73. The 2030 move draws on those same savings, and insuring your home protects them."
+                "said": "Your plan starts with insuring your home, which protects the savings retirement and the 2030 move both draw on; retirement is where it sees the biggest risk, savings that run out at 73."
               }
             ]
           }
@@ -595,6 +598,7 @@
           "move": "Close a coverage gap",
           "move_plain": "Insure your home",
           "action": "Insure your home. If you already have a policy, tell your advisor so the plan can count it.",
+          "detail": "Insure your home. If you already have a policy, tell your advisor so the plan can count it.",
           "effort": "medium",
           "variants": {
             "college": "It keeps one bad event at home, a fire or a burst pipe, from eating into the savings college payments come from.",

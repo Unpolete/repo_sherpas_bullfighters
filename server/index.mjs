@@ -136,6 +136,14 @@ export const server = createServer(async (req, res) => {
       addEvent.run(e.family, e.person, e.type, JSON.stringify(e.payload ?? null));
       return send(res, 201, { ok: true });
     }
+    // POST /api/undo {family, person, label}: removes this person's latest "step done" for that step (the celebration's Undo)
+    if (a === "undo" && req.method === "POST") {
+      const q = await readBody(req);
+      if (!ID.test(q.family) || !ID.test(q.person) || typeof q.label !== "string" || !story(q.family)) return send(res, 400, { error: "invalid undo" });
+      const row = db.prepare("SELECT id FROM events WHERE family = ? AND person = ? AND type = 'step_done' AND json_extract(payload, '$.label') = ? ORDER BY id DESC LIMIT 1").get(q.family, q.person, q.label);
+      if (row) db.prepare("DELETE FROM events WHERE id = ?").run(row.id);
+      return send(res, 200, { undone: Boolean(row) });
+    }
     // GET /api/events/:family  (feeds the advisor view and the coach memory later)
     if (a === "events" && req.method === "GET" && ID.test(b)) {
       return send(res, 200, familyEvents(b));

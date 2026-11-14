@@ -40,7 +40,7 @@ const TENSIONS = {
 // The plan's own tension, said to the person: same facts and figures as persona.md, in the second person and
 // plain words. Checked below: every figure here must appear in the persona's tension line.
 const TENSION_SAID = {
-  "michael-carter": "The $113,300 down payment and your retirement saving draw on the same money, and you have $30,000 in cash for it. So the plan pays for the home mostly from your investments, which leaves less to carry you after you stop working.",
+  "michael-carter": "The $113,300 down payment and your retirement saving draw on the same money, and you have $30,000 in ready cash for it. So the plan pays for the home mostly from your investments, which leaves less to carry you after you stop working.",
   "timothy-melanie-weah": "You carry $18,000 on a card at 18% while your cash sits well above your emergency reserve. The card costs about $3,240 a year in interest; the cash earns roughly $150 a year.",
   "daniel-emily-johnson": "You put $8,000 a year into the college plan and nothing into retirement, although retirement is the bigger gap of the two.",
   "samantha-lewis": "Your savings go to taxable and cash accounts, and your retirement accounts hold $0. The $98,838 still needed for college, savings that run out at 73 and a $6,418 yearly shortfall all compete for the same money, and the 2030 home adds one more call on it. College payments have already started.",
@@ -49,7 +49,7 @@ const TENSION_SAID = {
 const ACTION_SAID = {
   "Add $1M of umbrella to raise the liability shield": "Add $1M of umbrella insurance. It pays if someone sues you for more than your home or car insurance covers.",
   // Not "sustainable": 6.0% is above the usual safe pace; the plan only says it reaches its next band.
-  "Cutting withdrawals to $10,300/year (6.0%) reaches the sustainable band": "Plan to take no more than $10,300 a year (6.0%) out of your investments once you retire. That means living on less from savings then; of all your steps, it lifts your score the most.",
+  "Cutting withdrawals to $10,300/year (6.0%) reaches the sustainable band": "Take less out of your investments once you retire, at a pace you set with your advisor. Of all your steps, it lifts your score the most.", // the plan's $10,300 (6.0%) contradicts its own $59,613 (5.6%) draw: figures left to the advisor,
   "Move the invested mix from 74% to 88% growth (glide 98%) for the next horizon-fit band — about $19,900 of the invested book": "Move about $19,900 so that 88% of your investments are in stocks instead of 74%, closer to the mix the plan suggests for your age.",
   "Pay $6,800 on the 18% card from cash to remove high revolving exposure and clear the gate": "Pay $6,800 off the 18% card from your cash. Until the card balance comes down, your plan holds your score back.",
   "Add $235,000 of life cover to raise the mortality ratio and clear the gate": "Add $235,000 of life insurance, so your family is better covered if one of you dies.",
@@ -68,20 +68,20 @@ const sayAction = (a) => {
 // It is shown on the step card, so the choice changes what comes next. Figures are checked against the plan below.
 const PATH_SAID = {
   "michael-carter": [
-    "You'd put the home first. The plan's first step doesn't buy it, but it keeps a lawsuit from reaching the $30,000 in cash you have for it.",
-    "You'd put retirement first. The step that lifts your score most comes later: planning to take less out of your investments once you retire, which moves it from 26 to 62.",
+    "Your plan starts with umbrella insurance, not the home: it keeps a lawsuit from reaching the $30,000 in ready cash you have for it.",
+    "Your plan starts with umbrella insurance, and retirement gets its biggest change later: taking less out of your investments once you retire, which moves your score from 26 to 62.",
   ],
   "timothy-melanie-weah": [
-    "You'd rather keep the cash. The plan still starts with the card, because it costs about $3,240 a year in interest while the cash earns roughly $150.",
+    "Your plan would pay down the card first: it costs about $3,240 a year in interest, while the cash earns roughly $150.",
     "Your plan agrees: paying down the card comes first, using cash you already hold.",
   ],
   "daniel-emily-johnson": [
-    "You'd put college first. Life insurance would help keep college paid for if one of you died, so this step protects that choice.",
+    "Your plan starts with life insurance, and that protects college too: it would help keep college paid for if one of you died.",
     "Your plan agrees that retirement is the bigger gap. Its first two steps protect the family, and putting the $15,032 a year you have left over into retirement comes right after.",
   ],
   "samantha-lewis": [
-    "You'd put college first, and the payments have already started. Insuring your home protects the savings those payments come from.",
-    "You'd put retirement first, where your plan sees the biggest risk: savings that run out at 73. Insuring your home protects the savings retirement depends on.",
+    "Your plan starts with insuring your home, and that protects college too: the payments have started, and they come from the savings the insurance guards.",
+    "Your plan starts with insuring your home, and that protects retirement too, where it sees the biggest risk: savings that run out at 73.",
   ],
 };
 // The path the plan's first step sides with, when it sides with one ("b" by convention), for the advisor's sheet.
@@ -92,45 +92,45 @@ const PATHS_BY_WORRY = {
   // "other" keeps the default pair: its tension text is exactly cash against card.
   "timothy-melanie-weah": {
     home: [
-      ["Keeping the cash for the 2030 move", "You'd keep the cash for the move. The plan still starts with the card: it costs about $3,240 a year in interest, while the cash earns roughly $150."],
+      ["Keeping the cash for the 2030 move", "Your plan would pay down the card before the move: it costs about $3,240 a year in interest, while the cash earns roughly $150."],
       ["Paying down the credit card", "Your plan agrees: paying down the card comes first, with cash above your reserve, and the move comes later."],
     ],
     college: [
-      ["Starting college savings for the boys", "You'd start on college first. The plan starts with the card: it costs about $3,240 a year in interest, money college could use instead."],
+      ["Starting college savings for the boys", "Your plan would pay down the card before starting college savings: it costs about $3,240 a year in interest, money college could use instead."],
       ["Paying down the credit card", "Your plan agrees: paying down the card comes first, and the interest you save is money college could use later."],
     ],
     retirement: [
-      ["Keeping the cash as it is", "You'd keep the cash. Your retirement doesn't need it: the plan has income covering 93% of what you'll spend. The card is the costlier problem today."],
-      ["Paying down the credit card", "Your plan agrees: with retirement on track, its first step goes to the card, paid from cash above your reserve."],
+      ["Keeping the cash as it is", "Your plan would pay down the card first: it is the costlier problem today, and your retirement is nearly covered, with income meeting 93% of your spending before any long-term care."],
+      ["Paying down the credit card", "Your plan agrees: with retirement nearly covered, its first step goes to the card, paid from cash above your reserve."],
     ],
     debt: [
-      ["Keeping the cash as a safety net", "You'd keep the cash as your safety net. The plan uses only cash above your emergency reserve for the card, so the safety net stays as it is."],
+      ["Keeping the cash as a safety net", "Your plan pays down the card only with cash above your emergency reserve, so your safety net stays as it is."],
       ["Paying down the credit card", "Your plan agrees: part of the card is paid now from cash above your reserve, and the reserve itself stays untouched."],
     ],
     protection: [
-      ["More life insurance first", "You'd put the family's cover first. The plan agrees it matters: more life insurance is its very next step, right after the card."],
+      ["More life insurance first", "Your plan starts with the card, and more life insurance is its very next step: it agrees the family's cover matters."],
       ["Paying down the credit card", "Your plan agrees: the card comes first, using cash you already hold, and more life insurance comes right after."],
     ],
   },
   // college, home and other keep the default pair: there the plan's own tension is college against retirement.
   "daniel-emily-johnson": {
     retirement: [
-      ["The kids' college", "You'd keep college first. The college plan already holds $30,000 and gets $8,000 a year, while retirement gets nothing and is the bigger gap."],
+      ["The kids' college", "Your plan sees retirement as the bigger gap: the college plan already holds $30,000 and gets $8,000 a year, while retirement gets nothing."],
       ["Our own retirement", "Your plan agrees. After two quick insurance steps, it puts the $15,032 a year you have left over toward retirement."],
     ],
     debt: [
-      ["The kids' college", "You'd put college first. The card at 24.9% costs more per dollar than either goal, yet at today's payments it is on track to clear by January 2034."],
+      ["The kids' college", "Your plan starts with insurance: the card at 24.9% costs more per dollar than either goal, but at today's payments it clears by January 2034."],
       ["Our own retirement", "Your plan agrees retirement is the bigger gap. It starts with insurance, and putting the $15,032 a year you have left over into retirement comes after."],
     ],
     protection: [
-      ["The kids' college", "You'd put college first. More life insurance, the plan's first step, would help keep college paid for if one of you died."],
+      ["The kids' college", "Your plan starts with more life insurance, and that protects college too: it would help keep college paid for if one of you died."],
       ["Our own retirement", "Your plan agrees retirement is the bigger gap, but it protects the family first: more life insurance, then an umbrella policy, then the $15,032 into retirement."],
     ],
   },
   "samantha-lewis": {
     home: [
-      ["The kids' college", "You'd put college first, with the 2030 move after it. Insuring the home you live in now protects the savings both depend on."],
-      ["My own retirement", "You'd put retirement first, where your plan sees the biggest risk: savings that run out at 73. The 2030 move draws on those same savings, and insuring your home protects them."],
+      ["The kids' college", "Your plan starts with insuring the home you live in now, which protects the savings both college and the 2030 move depend on."],
+      ["My own retirement", "Your plan starts with insuring your home, which protects the savings retirement and the 2030 move both draw on; retirement is where it sees the biggest risk, savings that run out at 73."],
     ],
   },
 };
@@ -138,7 +138,7 @@ const PATHS_BY_WORRY = {
 // One sentence under the years chart that ties it to the rest of the story, in the plan's own figures (checked below).
 const YEARS_SAID = {
   "michael-carter": "Your plan has your savings lasting until about 85, six years before it ends at 91. Retiring at 58 is what draws them down.",
-  "timothy-melanie-weah": "Your retirement is covered: income pays 93% of what you'll spend, and your savings last to the end of the plan at 91.",
+  "timothy-melanie-weah": "Your retirement is nearly covered: income pays 93% of what you'll spend before any long-term care, and your savings fill the gap to the end of the plan at 91.",
   "daniel-emily-johnson": "Your savings grow until you retire, then fall and level off: the plan has the money lasting to 91 with a modest cushion left.",
   "samantha-lewis": "Your score is strong today, and this is the loose end: as the plan stands, your savings run out at 73.",
 };
@@ -151,7 +151,7 @@ const OVERVIEW_SAID = {
     money: "Your two salaries pay for the whole year, saving included, and leave about {{free_cash}}, the money the rest of your plan has to share.",
   },
   "michael-carter": {
-    worth: "You own far more than you owe, {{name}}: {{net_worth}} is yours after your debts, and most of what you own is invested.",
+    worth: "{{net_worth}} is yours after your debts, {{name}}, and most of it is invested. The catch: each year about {{cash_short}} more goes out than comes in.",
     money: { billsFit: true, text: "Your bills fit inside your pay; it's the {{yearly_saving}} you put into savings each year that leaves the year about {{cash_short}} short." },
   },
   "samantha-lewis": {
@@ -171,6 +171,19 @@ const overviewSaid = (id, f) => ({
   ...OVERVIEW_SAID[id],
 });
 
+// How to take each step, in one line: who to contact and roughly what it involves. No figures: the step says them.
+const HOW = {
+  "Add umbrella cover": "Call the insurer of your home or car and ask for an umbrella policy; it is usually a short call.",
+  "Add life cover": "Ask your advisor or an insurer for term life quotes; a quote takes a short form and sometimes a health check.",
+  "Raise mortality coverage": "Ask your advisor or an insurer for term life quotes; a quote takes a short form and sometimes a health check.",
+  "Close a coverage gap": "If you have a homeowners policy, send it to your advisor; if not, ask an insurer for a quote.",
+  "Pay down revolving card": "Make a one-off payment to the card from your bank app, from the cash above your emergency reserve.",
+  "Raise annual savings": "Raise your retirement contributions in your employer's payroll or benefits portal, or set up a monthly transfer.",
+  "Lower the withdrawal rate": "Agree the pace with your advisor; nothing changes until you retire.",
+  "Raise growth allocation toward glide": "Your advisor can rebalance this inside your accounts; you approve the change.",
+  "Reduce growth allocation toward glide": "Your advisor can rebalance this inside your accounts; you approve the change.",
+  "Reduce single-name concentration": "Your advisor can spread this across other funds inside your accounts; you approve the change.",
+};
 const figures = (t) => (t.match(/\$?\d[\d,]*(\.\d+)?%?/g) || []).map((n) => n.replace(/[$,%]/g, ""));
 
 // A tension line of persona.md as readable text: no markdown, no T1/O2 codes, figures untouched.
@@ -317,14 +330,14 @@ export function template(worryList, f, ctx) {
   const how = {
     home: soon(f.home_year)
       ? ["A home in {{home_year}} needs cash first",
-         "The plan sets aside {{down_payment}} for the down payment, {{name}}. You have {{cash}} in cash, so the plan's projection takes most of it from your investments."]
+         "The plan sets aside {{down_payment}} for the down payment, {{name}}. You have {{cash}} in ready cash, so the plan's projection takes most of it from your investments."]
       : f.cash_short
       ? [ctx.owns ? "Your {{home_year}} move comes after college bills" : "A home in {{home_year}}, after college bills",
          (ctx.owns ? "The plan has you moving to a {{home_price}} home in {{home_year}}" : "The plan has a {{home_price}} home in {{home_year}}") +
          ", with {{down_payment}} down. Before then, college for {{kids}} and a yearly shortfall of {{cash_short}} draw on the same cash."]
       : [ctx.owns ? "Planning your cash for the {{home_year}} move" : "Planning your cash for a {{home_year}} home",
          (ctx.owns ? "The plan has you moving to a {{home_price}} home in {{home_year}}" : "The plan has a {{home_price}} home in {{home_year}}") +
-         ", with {{down_payment}} down. You hold {{cash}} in cash today, but part of it is your emergency reserve and part has other jobs."],
+         ", with {{down_payment}} down. You hold {{cash}} in ready cash today, but part of it is your emergency reserve and part has other jobs."],
     college: soon(f.college_year)
       ? ["College bills are already arriving",
          "College for {{kids}} is planned at {{college_per_child}} each, and the payments have begun. About {{college_gap}} is still to find, and the plan counts nothing saved in college plans."]
@@ -342,11 +355,11 @@ export function template(worryList, f, ctx) {
          (num(f.retirement_extra_yearly) > 2 * num(f.free_cash)
            ? " Closing the gap would take about {{retirement_extra_yearly}} more a year, more than twice the {{free_cash}} you have left over."
            : " Closing the gap would take about {{retirement_extra_yearly}} more a year, while {{free_cash}} is left over each year.")]
-      : ["Retirement looks on track",
-         "As a projection, your retirement income covers {{income_share}} of what you'll spend, and your savings last to the end of the plan at {{plan_end_age}}. Both employer matches are fully used."],
+      : ["Retirement is nearly covered",
+         "As a projection, your retirement income covers {{income_share}} of what you'll spend before any long-term care, and your savings last to the end of the plan at {{plan_end_age}}. Both employer matches are fully used."],
     debt: f.spare_cash
       ? ["A card balance beside plenty of cash",
-         "You owe {{card_balance}} at {{card_rate}} while {{cash}} sits in cash. At today's payments the card clears in {{card_payoff_year}}, and nearly all of each payment is interest."]
+         "You owe {{card_balance}} at {{card_rate}} while {{cash}} sits in ready cash. At today's payments the card clears in {{card_payoff_year}}, and nearly all of each payment is interest."]
       : soon(f.card_payoff_year)
       ? ["The card is small but costly",
          "You owe {{card_balance}} on the card at {{card_rate}}. At today's payments it's paid off in {{card_payoff_year}}. Your other debts are cheaper and manageable."]
@@ -390,7 +403,7 @@ export function template(worryList, f, ctx) {
       retirement: "With retirement covered, the real choice is about today: keep {{spare_cash}} of spare cash in the bank, or put some of it on the {{card_rate}} card.",
       debt: "You pay {{card_rate}} on the card while your cash earns almost nothing. Putting some of the cash above your reserve on the card means less interest every month.",
       protection: "The same spare cash could pay down the card or pay for more cover. Your plan puts the card first and more life insurance right after it.",
-      other: "You hold {{cash}} in cash and owe {{card_balance}} on the card. Keeping all the cash feels safe, yet the card costs far more than the cash earns.",
+      other: "You hold {{cash}} in ready cash and owe {{card_balance}} on the card. The cash could all stay in the bank, yet the card costs far more than the cash earns.",
     },
     college_vs_retirement: f.free_cash ? {
       college: "Money goes into the college plan every year, while nothing goes into your retirement accounts. Retirement is the bigger gap, and both pull on the same savings.",
@@ -450,11 +463,11 @@ export function template(worryList, f, ctx) {
       other: "With {{free_cash}} a year pulled many ways, your plan starts with the step that takes little effort and lifts your score the most: more life insurance for you both.",
     },
     "Add umbrella cover": {
-      home: "As the plan stands, your pay can't fully fund both the {{home_year}} home and retirement, so the plan starts with what guards the savings they share: umbrella insurance against lawsuits.",
+      home: "As the plan stands, your pay can't fully fund both the {{home_year}} home and retirement, so the plan starts with the quickest step, one call to an insurer, that guards the savings they share.",
       retirement: "Your savings are projected to last to about {{runs_out_age}}; the plan starts by guarding them with umbrella insurance, and its biggest change, taking less out once you retire, comes later.",
       debt: "The card is small and on track to clear by {{card_payoff_year}}, so your plan starts elsewhere: umbrella insurance, which keeps a lawsuit from reaching what you've saved.",
       protection: "You want to be covered if something goes wrong, and your plan starts right there: umbrella insurance, the cover against lawsuits you don't have yet.",
-      other: "Your pay has more jobs than dollars, so your plan starts with an easy step that guards what you've already saved: umbrella insurance against lawsuits.",
+      other: "It comes first because it is quick: one call to an insurer. Your pay has more jobs than dollars, and this guards what you've already saved.",
     },
     "Close a coverage gap": {
       college: "College payments have started, and your plan's first step protects the savings they come from: making sure the home you live in is insured.",
@@ -466,7 +479,7 @@ export function template(worryList, f, ctx) {
     "Pay down revolving card": {
       home: "Before the {{home_year}} move, your plan starts with the card: paying off part of it now from spare cash means less money lost to interest by the time you move.",
       college: "College for {{kids}} is years away, and your plan says the card is the costlier problem today, so it starts by paying off part of it, leaving more for college later.",
-      retirement: "Your retirement is on track in the plan, so its first step deals with today instead: paying off part of the {{card_rate}} card with cash you already hold.",
+      retirement: "Your retirement is nearly covered in the plan, so its first step deals with today instead: paying off part of the {{card_rate}} card with cash you already hold.",
       debt: "The card is your worry and your plan agrees it comes first: pay off part of it now, from cash above your emergency reserve.",
       protection: "Your family's cover matters and your plan gets to it second: first it pays off part of the card from spare cash, then it adds life insurance.",
       other: "Your cash is strong and the card is costly, so your plan starts by putting some of that cash on the card.",
@@ -739,7 +752,7 @@ export async function buildStory(id) {
             })])),
           }),
         },
-        { type: "step", title: "Where to start", move: move.title, move_plain: plainMove(move), action: sayAction(move.action), effort: move.effort, variants: by("step_why") },
+        { type: "step", title: "Where to start", move: move.title, move_plain: plainMove(move), action: sayAction(move.action), detail: sayAction(move.action), effort: move.effort, variants: by("step_why") }, // detail: the plan's words, behind Go deeper
         { type: "gain", title: "What that step changes", score_before: move.score_before, score_after: move.score_after },
       ],
       end: { type: "end", title: `Your story, ${p.first_name}`, variants: by("link") },
@@ -759,7 +772,7 @@ export async function buildStory(id) {
       id, household: adults.map((a) => a.first_name).join(" & "),
       kids: fh.case.household.filter((p) => p.role === "child").map((k) => ({ name: k.first_name, age: k.age })),
       city: `${fh.case.city}, ${fh.case.state}`, score: score.published_score, band: score.band,
-      moves: score.top_moves.map((m) => ({ title: m.title, plain: plainMove(m), action: sayAction(m.action), score_before: m.score_before, score_after: m.score_after, impact: impact(m, fh),
+      moves: score.top_moves.map((m) => ({ title: m.title, plain: plainMove(m), action: sayAction(m.action), score_before: m.score_before, score_after: m.score_after, impact: impact(m, fh), how: HOW[m.title],
         // a step that happens years from now is agreed with the advisor, not ticked off today
         ...(m.title === "Lower the withdrawal rate" && { decide: true }) })),
       people,

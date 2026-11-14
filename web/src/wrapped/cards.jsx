@@ -143,23 +143,42 @@ export function Tension({ card, worry, path, onPath }) {
 }
 
 // 4. The step, large, in plain words; why it answers their worry; then the plan's own words, low on the card.
-export function Step({ card, data, worry }) {
+export function Step({ card, data, worry, family, person }) {
   const m = data.family.moves.find((x) => x.title === card.move)
+  // a partner may already have done the plan's first step: say so, and point at the next open one
+  const events = useApi(`/api/events/${family}`)
+  const doneBy = (title) => events?.filter((e) => e.type === 'step_done' && e.payload?.label === title).at(-1)
+  const did = doneBy(card.move)
+  const next = did && data.family.moves.find((x) => !doneBy(x.title))
+  const who = did && (did.person === person ? 'You' : did.person[0].toUpperCase() + did.person.slice(1))
   return (
     <>
       <h1 className="display text-[2.1rem]">{card.title}</h1>
       <div className="mt-6 border-l-2 border-brass pl-4">
-        <p className="display text-[3.1rem]">{card.move_plain ?? card.move}</p>
+        <p className={`display text-[2.4rem] leading-tight ${did ? 'line-through decoration-ink/40' : ''}`}>{card.move_plain ?? card.move}</p>
+        {did && <p className="mt-2 flex items-center gap-2 text-[0.9375rem] font-semibold"><Check ring={false} className="size-5 flex-none text-brass-ink" />
+          {who} marked this done{did.created_at ? ` on ${new Date(did.created_at + 'Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}` : ''}.
+          {next ? ` Next: ${(next.plain ?? next.title).toLowerCase()}.` : ''}</p>}
       </div>
-      <p className="display my-auto py-7 text-[1.45rem] leading-snug text-ink/85">{variant(card, worry)}</p>
-      <dl className="divide-y divide-ink/15 border-y border-ink/15 text-[0.9375rem]">
-        <div className="grid grid-cols-[6.5rem_1fr] gap-3 py-3"><dt className="text-ink/70">In your plan</dt><dd>{card.action}</dd></div>
-        {m?.impact && <div className="grid grid-cols-[6.5rem_1fr] gap-3 py-3"><dt className="text-ink/70">What it's worth</dt>
+      <p className="display my-auto py-4 text-[1.2rem] leading-snug text-ink/85">{variant(card, worry)}</p>
+      {/* the plan's own wording stays behind Go deeper; here: how to do it, what it's worth, what it moves */}
+      <dl className="divide-y divide-ink/15 border-y border-ink/15 text-[0.875rem] leading-snug">
+        {m?.how && <div className="grid grid-cols-[6.5rem_1fr] gap-3 py-2"><dt className="text-ink/70">How</dt><dd>{m.how}</dd></div>}
+        {m?.impact && <div className="grid grid-cols-[6.5rem_1fr] gap-3 py-2"><dt className="text-ink/70">What it's worth</dt>
           <dd><span className="font-semibold tabular-nums">{m.impact.amount}</span> {m.impact.text}</dd></div>}
-        {card.effort && <div className="grid grid-cols-[6.5rem_1fr] gap-3 py-3"><dt className="text-ink/70">Effort</dt><dd className="first-letter:uppercase">{card.effort}</dd></div>}
-        {m && <div className="grid grid-cols-[6.5rem_1fr] gap-3 py-3"><dt className="text-ink/70">Health score</dt>
+        {m && <div className="grid grid-cols-[6.5rem_1fr] gap-3 py-2"><dt className="text-ink/70">Health score</dt>
           <dd className="tabular-nums">{m.score_after > m.score_before ? `${m.score_before} to ${m.score_after}` : `Stays at ${m.score_before} on its own`}</dd></div>}
       </dl>
+      {/* act here, or hand it to the advisor: "not now" is always a respectable answer */}
+      <div className="relative z-10 mt-3 grid grid-cols-2 gap-3">
+        <a href={`/f/${family}/${person}/coach`} className="flex min-h-12 items-center justify-center rounded-md bg-ink px-3 text-center font-semibold text-mist">
+          {did ? 'See your next step' : 'Start with this step'}
+        </a>
+        <Once send={() => post('/api/event', { family, person, type: 'advisor_request', payload: { label: `Help me with: ${(card.move_plain ?? card.move).toLowerCase()}` } })}
+          done={() => 'Your advisor will see it'}>
+          Ask my advisor
+        </Once>
+      </div>
     </>
   )
 }

@@ -94,10 +94,12 @@ export default function Coach() {
   const [cheer, setCheer] = useState(null)
   const [told, setTold] = useState(null) // the partner's name once they've been told about the step
   const [remind, setRemind] = useState(null) // "December 2026" once a reminder is set
+  const [askedAdvisor, setAskedAdvisor] = useState(null) // the step the advisor was asked about
+  const [undone, setUndone] = useState([]) // steps this person took back with Undo since the page loaded
   if (!data || !events) return null
   const moves = data.family.moves
   // steps belong to the family: either partner can mark one done
-  const done = new Set([...events.filter((e) => e.type === 'step_done').map((e) => e.payload?.label), ...justDone])
+  const done = new Set([...events.filter((e) => e.type === 'step_done' && !(e.person === person && undone.includes(e.payload?.label))).map((e) => e.payload?.label), ...justDone])
   const current = moves.find((m) => !done.has(m.title))
   const left = moves.filter((m) => !done.has(m.title)).length
   const did = moves.length - left
@@ -107,6 +109,7 @@ export default function Coach() {
   const markDone = async (m) => {
     await logEvent(family, person, 'step_done', { label: m.title }) // logged first: telling the partner names this step
     setJustDone((d) => [...d, m.title])
+    setUndone((u) => u.filter((t) => t !== m.title))
     setTold(null)
     setCheer(m)
   }
@@ -114,6 +117,14 @@ export default function Coach() {
     .then((r) => (r.ok ? r.json() : null)).catch(() => null)
   const tell = async () => { if (await post('/api/nudge', { person: partner.toLowerCase(), kind: 'partner_done', from: person })) setTold(partner) }
   const later = async () => { const r = await post('/api/remind', { person }); if (r) setRemind(r.when) }
+  const askAdvisor = async (m) => { if (await post('/api/event', { person, type: 'advisor_request', payload: { label: `Help me with: ${(m.plain ?? m.title).toLowerCase()}` } })) setAskedAdvisor(m.title) }
+  // the celebration's Undo: removes the "done" just logged and closes the celebration
+  const undo = async (m) => {
+    if (!(await post('/api/undo', { person, label: m.title }))) return
+    setJustDone((d) => d.filter((t) => t !== m.title))
+    setUndone((u) => [...u, m.title])
+    setCheer(null)
+  }
 
   return (
     <MotionConfig reducedMotion="user">
@@ -134,6 +145,7 @@ export default function Coach() {
           <section className="mt-8 border-l-2 border-brass pl-5">
             <h2 className="display text-[1.9rem]">{current.plain ?? current.title}</h2>
             <p className="mt-3 leading-relaxed text-ink/80">In your plan's words: {current.action.replace(/\.$/, '')}.</p>
+            {current.how && <p className="mt-3 text-[0.9375rem] leading-relaxed"><span className="font-semibold">How: </span>{current.how}</p>}
             {current.impact && <p className="mt-4 text-[0.9375rem]"><span className="font-semibold tabular-nums">{current.impact.amount}</span> {current.impact.text}.</p>}
             {did === 0
               ? <>
@@ -145,6 +157,9 @@ export default function Coach() {
             {asked
               ? <p role="status" className="mt-3 text-[0.9375rem] text-ink/80">We'll remind you in {asked}.</p>
               : <button onClick={later} className="mt-3 min-h-12 w-full rounded-md border border-ink/40 font-semibold">Not yet: remind me next month</button>}
+            {askedAdvisor === current.title
+              ? <p role="status" className="mt-3 text-[0.9375rem] text-ink/80">Your advisor will see your question.</p>
+              : <button onClick={() => askAdvisor(current)} className="mt-3 min-h-12 w-full rounded-md border border-ink/40 font-semibold">Ask my advisor about it</button>}
           </section>
         )}
 
@@ -179,6 +194,7 @@ export default function Coach() {
                   <ScoreRise from={did - 1} to={did} delay={0.5} duration={0.9} /> of {moves.length}</span>steps done</p>
               </div>
               <h2 className="display mt-8 text-[2.4rem]">Done: {(cheer.plain ?? cheer.title).toLowerCase()}</h2>
+              <p className="mt-2 text-sm text-mist/75">Saved on {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}. Your advisor sees it on their sheet.</p>
               {/* What the step is worth in money comes first; the score is the plan's way of counting it. */}
               {cheer.impact && (
                 <div className="mt-8 border-t border-mist/20 pt-5">
@@ -209,6 +225,7 @@ export default function Coach() {
                 <button onClick={() => setCheer(null)} className={`${partner ? 'mt-3' : 'mt-8'} min-h-12 w-full rounded-md bg-brass font-semibold text-ink`}>
                   {left > 0 ? 'See your next step' : 'Back to your plan'}
                 </button>
+                <button onClick={() => undo(cheer)} className="mt-2 min-h-11 w-full text-sm text-mist/75 underline decoration-mist/40 underline-offset-4">Undo, I haven't done it yet</button>
               </div>
             </motion.div>
           )}
