@@ -90,7 +90,7 @@ async function inbound({ family, person, name, text }) {
   return reply;
 }
 
-const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png" };
+const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".mp3": "audio/mpeg" };
 function serveWeb(path, res) {
   const dist = process.env.WEB_DIST ? pathToFileURL(resolve(process.env.WEB_DIST) + "/") : new URL("web/dist/", ROOT);
   let file = new URL("." + path, dist);
