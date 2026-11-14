@@ -18,7 +18,8 @@ export const logEvent = (family, person, type, payload) =>
   fetch('/api/event', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ family, person, type, payload }) })
 
 // One timing for every score change, so the counting number and the marker on the scale arrive together.
-export const RISE = { duration: 1.4, delay: 0.4, ease: [0.25, 0.1, 0.25, 1] }
+// Short on purpose: the final figure is readable within about half a second.
+export const RISE = { duration: 0.6, delay: 0.1, ease: [0.25, 0.1, 0.25, 1] }
 
 // Counts from one figure to another, on the shared timing unless told otherwise. `format` adds thousands commas.
 export function ScoreRise({ from, to, delay = RISE.delay, duration = RISE.duration, format = false }) {

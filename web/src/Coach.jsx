@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence, MotionConfig } from 'motion/react' // eslint-disable-line no-unused-vars -- used as <motion.div>, which this lint setup does not see
 import { useApi, logEvent, ScoreRise, Scale, Ring, Check, useSession, flag, scoreNow, userOf } from './shared.jsx'
+import { usd, minus, compact, Spark, ROLE } from './charts.jsx'
 
 const last = (events, who, type) => events.filter((e) => e.person === who && e.type === type).at(-1)?.payload
 const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1)
@@ -84,6 +85,61 @@ function Chat({ family, person, events }) {
           className="min-h-12 min-w-0 flex-1 rounded-md border border-ink/30 bg-white px-4 placeholder:text-ink/60" />
         <button disabled={busy || !text.trim()} className="min-h-12 rounded-md bg-ink px-5 font-semibold text-mist disabled:opacity-40">Send</button>
       </form>
+    </section>
+  )
+}
+
+// The figures that matter, read only from their story: what's theirs, the year's balance, the score, the cash cushion,
+// and the plan's projection of their savings as a sparkline. A calm statement under hairlines, not a wall of tiles.
+// Today's figures are exact, as on the story cards; the projection is compact, as on the years card.
+function Fig({ label, note, value, tone = '', children, className = '' }) {
+  return (
+    <div className={`min-w-0 border-b border-ink/15 py-3 ${className}`}>
+      <dt className="text-sm text-ink/75">{label}</dt>
+      <dd className={`display mt-1 text-[1.75rem] leading-none ${tone}`}>{value}</dd>
+      {note && <dd className="mt-1 text-[0.8125rem] text-ink/70">{note}</dd>}
+      {children && <dd className="mt-2">{children}</dd>}
+    </div>
+  )
+}
+function KeyFigures({ data, score }) {
+  const card = (t) => data.person.cards.find((c) => c.type === t)
+  const worth = card('worth'), money = card('money'), goals = card('goals'), years = card('years')
+  const short = money && money.left < 0
+  const months = goals?.cushion_months
+  const runs = years?.runs_out_year
+  const series = years && (runs ? years.series.filter((d) => d.year <= runs) : years.series)
+  const C = ROLE.light
+  // each figure as the props of one Fig, so the grid can draw the hairline between columns on the cell itself
+  const cells = [
+    worth && { key: 'worth', label: "What's yours", value: usd(worth.net_worth), note: `Today: own ${usd(worth.assets)}, owe ${usd(worth.debts)}`,
+      // what they own, as one thin bar: the owed part, then what's yours
+      children: worth.net_worth > 0 && worth.debts > 0 && <div className="flex h-2 gap-[2px]" aria-hidden>
+        <span className="rounded-l-full" style={{ width: `${(worth.debts / worth.assets) * 100}%`, background: C.neutral }} />
+        <span className="flex-1 rounded-r-full" style={{ background: C.yours }} />
+      </div> },
+    money && { key: 'money', label: short ? 'Short each year' : 'Left over each year', value: short ? minus(-money.left) : usd(money.left),
+      tone: short ? 'text-signal-ink' : '', note: short ? 'More goes out than comes in' : 'After bills, saving and debts' },
+    { key: 'score', label: 'Health score', value: <>{score} <span className="text-base text-ink/70">of 100</span></>, children: <Scale value={score} /> },
+    months != null && { key: 'cushion', label: 'Cash cushion', value: `${months} ${months === 1 ? 'month' : 'months'}`, note: 'Of essential spending, in cash' },
+  ].filter(Boolean)
+  return (
+    <section aria-label="Your key figures" className="mt-5">
+      <dl className="grid grid-cols-2 border-t border-ink/15">
+        {cells.map(({ key, ...c }, k) => <Fig key={key} {...c} className={k % 2 ? 'border-l border-ink/15 pl-4' : 'pr-4'} />)}
+      </dl>
+      {series && (
+        <div className="border-b border-ink/15 py-3">
+          <p className="text-sm text-ink/75">Savings and investments, projected (future dollars)</p>
+          <div className="mt-2 flex items-center justify-between gap-3 text-[0.9375rem] tabular-nums">
+            <span className="flex-none">Today {compact(series[0].invested)}</span>
+            <Spark values={series.map((d) => d.invested)} w={84} h={32} color={C.yours} end={runs ? C.short : C.yours} />
+            {runs
+              ? <span className="flex-none font-semibold text-signal-ink">Runs out {runs}</span>
+              : <span className="flex-none">{series.at(-1).year}: {compact(series.at(-1).invested)}</span>}
+          </div>
+        </div>
+      )}
     </section>
   )
 }
@@ -212,10 +268,7 @@ export default function Coach() {
             <Me family={family} person={person} name={data.person.name} />
           </div>
           <h1 className="display mt-6 text-[2.6rem]">{hello}, {data.person.name}</h1>
-          <div className="mt-5">
-            <p className="flex items-baseline justify-between text-sm"><span className="text-ink/75">Your plan's health score, out of 100</span><span className="display text-[1.9rem] tabular-nums">{score}</span></p>
-            <Scale value={score} />
-          </div>
+          <KeyFigures data={data} score={score} />
           {intro && (
             <p role="status" className="mt-4 flex items-center justify-between gap-3 border-l-2 border-brass bg-white py-1 pl-3 text-[0.9375rem]">
               This is your home. Everything about your plan lives here.
@@ -264,7 +317,6 @@ export default function Coach() {
           )}
         </section>
 
-        {partner && <Together family={family} person={person} partner={partner} events={events} moves={moves} done={done} />}
 
         <section aria-labelledby="story" className="mt-12 border-t border-ink pt-5">
           <h2 id="story" className="display text-[1.75rem]">Your story</h2>
@@ -307,6 +359,8 @@ export default function Coach() {
               : <p className="flex min-h-12 items-center text-sm text-ink/70">No full plan PDF for this plan</p>}
           </div>
         </section>
+
+        {partner && <Together family={family} person={person} partner={partner} events={events} moves={moves} done={done} />}
 
         <AnimatePresence>
           {cheer && (

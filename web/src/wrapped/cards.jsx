@@ -5,6 +5,7 @@ import { useApi, ScoreRise, Scale, Check } from '../shared.jsx'
 export { Years } from './years.jsx'
 export { Worth, Money, Goals } from './picture.jsx'
 import { pathsFor } from './plan.js'
+import { ROLE, useTween } from '../charts.jsx'
 
 const variant = (card, worry) => card.variants?.[worry.id] ?? card.variants?.other
 const post = (url, body) => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
@@ -41,6 +42,7 @@ export function Worry({ card, onWorry }) {
 // The area they asked about (its `worry` matches the one they picked) is drawn in brass with a mark beside it;
 // the weakest area is in the signal colour. When one area is both, it says both.
 function Pillars({ pillars, worry }) {
+  const tween = useTween()
   const rows = pillars.map((p) => { const [got, max] = p.points.split('/').map(Number); return { ...p, got, max } })
   const most = Math.max(...rows.map((r) => r.max))
   const weak = rows.reduce((a, b) => (b.got / b.max < a.got / a.max ? b : a))
@@ -52,11 +54,11 @@ function Pillars({ pillars, worry }) {
         <li key={r.name} className={`relative ${r === asked ? '-mx-3 rounded-sm bg-mist/[0.07] px-3 py-2' : ''} ${r === weak ? 'text-signal' : r === asked ? 'text-brass' : ''}`}>
           <div className="flex items-baseline justify-between gap-4 text-[0.9375rem]">
             <span className={r === asked ? 'font-semibold' : ''}>{r.plain ?? r.name}</span>
-            <span className="tabular-nums"><ScoreRise from={0} to={r.got} delay={0.25 + n * 0.22} duration={0.55} /><span className="opacity-70">/{r.max}</span></span>
+            <span className="tabular-nums"><ScoreRise from={0} to={r.got} delay={0.1 + n * 0.05} duration={0.4} /><span className="opacity-70">/{r.max}</span></span>
           </div>
           <div className={`mt-1.5 bg-current/20 ${r === asked ? 'h-3' : 'h-2'}`} style={{ width: `${(r.max / most) * 100}%` }}>
             <motion.div className="h-full origin-left bg-current" style={{ width: `${(r.got / r.max) * 100}%` }}
-              initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.55, delay: 0.25 + n * 0.22, ease: 'easeOut' }} />
+              initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={tween(0.1 + n * 0.05, 0.4)} />
           </div>
           {note(r) && <p className="mt-1 text-[0.8125rem]">{note(r)}</p>}
         </li>
@@ -82,7 +84,7 @@ export function How({ card, worry }) {
         <div className="flex items-baseline justify-between text-[0.9375rem]">
           <span>Your health score</span><span className="tabular-nums">{card.score} <span className="opacity-70">of 100</span></span>
         </div>
-        <Scale value={card.score} slide delay={0.25 + card.pillars.length * 0.22} className="mt-2" />
+        <Scale value={card.score} slide delay={0.1 + card.pillars.length * 0.05} className="mt-2" />
       </div>
     </>
   )
@@ -183,31 +185,43 @@ export function Step({ card, data, worry, family, person }) {
   )
 }
 
-// Every step of the plan on the score's own 0 to 100 axis, from where they are to where the step takes them.
-// A step that leaves the score where it is protects what they have, so it says so instead of drawing nothing.
-function Moves({ moves, first }) {
+// Every step of the plan on the score's own 0 to 100 axis: the same track for each, so the points each step adds
+// compare by length. The first step is in brass. A step that leaves the score where it is protects what they have:
+// it is drawn as protection, with a shield and what it covers, never as an empty bar. What a step is worth in money sits under it.
+const Shield = () => (
+  <svg viewBox="0 0 16 16" className="size-4 flex-none" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden>
+    <path d="M8 1.75 13.25 3.5v4c0 3.2-2.2 5.6-5.25 6.75C4.95 13.1 2.75 10.7 2.75 7.5v-4z" />
+  </svg>
+)
+function Moves({ moves, first, worth }) {
+  const tween = useTween()
+  const C = ROLE.light
   const gain = (m) => m.score_after - m.score_before
   const big = moves.reduce((a, b) => (gain(b) > gain(a) ? b : a))
   return (
-    <ol className="space-y-3.5">
+    <ol className="space-y-3">
       {moves.map((m, n) => {
-        const lead = m.title === first
+        const lead = m.title === first, g = gain(m)
         return (
           <li key={m.title}>
             <div className="flex items-baseline justify-between gap-3 text-[0.9375rem] leading-snug">
               <span className={lead ? 'font-semibold' : ''}>{m.plain ?? m.title}</span>
-              <span className="flex-none text-sm tabular-nums text-ink/70">{gain(m) > 0 ? `${m.score_before} to ${m.score_after}` : 'Protection'}</span>
+              {g > 0
+                ? <span className="flex-none text-sm tabular-nums"><span className="font-semibold">+{g} points</span><span className="sr-only">, from {m.score_before} to {m.score_after}</span></span>
+                : <span className="flex flex-none items-center gap-1 text-sm font-semibold"><Shield />Protection<span className="sr-only">: no change to the score on its own</span></span>}
             </div>
-            {gain(m) > 0
-              ? <div className="relative mt-1.5 h-2.5 bg-ink/10">
-                  <div className="absolute inset-y-0 left-0 bg-ink/25" style={{ width: `${m.score_before}%` }} />
-                  <motion.div className={`absolute inset-y-0 origin-left ${lead ? 'bg-brass' : 'bg-ink'}`} style={{ left: `${m.score_before}%`, width: `${gain(m)}%` }}
-                    initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.6, delay: 2 + n * 0.25, ease: 'easeOut' }} />
+            {g > 0
+              ? <div className="relative mt-1.5 h-2.5 rounded-[2px]" style={{ background: C.track }} aria-hidden>
+                  <div className="absolute inset-y-0 left-0 rounded-l-[2px] bg-ink/25" style={{ width: `${m.score_before}%` }} />
+                  <motion.div className="absolute inset-y-0 origin-left rounded-r-[2px]" style={{ left: `calc(${m.score_before}% + 2px)`, width: `calc(${g}% - 2px)`, background: lead ? C.yours : C.own }}
+                    initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={tween(n * 0.05, 0.45)} />
                 </div>
-              : <p className="mt-1 text-sm text-ink/70">{m.impact ? <><span className="font-semibold tabular-nums text-ink">{m.impact.amount}</span> {m.impact.text}. </> : 'Protects what you have. '}The score counts it with your other steps.</p>}
-            {(lead || m === big) && gain(m) > 0 && (
+              : !m.impact && <p className="mt-1 text-sm text-ink/70">No change to the score on its own; the plan counts it with your other steps.</p>}
+            {/* the first step's worth already leads the card: not said twice */}
+            {m.impact && !(lead && worth) && <p className="mt-1 text-sm text-ink/75"><span className="font-semibold tabular-nums text-ink">{m.impact.amount}</span> {m.impact.text}</p>}
+            {(lead || (m === big && g > 0)) && (
               <p className={`mt-1 text-sm font-semibold ${lead ? 'text-brass-ink' : ''}`}>
-                {lead && m === big ? 'Your first step, and the biggest change' : lead ? 'Your first step' : 'The biggest change'}
+                {lead && m === big && g > 0 ? 'Your first step, and the biggest change' : lead ? 'Your first step' : 'The biggest change'}
               </p>
             )}
           </li>
@@ -227,23 +241,27 @@ export function Gain({ card, data }) {
       {/* what the step is worth in money leads; the score is the plan's way of counting it */}
       {worth && (
         <div className="mt-5 border-t border-ink/15 pt-3">
-          <p className="display text-[3.4rem] leading-none tabular-nums text-brass-ink">{worth.amount}</p>
+          <p className="display text-[3rem] leading-none tabular-nums text-brass-ink">{worth.amount}</p>
           <p className="mt-1.5 text-[1.0625rem] leading-snug">{worth.text}</p>
         </div>
       )}
-      <div className={`${worth ? 'mt-5' : 'mt-5 border-t border-ink/15 pt-3'} grid grid-cols-2 gap-6`}>
-        <div>
-          <p className="text-sm text-ink/70">{worth ? 'Health score today' : 'Today'}</p>
-          <p className={`display mt-1 ${worth ? 'text-[2.25rem]' : 'text-[3.75rem]'} leading-none tabular-nums text-ink/70`}>{card.score_before}</p>
-        </div>
-        <div>
-          <p className="text-sm text-ink/70">After your first step</p>
-          <p className={`display mt-1 ${worth ? 'text-[2.25rem]' : 'text-[3.75rem]'} leading-none tabular-nums`}><ScoreRise from={card.score_before} to={card.score_after} /></p>
-        </div>
-      </div>
-      <Scale value={card.score_after} from={card.score_before} className="mt-4" />
-      <h2 className="mt-7 text-sm font-semibold">Every step in your plan, out of 100</h2>
-      <div className="mt-3"><Moves moves={data.family.moves} first={first} /></div>
+      {/* with a money figure leading, the score is one line under it; without one, the score is the headline */}
+      {worth
+        ? <p className="mt-4 flex items-baseline justify-between gap-3 text-[0.9375rem]"><span className="text-ink/75">Health score after your first step</span>
+            <span className="tabular-nums"><span className="text-ink/70">{card.score_before} to </span><span className="display text-[1.75rem] leading-none"><ScoreRise from={card.score_before} to={card.score_after} /></span></span></p>
+        : <div className="mt-5 grid grid-cols-2 gap-6 border-t border-ink/15 pt-3">
+            <div>
+              <p className="text-sm text-ink/70">Today</p>
+              <p className="display mt-1 text-[3.75rem] leading-none tabular-nums text-ink/70">{card.score_before}</p>
+            </div>
+            <div>
+              <p className="text-sm text-ink/70">After your first step</p>
+              <p className="display mt-1 text-[3.75rem] leading-none tabular-nums"><ScoreRise from={card.score_before} to={card.score_after} /></p>
+            </div>
+          </div>}
+      <Scale value={card.score_after} from={card.score_before} className={`${worth ? 'mt-2' : 'mt-4'} flex-none`} />
+      <h2 className="mt-5 text-sm font-semibold">Points each step adds to your health score</h2>
+      <div className="mt-3"><Moves moves={data.family.moves} first={first} worth={worth} /></div>
     </>
   )
 }
