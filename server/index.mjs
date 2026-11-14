@@ -1,19 +1,22 @@
 // One server: the API and the built web app. Run: node server/index.mjs  (or npm start)
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
-import { extname } from "node:path";
+import { extname, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 import { coachReply } from "./coach.mjs";
 import { llm } from "./llm.mjs";
-import { nextGoal, nudgeText, saysDone, people, sendWhatsApp, twilioReady, validTwilioSignature } from "./nudges.mjs";
+import { nextGoal, nextMonth, nudgeText, saysDone, people, sendWhatsApp, twilioReady, validTwilioSignature } from "./nudges.mjs";
 
 const ROOT = new URL("../", import.meta.url);
-try { process.loadEnvFile(new URL(".env", ROOT).pathname); } catch {}
+try { process.loadEnvFile(fileURLToPath(new URL(".env", ROOT))); } catch {}
 const PORT = Number(process.env.PORT || 3001);
-const PUBLIC_URL = (process.env.PUBLIC_URL || `http://localhost:${PORT}`).replace(/\/$/, "");
+// Render and Railway give the app its public address on their own; PUBLIC_URL wins when set.
+const PUBLIC_URL = (process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL
+  || (process.env.RAILWAY_PUBLIC_DOMAIN && `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`) || `http://localhost:${PORT}`).replace(/\/$/, "");
 const ID = /^[a-z-]+$/; // family and person ids are lowercase slugs
 
-const db = new DatabaseSync(process.env.DB_PATH || new URL("server/db.sqlite", ROOT).pathname);
+const db = new DatabaseSync(process.env.DB_PATH || fileURLToPath(new URL("server/db.sqlite", ROOT)));
 db.exec(`CREATE TABLE IF NOT EXISTS events (
   id INTEGER PRIMARY KEY, family TEXT NOT NULL, person TEXT NOT NULL,
   type TEXT NOT NULL, payload TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)`);
@@ -89,7 +92,7 @@ async function inbound({ family, person, name, text }) {
 
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png" };
 function serveWeb(path, res) {
-  const dist = new URL("web/dist/", ROOT);
+  const dist = process.env.WEB_DIST ? pathToFileURL(resolve(process.env.WEB_DIST) + "/") : new URL("web/dist/", ROOT);
   let file = new URL("." + path, dist);
   if (!file.pathname.startsWith(dist.pathname) || !existsSync(file) || path.endsWith("/")) file = new URL("index.html", dist);
   if (!existsSync(file)) return send(res, 404, { error: "web not built: run npm run build" });
@@ -115,7 +118,15 @@ export const server = createServer(async (req, res) => {
       const person = s?.people.find((p) => p.id === c);
       if (!person) return send(res, 404, { error: "not found" });
       const { people, ...family } = s;
-      return send(res, 200, { family, person, partners: people.filter((p) => p.id !== c).map((p) => p.name) });
+      // report: whether the plan's full PDF is in cases/, for the "full plan" tab
+      return send(res, 200, { family: { ...family, report: existsSync(new URL(`cases/${b}/report.pdf`, ROOT)) }, person, partners: people.filter((p) => p.id !== c).map((p) => p.name) });
+    }
+    // GET /api/report/:family -> the plan's full PDF report, shown in the browser's own viewer
+    if (a === "report" && req.method === "GET" && ID.test(b) && story(b)) {
+      const f = new URL(`cases/${b}/report.pdf`, ROOT);
+      if (!existsSync(f)) return send(res, 404, { error: "no report for this plan" });
+      res.writeHead(200, { "content-type": "application/pdf", "content-disposition": `inline; filename="${b}-plan.pdf"` });
+      return res.end(readFileSync(f));
     }
     // POST /api/event {family, person, type, payload}
     if (a === "event" && req.method === "POST") {
@@ -138,33 +149,51 @@ export const server = createServer(async (req, res) => {
       if (!llm()) return send(res, 503, { error: "coach not configured: put GOOGLE_API_KEY or TEAM_KEY in .env" });
       if (overLimit()) return send(res, 429, { error: "too many messages, try again in a minute" });
       const about = /^[a-z]+$/.test(q.about) ? q.about : undefined;
+      const channel = q.channel === "voice" ? "voice" : "web"; // voice: written to be read aloud
       let out;
       try {
-        out = await coachReply({ family: q.family, person: q.person, name: who.name, about, message, events: familyEvents(q.family) });
+        out = await coachReply({ family: q.family, person: q.person, name: who.name, about, message, events: familyEvents(q.family), channel });
       } catch (err) {
         console.error("coach:", err.message);
         return send(res, 502, { error: "coach unavailable" });
       }
-      addEvent.run(q.family, q.person, "chat_user", JSON.stringify({ label: message, about }));
-      addEvent.run(q.family, q.person, "chat_coach", JSON.stringify({ label: out.reply, advisor: out.advisor }));
+      addEvent.run(q.family, q.person, "chat_user", JSON.stringify({ label: message, about, ...(channel === "voice" && { channel }) }));
+      addEvent.run(q.family, q.person, "chat_coach", JSON.stringify({ label: out.reply, advisor: out.advisor, ...(channel === "voice" && { channel }) }));
       return send(res, 200, out);
     }
-    // POST /api/nudge {family, person, kind: "date" | "idle", at?} -> {text, sent}
+    // POST /api/remind {family, person} -> {when, at}: "remind me next month", from the story or the steps.
+    // Logged for the advisor's sheet, which can send it when it falls due (or now, for the demo).
+    if (a === "remind" && req.method === "POST") {
+      const q = await readBody(req);
+      if (!findPerson(q.family, q.person)) return send(res, 400, { error: "invalid reminder" });
+      const { at, label } = nextMonth();
+      addEvent.run(q.family, q.person, "remind_me", JSON.stringify({ label, at }));
+      return send(res, 201, { when: label, at });
+    }
+    // POST /api/nudge {family, person, kind, at?, from?} -> {text, sent}
     // Writes the message that brings the person back and sends it over WhatsApp when Twilio is set up.
+    // kind: "date" | "idle" | "remind" from the advisor; "partner" (answer the story) and "partner_done" (a step was done),
+    // sent by the partner `from` or, for "partner" without `from`, by the advisor.
     // `at` (a date) lets the advisor view play "it is now August 2028" for the demo.
     if (a === "nudge" && req.method === "POST") {
       const q = await readBody(req);
       const who = findPerson(q.family, q.person);
+      const from = q.from === undefined ? null : findPerson(q.family, q.from);
       const at = q.at ? new Date(q.at) : new Date();
-      if (!who || !["date", "idle"].includes(q.kind) || Number.isNaN(at.getTime())) return send(res, 400, { error: "invalid nudge" });
+      if (!who || !["date", "idle", "remind", "partner", "partner_done"].includes(q.kind) || Number.isNaN(at.getTime())
+        || (q.from !== undefined && (!from || from.id === who.id)) || (q.kind === "partner_done" && !from))
+        return send(res, 400, { error: "invalid nudge" });
       if (overLimit()) return send(res, 429, { error: "too many messages, try again in a minute" });
       const fh = JSON.parse(readFileSync(new URL(`cases/${q.family}/financial-health.json`, ROOT), "utf8"));
-      const step = openStep(q.family);
+      // the step just done, for "partner_done"; the open one otherwise
+      const done = familyEvents(q.family).filter((e) => e.type === "step_done").at(-1)?.payload?.label;
+      const step = q.kind === "partner_done" ? story(q.family).moves.find((m) => m.title === done) : openStep(q.family);
+      const answered = familyEvents(q.family).some((e) => e.person === q.person && e.type === "worry");
       const text = nudgeText({
-        kind: q.kind, name: who.name, step: step && (step.plain ?? step.title),
-        goal: nextGoal(fh.goals.chartGoals, at), link: link(q.family, q.person),
+        kind: q.kind, name: who.name, step: step && (step.plain ?? step.title), from: from?.name, answered,
+        goal: nextGoal(fh.goals.chartGoals, at, who.name), link: link(q.family, q.person),
       });
-      addEvent.run(q.family, q.person, "nudge_sent", JSON.stringify({ label: text, kind: q.kind }));
+      addEvent.run(q.family, q.person, "nudge_sent", JSON.stringify({ label: text, kind: q.kind, from: from?.id }));
       const phone = people().find((p) => p.family === q.family && p.person === q.person)?.phone;
       const { sent } = await sendWhatsApp(phone, text);
       return send(res, 200, { text, sent });
@@ -209,5 +238,5 @@ export const server = createServer(async (req, res) => {
   }
 });
 
-if (import.meta.url === `file://${process.argv[1]}`)
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1]))
   server.listen(PORT, () => console.log(`App on http://localhost:${PORT} · Coach: ${llm()?.name ?? "off (no AI key in .env)"}`));

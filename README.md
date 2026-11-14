@@ -22,13 +22,19 @@ For development with hot reload: `npm run dev` (API on 3001, web on 5173).
 | `server/coach.mjs` | The Coach (`POST /api/coach`): explains the plan with the family's own answers as memory, hands decisions to the advisor, and drops any reply holding a figure that is not in the plan |
 | `server/nudges.mjs` | Reminders and WhatsApp: `POST /api/nudge`, the phone preview (`/api/phone`) and Twilio's webhook (`POST /api/whatsapp`, signature checked) |
 | `web/` | Vite + React + Tailwind: `/f/:family/:person/story` (the Wrapped), `/f/:family/:person/coach` (steps and Coach), `/advisor/:family` (the advisor's sheet and reminders), `/phone/:family/:person` (preview of the WhatsApp conversation) |
-| `.claude/agents/` | The art director, copywriter and critic briefs used to design and write the cards |
+| `.claude/agents/` | The art director, copywriter and critic briefs used to design and write the cards; the data auditor (every figure traced to the plan) and the integrations engineer (MCP, AI and `.env`) |
 
 **Card texts.** Copy `.env.example` to `.env` and put your team key in `TEAM_KEY`; `npm run stories` then asks the AI proxy for one text per worry. The AI may only write `{{placeholders}}`: the script fills every figure from the plan and rejects any text with a digit or an unknown placeholder. Without a key (or with `npm run stories -- --mock`) it writes fixed templates.
+
+**Go deeper.** Swipe up on any card (or tap "Go deeper") for three ways in: the plan's full PDF report (`GET /api/report/:family`, from `cases/`; Samantha's case has none), *Listen* (`/f/:family/:person/voice`: the Coach explains that card out loud over a photo and answers spoken questions, with captions; the browser's own speech, so no extra key; voice questions need Chrome, Edge or Safari) and the written Coach chat. The photo is `web/public/voice/<family>.jpg`, or `web/public/voice/default.jpg` for every family; without one, a drawn background is used.
 
 **Coach.** Needs `TEAM_KEY` in `.env` (model `gpt-5-mini`, change with `COACH_MODEL`). Check its figure guard with `node server/coach.mjs`.
 
 **Reminders and WhatsApp.** From the advisor's sheet, a reminder is written from the plan (its next dated goal and the open step, never a money figure) and shows up in the phone preview; replying YES there marks the step done, anything else goes to the Coach. To send real WhatsApp messages through the Twilio sandbox, fill the `TWILIO_*`, `PUBLIC_URL` and `WHATSAPP_PEOPLE` lines of `.env` and point the sandbox's "when a message comes in" webhook to `PUBLIC_URL/api/whatsapp`. In production WhatsApp only lets a business start a conversation with an approved template, and free replies are allowed for 24 hours after the person's last message.
+
+**Deploy (a public link).** Render: *New > Blueprint*, pick this repo; `render.yaml` sets the build (`npm --prefix web ci && npm run build`), the start (`npm start`) and Node 22, and asks for the Coach's key as a server variable: `GOOGLE_API_KEY` (Gemini) or `TEAM_KEY` (Sherpas proxy). Railway works the same way by hand: build command `npm --prefix web ci && npm run build`, start command `npm start`, variable `TEAM_KEY`. Both give the app its public address, which the reminder links use. On a free plan the database starts empty on every deploy.
+
+**Before the demo.** `npm run reset-db` deletes `server/db.sqlite`, so the story, the advisor's sheet and the phone start with no answers.
 
 Known limits: no login (synthetic data only), so the Coach endpoint is open; it is capped at 20 messages a minute to protect the team's AI credits.
 

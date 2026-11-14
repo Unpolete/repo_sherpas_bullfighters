@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { motion, AnimatePresence, MotionConfig } from 'motion/react'
+import { motion, AnimatePresence, MotionConfig } from 'motion/react' // eslint-disable-line no-unused-vars -- used as <motion.div>, which this lint setup does not see
 import { useApi, logEvent, ScoreRise, Scale, Ring, Check } from './shared.jsx'
 
 const gainText = (m) => m.score_after > m.score_before
@@ -92,6 +92,8 @@ export default function Coach() {
   const events = useApi(`/api/events/${family}`)
   const [justDone, setJustDone] = useState([])
   const [cheer, setCheer] = useState(null)
+  const [told, setTold] = useState(null) // the partner's name once they've been told about the step
+  const [remind, setRemind] = useState(null) // "December 2026" once a reminder is set
   if (!data || !events) return null
   const moves = data.family.moves
   // steps belong to the family: either partner can mark one done
@@ -99,11 +101,19 @@ export default function Coach() {
   const current = moves.find((m) => !done.has(m.title))
   const left = moves.filter((m) => !done.has(m.title)).length
   const did = moves.length - left
-  const markDone = (m) => {
-    logEvent(family, person, 'step_done', { label: m.title })
+  const partner = data.partners?.[0] // a couple's other adult, by first name
+  // the reminder already asked for, if any, so a returning person sees it instead of the button
+  const asked = remind ?? events.filter((e) => e.person === person && e.type === 'remind_me').at(-1)?.payload?.label
+  const markDone = async (m) => {
+    await logEvent(family, person, 'step_done', { label: m.title }) // logged first: telling the partner names this step
     setJustDone((d) => [...d, m.title])
+    setTold(null)
     setCheer(m)
   }
+  const post = (path, body) => fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ family, ...body }) })
+    .then((r) => (r.ok ? r.json() : null)).catch(() => null)
+  const tell = async () => { if (await post('/api/nudge', { person: partner.toLowerCase(), kind: 'partner_done', from: person })) setTold(partner) }
+  const later = async () => { const r = await post('/api/remind', { person }); if (r) setRemind(r.when) }
 
   return (
     <MotionConfig reducedMotion="user">
@@ -114,17 +124,27 @@ export default function Coach() {
             <span className="text-center text-xs leading-tight"><span className="display block text-xl tabular-nums">{did}/{moves.length}</span>done</span>
           </Ring>
         </div>
+        {/* the ring already counts the steps: this line says what to do with them */}
         <p className="mt-3 leading-relaxed text-ink/80">
-          {current ? `${left} of ${moves.length} ${left === 1 ? 'step' : 'steps'} left, ${data.person.name}.` : 'Your advisor can see it. Talk to them about what comes after.'}
+          {!current ? 'Your advisor can see it. Talk to them about what comes after.'
+            : did === 0 ? `One at a time, ${data.person.name}. This is the one your plan puts first.` : `One at a time, ${data.person.name}. This is your plan's next step.`}
         </p>
 
         {current && (
           <section className="mt-8 border-l-2 border-brass pl-5">
             <h2 className="display text-[1.9rem]">{current.plain ?? current.title}</h2>
             <p className="mt-3 leading-relaxed text-ink/80">In your plan's words: {current.action.replace(/\.$/, '')}.</p>
-            <p className="mt-4 text-[0.9375rem] font-semibold">{gainText(current)}</p>
-            {current.score_after > current.score_before && <Scale value={current.score_after} from={current.score_before} className="mt-3" />}
-            <button onClick={() => markDone(current)} className="mt-6 min-h-12 w-full rounded-md bg-ink font-semibold text-mist">Yes, it's done</button>
+            {current.impact && <p className="mt-4 text-[0.9375rem]"><span className="font-semibold tabular-nums">{current.impact.amount}</span> {current.impact.text}.</p>}
+            {did === 0
+              ? <>
+                  <p className="mt-4 text-[0.9375rem] font-semibold">{gainText(current)}</p>
+                  {current.score_after > current.score_before && <Scale value={current.score_after} from={current.score_before} className="mt-3" />}
+                </>
+              : <p className="mt-4 text-[0.9375rem] font-semibold">Your plan counts it together with the step{did > 1 ? 's' : ''} you've done.</p>}
+            <button onClick={() => markDone(current)} className="mt-6 min-h-12 w-full rounded-md bg-ink font-semibold text-mist">{current.decide ? "Yes, I've agreed it with my advisor" : "Yes, it's done"}</button>
+            {asked
+              ? <p role="status" className="mt-3 text-[0.9375rem] text-ink/80">We'll remind you in {asked}.</p>
+              : <button onClick={later} className="mt-3 min-h-12 w-full rounded-md border border-ink/40 font-semibold">Not yet: remind me next month</button>}
           </section>
         )}
 
@@ -159,9 +179,22 @@ export default function Coach() {
                   <ScoreRise from={did - 1} to={did} delay={0.5} duration={0.9} /> of {moves.length}</span>steps done</p>
               </div>
               <h2 className="display mt-8 text-[2.4rem]">Done: {(cheer.plain ?? cheer.title).toLowerCase()}</h2>
+              {/* What the step is worth in money comes first; the score is the plan's way of counting it. */}
+              {cheer.impact && (
+                <div className="mt-8 border-t border-mist/20 pt-5">
+                  <motion.p className="display text-[3.5rem] leading-none tabular-nums text-brass" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.5 }}>
+                    {/^\$[\d,]+$/.test(cheer.impact.amount)
+                      ? <>$<ScoreRise from={0} to={Number(cheer.impact.amount.replace(/[$,]/g, ''))} delay={0.9} format /></>
+                      : cheer.impact.amount}
+                  </motion.p>
+                  <p className="mt-2 text-[1.0625rem] leading-snug text-mist/85">{cheer.impact.text}</p>
+                </div>
+              )}
               <div className="mt-auto">
                 {cheer.score_after > cheer.score_before
-                  ? <>
+                  ? cheer.impact
+                    ? <p className="pt-6 text-[0.9375rem] text-mist/70">Your plan's health score: <span className="tabular-nums text-mist">{cheer.score_before} to {cheer.score_after}</span></p>
+                    : <>
                       <div className="grid grid-cols-2 gap-6 border-t border-mist/20 pt-4">
                         <div><p className="text-sm text-mist/70">Before</p><p className="display mt-1 text-[3.25rem] tabular-nums text-mist/70">{cheer.score_before}</p></div>
                         <div><p className="text-sm text-mist/70">Now</p><p className="display mt-1 text-[3.25rem] tabular-nums"><ScoreRise from={cheer.score_before} to={cheer.score_after} delay={1.2} /></p></div>
@@ -169,8 +202,11 @@ export default function Coach() {
                       <Scale value={cheer.score_after} from={cheer.score_before} delay={1.2} className="mt-5" />
                       <p className="mt-5 text-sm text-mist/70">Your plan's health score, out of 100</p>
                     </>
-                  : <p className="border-t border-mist/20 pt-4 leading-relaxed text-mist/85">This one protects your family. Your plan counts it toward your score together with your other steps.</p>}
-                <button onClick={() => setCheer(null)} className="mt-8 min-h-12 w-full rounded-md bg-brass font-semibold text-ink">
+                  : <p className={`${cheer.impact ? 'pt-6' : 'border-t border-mist/20 pt-4'} leading-relaxed text-mist/85`}>This one protects your family. Your plan counts it toward your score together with your other steps.</p>}
+                {partner && (told
+                  ? <p role="status" className="mt-8 flex min-h-12 items-center justify-center gap-2 font-semibold"><Check ring={false} className="size-5 text-brass" />Sent to {told}'s phone</p>
+                  : <button onClick={tell} className="mt-8 min-h-12 w-full rounded-md border border-mist/50 font-semibold">Tell {partner}</button>)}
+                <button onClick={() => setCheer(null)} className={`${partner ? 'mt-3' : 'mt-8'} min-h-12 w-full rounded-md bg-brass font-semibold text-ink`}>
                   {left > 0 ? 'See your next step' : 'Back to your plan'}
                 </button>
               </div>

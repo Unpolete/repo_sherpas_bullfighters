@@ -20,21 +20,33 @@
       "plain": "Get more life insurance",
       "action": "Add $1,166,000 of life insurance between you, so the family is covered if one of you dies.",
       "score_before": 52,
-      "score_after": 57
+      "score_after": 57,
+      "impact": {
+        "amount": "$1,166,000",
+        "text": "more life insurance, paid to your family if one of you dies"
+      }
     },
     {
       "title": "Add umbrella cover",
       "plain": "Add umbrella insurance against lawsuits",
       "action": "Add $1M of umbrella insurance. It pays if someone sues you for more than your home or car insurance covers.",
       "score_before": 52,
-      "score_after": 56
+      "score_after": 56,
+      "impact": {
+        "amount": "$1M",
+        "text": "of protection if someone sues you for more than your other insurance pays"
+      }
     },
     {
       "title": "Raise annual savings",
       "plain": "Put your leftover money toward retirement",
       "action": "Put the $15,032 a year you have left over into retirement savings.",
       "score_before": 52,
-      "score_after": 55
+      "score_after": 55,
+      "impact": {
+        "amount": "$15,032",
+        "text": "a year now going into your retirement savings"
+      }
     }
   ],
   "people": [
@@ -45,6 +57,184 @@
       "retirement_age": 62,
       "risk_profile": "Growth",
       "cards": [
+        {
+          "type": "worth",
+          "title": "What your family owns and owes",
+          "own": [
+            {
+              "label": "Home",
+              "amount": 750000,
+              "parts": [
+                {
+                  "name": "Primary home",
+                  "amount": 750000
+                }
+              ]
+            },
+            {
+              "label": "Investments",
+              "amount": 330000,
+              "parts": [
+                {
+                  "name": "Taxable Brokerage",
+                  "amount": 50000
+                },
+                {
+                  "name": "529 College Savings",
+                  "amount": 30000
+                },
+                {
+                  "name": "401(k) - Daniel",
+                  "amount": 150000
+                },
+                {
+                  "name": "401(k) - Emily",
+                  "amount": 100000
+                }
+              ]
+            },
+            {
+              "label": "Car",
+              "amount": 35000,
+              "parts": [
+                {
+                  "name": "Toyota Highlander",
+                  "amount": 35000
+                }
+              ]
+            },
+            {
+              "label": "Bank cash",
+              "amount": 14000,
+              "parts": [
+                {
+                  "name": "Savings account",
+                  "amount": 9000
+                },
+                {
+                  "name": "Checking account",
+                  "amount": 5000
+                }
+              ]
+            }
+          ],
+          "owe": [
+            {
+              "label": "Mortgage",
+              "amount": 560000,
+              "parts": [
+                {
+                  "name": "Primary home mortgage",
+                  "amount": 560000
+                }
+              ]
+            },
+            {
+              "label": "Car loan",
+              "amount": 28000,
+              "parts": [
+                {
+                  "name": "Toyota Highlander loan",
+                  "amount": 28000
+                }
+              ]
+            },
+            {
+              "label": "Credit card",
+              "amount": 18000,
+              "parts": [
+                {
+                  "name": "Chase Sapphire",
+                  "amount": 18000
+                }
+              ]
+            },
+            {
+              "label": "Student loan",
+              "amount": 12000,
+              "parts": [
+                {
+                  "name": "Student loan - Daniel",
+                  "amount": 12000
+                }
+              ]
+            }
+          ],
+          "assets": 1129000,
+          "debts": 618000,
+          "net_worth": 511000,
+          "said": "You and Emily own more than you owe: $511,000 is yours after every debt, and most of what you owe is the mortgage on your home."
+        },
+        {
+          "type": "money",
+          "title": "A year of your money",
+          "income": 280000,
+          "earners": [
+            {
+              "name": "Daniel",
+              "amount": 160000
+            },
+            {
+              "name": "Emily",
+              "amount": 120000
+            }
+          ],
+          "out": [
+            {
+              "label": "Living costs",
+              "amount": 84000
+            },
+            {
+              "label": "Taxes",
+              "amount": 78678
+            },
+            {
+              "label": "Your home",
+              "amount": 60450
+            },
+            {
+              "label": "Saving",
+              "amount": 26000
+            },
+            {
+              "label": "Debt payments",
+              "amount": 15840
+            }
+          ],
+          "left": 15032,
+          "said": "Your two salaries pay for the whole year, saving included, and leave about $15,032, the money the rest of your plan has to share."
+        },
+        {
+          "type": "goals",
+          "title": "What your plan is working toward",
+          "plan_year": 2026,
+          "items": [
+            {
+              "year": 2033,
+              "kind": "college",
+              "label": "Oliver starts college",
+              "amount": 60000,
+              "of": "per child, all years",
+              "in_years": 7
+            },
+            {
+              "year": 2035,
+              "kind": "college",
+              "label": "Sophia starts college",
+              "amount": 60000,
+              "of": "per child, all years",
+              "in_years": 9
+            },
+            {
+              "year": 2044,
+              "kind": "retire",
+              "label": "You both retire",
+              "in_years": 18,
+              "note": "Emily at 60, Daniel at 62"
+            }
+          ],
+          "cushion_months": 1.4
+        },
         {
           "type": "worry",
           "title": "Daniel, what keeps you up at night?",
@@ -78,34 +268,38 @@
           "band": "vulnerable",
           "pillars": [
             {
-              "name": "Savings and cash flow",
-              "points": "16/30"
+              "name": "Saving and spending",
+              "points": "16/30",
+              "worry": "retirement"
             },
             {
               "name": "Debt",
-              "points": "15/20"
+              "points": "15/20",
+              "worry": "debt"
             },
             {
               "name": "Investments",
               "points": "8/15"
             },
             {
-              "name": "Liquidity and emergency fund",
-              "points": "13/15"
+              "name": "Cash for emergencies",
+              "points": "13/15",
+              "worry": "home"
             },
             {
-              "name": "Insurance and protection",
-              "points": "0/20"
+              "name": "Insurance",
+              "points": "0/20",
+              "worry": "protection"
             }
           ],
           "variants": {
             "college": {
-              "headline": "College for Oliver and Sophia starts in 2033",
-              "text": "Each child's college is planned at $60,000. The college plan already holds $30,000 and gets money every year, and about $106,552 is still needed on top."
+              "headline": "The first college bills come in 2033",
+              "text": "College for Oliver and Sophia is planned at $60,000 each. The college plan already holds $30,000 and gets money every year, and about $106,552 is still needed on top."
             },
             "retirement": {
               "headline": "Retirement is the biggest gap in your plan",
-              "text": "Today, $0 a year goes into your retirement accounts. Closing the gap would take about $34,165 more a year, while $15,032 is left over each year."
+              "text": "Nothing goes into your retirement accounts today. Closing the gap would take about $34,165 more a year, more than twice the $15,032 you have left over."
             },
             "debt": {
               "headline": "The card is your costliest debt",
@@ -113,7 +307,7 @@
             },
             "protection": {
               "headline": "Protection is the thinnest part of your plan",
-              "text": "You have $250,000 of life insurance, $1,350,000 short of what the plan suggests for a family with Oliver and Sophia. There's also no umbrella policy, the cover against lawsuits."
+              "text": "You have $250,000 of life insurance, $1,350,000 short of the plan's lowest amount for a family with Oliver and Sophia. There's also no umbrella policy, the cover against lawsuits."
             },
             "other": {
               "headline": "One pot of money, many jobs",
@@ -427,7 +621,7 @@
               "label": "Daniel retires"
             }
           ],
-          "said": "Your savings dip once you retire and then hold: the plan has the money lasting to 91 with a modest cushion left.",
+          "said": "Your savings grow until you retire, then fall and level off: the plan has the money lasting to 91 with a modest cushion left.",
           "runs_out_year": null
         },
         {
@@ -435,24 +629,63 @@
           "title": "Same money, two jobs",
           "variants": {
             "college": "Money goes into the college plan every year, while nothing goes into your retirement accounts. Retirement is the bigger gap, and both pull on the same savings.",
-            "retirement": "The plan projects your money lasting to 91, with a thin cushion. Each dollar sent to college now is one that won't grow for retirement.",
+            "retirement": "The plan projects your money lasting to 91, with a thin cushion. The college plan gets money every year and retirement gets none, so each dollar for college is one that won't grow for retirement.",
             "debt": "The card at 24.9%, college and retirement all wait on the same $15,032 a year. The card costs the most per dollar; retirement is the biggest gap.",
             "protection": "More life insurance and an umbrella policy cost money, and so do college and retirement. All of it comes from the same $15,032 left over each year.",
-            "other": "You and Emily send money to college every year and none to retirement accounts. Both goals matter, and the plan leaves the order to the two of you."
+            "other": "You and Emily save $26,000 a year, but it goes to college, a brokerage account and cash, none of it to retirement accounts. Yet retirement is the bigger gap."
           },
           "detail": "You put $8,000 a year into the college plan and nothing into retirement, although retirement is the bigger gap of the two.",
           "paths": [
             {
               "id": "a",
               "label": "The kids' college",
-              "said": "You'd put college first. Life insurance is what keeps college paid for if one of you dies, so this step protects that choice."
+              "said": "You'd put college first. Life insurance would help keep college paid for if one of you died, so this step protects that choice."
             },
             {
               "id": "b",
               "label": "Our own retirement",
-              "said": "Your plan agrees that retirement is the bigger gap. Its first step protects the family, and putting the $15,032 a year you have left over into retirement comes next."
+              "said": "Your plan agrees that retirement is the bigger gap. Its first two steps protect the family, and putting the $15,032 a year you have left over into retirement comes right after."
             }
-          ]
+          ],
+          "plan_path": "b",
+          "by_worry": {
+            "retirement": [
+              {
+                "id": "a",
+                "label": "The kids' college",
+                "said": "You'd keep college first. The college plan already holds $30,000 and gets $8,000 a year, while retirement gets nothing and is the bigger gap."
+              },
+              {
+                "id": "b",
+                "label": "Our own retirement",
+                "said": "Your plan agrees. After two quick insurance steps, it puts the $15,032 a year you have left over toward retirement."
+              }
+            ],
+            "debt": [
+              {
+                "id": "a",
+                "label": "The kids' college",
+                "said": "You'd put college first. The card at 24.9% costs more per dollar than either goal, yet at today's payments it is on track to clear by January 2034."
+              },
+              {
+                "id": "b",
+                "label": "Our own retirement",
+                "said": "Your plan agrees retirement is the bigger gap. It starts with insurance, and putting the $15,032 a year you have left over into retirement comes after."
+              }
+            ],
+            "protection": [
+              {
+                "id": "a",
+                "label": "The kids' college",
+                "said": "You'd put college first. More life insurance, the plan's first step, would help keep college paid for if one of you died."
+              },
+              {
+                "id": "b",
+                "label": "Our own retirement",
+                "said": "Your plan agrees retirement is the bigger gap, but it protects the family first: more life insurance, then an umbrella policy, then the $15,032 into retirement."
+              }
+            ]
+          }
         },
         {
           "type": "step",
@@ -463,8 +696,8 @@
           "effort": "low",
           "variants": {
             "college": "If something happened to you or Emily, life insurance would help pay for college for Oliver and Sophia. It adds no savings, but it protects the plan.",
-            "retirement": "It doesn't add to retirement savings. It keeps the family's plan going if one income stops, and it takes little effort.",
-            "debt": "It doesn't pay down the card. It means the mortgage, the card and the other debts wouldn't fall on one income alone.",
+            "retirement": "It protects the retirement you'll build: if one of you died, the other could keep the family going without spending retirement savings.",
+            "debt": "It keeps your debts from landing on one income: if one of you died, life insurance would help cover the mortgage and the card.",
             "protection": "This goes straight at your worry: more life insurance toward the gap the plan found, and it takes little effort.",
             "other": "Protection is the weakest part of your plan, and this step takes little effort. It lifts your score from 52 to 57."
           }
@@ -490,6 +723,17 @@
           ],
           "move": "Raise mortality coverage",
           "move_plain": "Get more life insurance"
+        },
+        {
+          "type": "end",
+          "title": "Your story, Daniel",
+          "variants": {
+            "college": "College for Oliver and Sophia rests on both your paychecks, so the plan starts by protecting them: more life insurance, which would help pay for college if one of you died.",
+            "retirement": "Retirement is your biggest gap, and your plan gets there in order: more life insurance first, then an umbrella policy, then the $15,032 left over each year into retirement.",
+            "debt": "The card at 24.9% stays on track to clear by 2034, so your plan starts with more life insurance, which keeps your debts from resting on one paycheck.",
+            "protection": "Your family's cover is both your worry and the weakest part of your plan, so the plan starts right there: more life insurance for the two of you.",
+            "other": "With $15,032 a year pulled many ways, your plan starts with the step that takes little effort and lifts your score the most: more life insurance for you both."
+          }
         }
       ]
     },
@@ -500,6 +744,184 @@
       "retirement_age": 60,
       "risk_profile": "Moderate",
       "cards": [
+        {
+          "type": "worth",
+          "title": "What your family owns and owes",
+          "own": [
+            {
+              "label": "Home",
+              "amount": 750000,
+              "parts": [
+                {
+                  "name": "Primary home",
+                  "amount": 750000
+                }
+              ]
+            },
+            {
+              "label": "Investments",
+              "amount": 330000,
+              "parts": [
+                {
+                  "name": "Taxable Brokerage",
+                  "amount": 50000
+                },
+                {
+                  "name": "529 College Savings",
+                  "amount": 30000
+                },
+                {
+                  "name": "401(k) - Daniel",
+                  "amount": 150000
+                },
+                {
+                  "name": "401(k) - Emily",
+                  "amount": 100000
+                }
+              ]
+            },
+            {
+              "label": "Car",
+              "amount": 35000,
+              "parts": [
+                {
+                  "name": "Toyota Highlander",
+                  "amount": 35000
+                }
+              ]
+            },
+            {
+              "label": "Bank cash",
+              "amount": 14000,
+              "parts": [
+                {
+                  "name": "Savings account",
+                  "amount": 9000
+                },
+                {
+                  "name": "Checking account",
+                  "amount": 5000
+                }
+              ]
+            }
+          ],
+          "owe": [
+            {
+              "label": "Mortgage",
+              "amount": 560000,
+              "parts": [
+                {
+                  "name": "Primary home mortgage",
+                  "amount": 560000
+                }
+              ]
+            },
+            {
+              "label": "Car loan",
+              "amount": 28000,
+              "parts": [
+                {
+                  "name": "Toyota Highlander loan",
+                  "amount": 28000
+                }
+              ]
+            },
+            {
+              "label": "Credit card",
+              "amount": 18000,
+              "parts": [
+                {
+                  "name": "Chase Sapphire",
+                  "amount": 18000
+                }
+              ]
+            },
+            {
+              "label": "Student loan",
+              "amount": 12000,
+              "parts": [
+                {
+                  "name": "Student loan - Daniel",
+                  "amount": 12000
+                }
+              ]
+            }
+          ],
+          "assets": 1129000,
+          "debts": 618000,
+          "net_worth": 511000,
+          "said": "You and Daniel own more than you owe: $511,000 is yours after every debt, and most of what you owe is the mortgage on your home."
+        },
+        {
+          "type": "money",
+          "title": "A year of your money",
+          "income": 280000,
+          "earners": [
+            {
+              "name": "Daniel",
+              "amount": 160000
+            },
+            {
+              "name": "Emily",
+              "amount": 120000
+            }
+          ],
+          "out": [
+            {
+              "label": "Living costs",
+              "amount": 84000
+            },
+            {
+              "label": "Taxes",
+              "amount": 78678
+            },
+            {
+              "label": "Your home",
+              "amount": 60450
+            },
+            {
+              "label": "Saving",
+              "amount": 26000
+            },
+            {
+              "label": "Debt payments",
+              "amount": 15840
+            }
+          ],
+          "left": 15032,
+          "said": "Your two salaries pay for the whole year, saving included, and leave about $15,032, the money the rest of your plan has to share."
+        },
+        {
+          "type": "goals",
+          "title": "What your plan is working toward",
+          "plan_year": 2026,
+          "items": [
+            {
+              "year": 2033,
+              "kind": "college",
+              "label": "Oliver starts college",
+              "amount": 60000,
+              "of": "per child, all years",
+              "in_years": 7
+            },
+            {
+              "year": 2035,
+              "kind": "college",
+              "label": "Sophia starts college",
+              "amount": 60000,
+              "of": "per child, all years",
+              "in_years": 9
+            },
+            {
+              "year": 2044,
+              "kind": "retire",
+              "label": "You both retire",
+              "in_years": 18,
+              "note": "Emily at 60, Daniel at 62"
+            }
+          ],
+          "cushion_months": 1.4
+        },
         {
           "type": "worry",
           "title": "Emily, what keeps you up at night?",
@@ -533,34 +955,38 @@
           "band": "vulnerable",
           "pillars": [
             {
-              "name": "Savings and cash flow",
-              "points": "16/30"
+              "name": "Saving and spending",
+              "points": "16/30",
+              "worry": "retirement"
             },
             {
               "name": "Debt",
-              "points": "15/20"
+              "points": "15/20",
+              "worry": "debt"
             },
             {
               "name": "Investments",
               "points": "8/15"
             },
             {
-              "name": "Liquidity and emergency fund",
-              "points": "13/15"
+              "name": "Cash for emergencies",
+              "points": "13/15",
+              "worry": "home"
             },
             {
-              "name": "Insurance and protection",
-              "points": "0/20"
+              "name": "Insurance",
+              "points": "0/20",
+              "worry": "protection"
             }
           ],
           "variants": {
             "college": {
-              "headline": "College for Oliver and Sophia starts in 2033",
-              "text": "Each child's college is planned at $60,000. The college plan already holds $30,000 and gets money every year, and about $106,552 is still needed on top."
+              "headline": "The first college bills come in 2033",
+              "text": "College for Oliver and Sophia is planned at $60,000 each. The college plan already holds $30,000 and gets money every year, and about $106,552 is still needed on top."
             },
             "retirement": {
               "headline": "Retirement is the biggest gap in your plan",
-              "text": "Today, $0 a year goes into your retirement accounts. Closing the gap would take about $34,165 more a year, while $15,032 is left over each year."
+              "text": "Nothing goes into your retirement accounts today. Closing the gap would take about $34,165 more a year, more than twice the $15,032 you have left over."
             },
             "debt": {
               "headline": "The card is your costliest debt",
@@ -568,7 +994,7 @@
             },
             "protection": {
               "headline": "Protection is the thinnest part of your plan",
-              "text": "You have $200,000 of life insurance, $1,000,000 short of what the plan suggests for a family with Oliver and Sophia. There's also no umbrella policy, the cover against lawsuits."
+              "text": "You have $200,000 of life insurance, $1,000,000 short of the plan's lowest amount for a family with Oliver and Sophia. There's also no umbrella policy, the cover against lawsuits."
             },
             "other": {
               "headline": "One pot of money, many jobs",
@@ -882,7 +1308,7 @@
               "label": "Daniel retires"
             }
           ],
-          "said": "Your savings dip once you retire and then hold: the plan has the money lasting to 91 with a modest cushion left.",
+          "said": "Your savings grow until you retire, then fall and level off: the plan has the money lasting to 91 with a modest cushion left.",
           "runs_out_year": null
         },
         {
@@ -890,24 +1316,63 @@
           "title": "Same money, two jobs",
           "variants": {
             "college": "Money goes into the college plan every year, while nothing goes into your retirement accounts. Retirement is the bigger gap, and both pull on the same savings.",
-            "retirement": "The plan projects your money lasting to 91, with a thin cushion. Each dollar sent to college now is one that won't grow for retirement.",
+            "retirement": "The plan projects your money lasting to 91, with a thin cushion. The college plan gets money every year and retirement gets none, so each dollar for college is one that won't grow for retirement.",
             "debt": "The card at 24.9%, college and retirement all wait on the same $15,032 a year. The card costs the most per dollar; retirement is the biggest gap.",
             "protection": "More life insurance and an umbrella policy cost money, and so do college and retirement. All of it comes from the same $15,032 left over each year.",
-            "other": "You and Daniel send money to college every year and none to retirement accounts. Both goals matter, and the plan leaves the order to the two of you."
+            "other": "You and Daniel save $26,000 a year, but it goes to college, a brokerage account and cash, none of it to retirement accounts. Yet retirement is the bigger gap."
           },
           "detail": "You put $8,000 a year into the college plan and nothing into retirement, although retirement is the bigger gap of the two.",
           "paths": [
             {
               "id": "a",
               "label": "The kids' college",
-              "said": "You'd put college first. Life insurance is what keeps college paid for if one of you dies, so this step protects that choice."
+              "said": "You'd put college first. Life insurance would help keep college paid for if one of you died, so this step protects that choice."
             },
             {
               "id": "b",
               "label": "Our own retirement",
-              "said": "Your plan agrees that retirement is the bigger gap. Its first step protects the family, and putting the $15,032 a year you have left over into retirement comes next."
+              "said": "Your plan agrees that retirement is the bigger gap. Its first two steps protect the family, and putting the $15,032 a year you have left over into retirement comes right after."
             }
-          ]
+          ],
+          "plan_path": "b",
+          "by_worry": {
+            "retirement": [
+              {
+                "id": "a",
+                "label": "The kids' college",
+                "said": "You'd keep college first. The college plan already holds $30,000 and gets $8,000 a year, while retirement gets nothing and is the bigger gap."
+              },
+              {
+                "id": "b",
+                "label": "Our own retirement",
+                "said": "Your plan agrees. After two quick insurance steps, it puts the $15,032 a year you have left over toward retirement."
+              }
+            ],
+            "debt": [
+              {
+                "id": "a",
+                "label": "The kids' college",
+                "said": "You'd put college first. The card at 24.9% costs more per dollar than either goal, yet at today's payments it is on track to clear by January 2034."
+              },
+              {
+                "id": "b",
+                "label": "Our own retirement",
+                "said": "Your plan agrees retirement is the bigger gap. It starts with insurance, and putting the $15,032 a year you have left over into retirement comes after."
+              }
+            ],
+            "protection": [
+              {
+                "id": "a",
+                "label": "The kids' college",
+                "said": "You'd put college first. More life insurance, the plan's first step, would help keep college paid for if one of you died."
+              },
+              {
+                "id": "b",
+                "label": "Our own retirement",
+                "said": "Your plan agrees retirement is the bigger gap, but it protects the family first: more life insurance, then an umbrella policy, then the $15,032 into retirement."
+              }
+            ]
+          }
         },
         {
           "type": "step",
@@ -918,8 +1383,8 @@
           "effort": "low",
           "variants": {
             "college": "If something happened to you or Daniel, life insurance would help pay for college for Oliver and Sophia. It adds no savings, but it protects the plan.",
-            "retirement": "It doesn't add to retirement savings. It keeps the family's plan going if one income stops, and it takes little effort.",
-            "debt": "It doesn't pay down the card. It means the mortgage, the card and the other debts wouldn't fall on one income alone.",
+            "retirement": "It protects the retirement you'll build: if one of you died, the other could keep the family going without spending retirement savings.",
+            "debt": "It keeps your debts from landing on one income: if one of you died, life insurance would help cover the mortgage and the card.",
             "protection": "This goes straight at your worry: more life insurance toward the gap the plan found, and it takes little effort.",
             "other": "Protection is the weakest part of your plan, and this step takes little effort. It lifts your score from 52 to 57."
           }
@@ -945,6 +1410,17 @@
           ],
           "move": "Raise mortality coverage",
           "move_plain": "Get more life insurance"
+        },
+        {
+          "type": "end",
+          "title": "Your story, Emily",
+          "variants": {
+            "college": "College for Oliver and Sophia rests on both your paychecks, so the plan starts by protecting them: more life insurance, which would help pay for college if one of you died.",
+            "retirement": "Retirement is your biggest gap, and your plan gets there in order: more life insurance first, then an umbrella policy, then the $15,032 left over each year into retirement.",
+            "debt": "The card at 24.9% stays on track to clear by 2034, so your plan starts with more life insurance, which keeps your debts from resting on one paycheck.",
+            "protection": "Your family's cover is both your worry and the weakest part of your plan, so the plan starts right there: more life insurance for the two of you.",
+            "other": "With $15,032 a year pulled many ways, your plan starts with the step that takes little effort and lifts your score the most: more life insurance for you both."
+          }
         }
       ]
     }

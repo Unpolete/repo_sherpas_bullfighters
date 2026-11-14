@@ -3,20 +3,23 @@ import { useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react' // eslint-disable-line no-unused-vars -- used as <motion.div>, which this lint setup does not see
 import { useApi, ScoreRise, Scale, Check } from '../shared.jsx'
 export { Years } from './years.jsx'
+export { Worth, Money, Goals } from './picture.jsx'
+import { pathsFor } from './plan.js'
 
-const names = (kids) => kids.map((k) => k.name).join(' and ')
 const variant = (card, worry) => card.variants?.[worry.id] ?? card.variants?.other
+const post = (url, body) => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+  .then((r) => (r.ok ? r.json() : Promise.reject(r)))
 
-// 1. The question, asked plainly, with whom the plan was prepared for at the foot of the page.
-export function Worry({ card, data, onWorry }) {
-  const f = data.family
+// 3. The question, asked plainly, once they have seen the whole picture.
+export function Worry({ card, onWorry }) {
   const calm = useReducedMotion()
   const [picked, setPicked] = useState(null)
   // The answer is confirmed with a check before the story moves on: long enough to see, short enough not to wait.
   const pick = (o) => { if (picked) return; setPicked(o.id); setTimeout(() => onWorry(o), calm ? 120 : 520) }
   return (
     <>
-      <h1 className="display text-[2.6rem]">{card.title}</h1>
+      {/* the question and its answers sit low, where a thumb reaches them */}
+      <h1 className="display mt-auto text-[2.9rem]">{card.title}</h1>
       <ul className="relative z-10 mt-8 border-t border-current/20">
         {card.options.map((o) => (
           <li key={o.id} className="border-b border-current/20">
@@ -30,31 +33,32 @@ export function Worry({ card, data, onWorry }) {
           </li>
         ))}
       </ul>
-      <footer className="mt-auto pt-6 text-sm leading-relaxed text-mist/70">
-        <p className="text-balance">Prepared for {f.household}{f.kids.length > 0 && `, with ${names(f.kids)}`}</p>
-        <p>{f.city}</p>
-      </footer>
     </>
   )
 }
 
-// Each area of the plan as a bar as long as the points it can earn, filled to the points it has. The weakest is marked.
-function Pillars({ pillars }) {
+// Each area of the plan as a bar as long as the points it can earn, filled to the points it has.
+// The area they asked about (its `worry` matches the one they picked) is drawn in brass with a mark beside it;
+// the weakest area is in the signal colour. When one area is both, it says both.
+function Pillars({ pillars, worry }) {
   const rows = pillars.map((p) => { const [got, max] = p.points.split('/').map(Number); return { ...p, got, max } })
   const most = Math.max(...rows.map((r) => r.max))
   const weak = rows.reduce((a, b) => (b.got / b.max < a.got / a.max ? b : a))
+  const asked = worry?.id && worry.id !== 'other' ? rows.find((r) => r.worry && r.worry === worry.id) : null
+  const note = (r) => (r === asked && r === weak ? 'What you asked about, and the weakest area' : r === asked ? 'What you asked about' : r === weak ? 'The weakest area' : null)
   return (
     <ul className="space-y-3.5">
       {rows.map((r, n) => (
-        <li key={r.name} className={r === weak ? 'text-signal' : ''}>
+        <li key={r.name} className={`relative ${r === asked ? '-mx-3 rounded-sm bg-mist/[0.07] px-3 py-2' : ''} ${r === weak ? 'text-signal' : r === asked ? 'text-brass' : ''}`}>
           <div className="flex items-baseline justify-between gap-4 text-[0.9375rem]">
-            <span>{r.name}</span>
+            <span className={r === asked ? 'font-semibold' : ''}>{r.plain ?? r.name}</span>
             <span className="tabular-nums"><ScoreRise from={0} to={r.got} delay={0.25 + n * 0.22} duration={0.55} /><span className="opacity-70">/{r.max}</span></span>
           </div>
-          <div className="mt-1.5 h-2 bg-current/20" style={{ width: `${(r.max / most) * 100}%` }}>
+          <div className={`mt-1.5 bg-current/20 ${r === asked ? 'h-3' : 'h-2'}`} style={{ width: `${(r.max / most) * 100}%` }}>
             <motion.div className="h-full origin-left bg-current" style={{ width: `${(r.got / r.max) * 100}%` }}
               initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.55, delay: 0.25 + n * 0.22, ease: 'easeOut' }} />
           </div>
+          {note(r) && <p className="mt-1 text-[0.8125rem]">{note(r)}</p>}
         </li>
       ))}
     </ul>
@@ -73,7 +77,7 @@ export function How({ card, worry }) {
       )}
       <h1 className="display text-[2.1rem]">{v.headline}</h1>
       <p className="mt-3 leading-relaxed text-mist/85">{v.text}</p>
-      <div className="mt-7"><Pillars pillars={card.pillars} /></div>
+      <div className="mt-7"><Pillars pillars={card.pillars} worry={worry} /></div>
       <div className="mt-auto pt-6">
         <div className="flex items-baseline justify-between text-[0.9375rem]">
           <span>Your health score</span><span className="tabular-nums">{card.score} <span className="opacity-70">of 100</span></span>
@@ -84,53 +88,74 @@ export function How({ card, worry }) {
   )
 }
 
-// 3. Two uses of the same money, side by side. The plan's view appears once they have chosen.
+// One line of money that splits into two roads, each ending over its choice. A pick draws its road in brass, once.
+function Fork({ paths, path }) {
+  const calm = useReducedMotion()
+  const ends = [23, 77] // over the middle of each choice
+  const road = (x) => `M50 0V38C50 66 ${x} 62 ${x} 92V100`
+  const k = paths.findIndex((p) => p.id === path)
+  return (
+    <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="my-4 min-h-10 w-full flex-1 text-mist/45">
+      {ends.map((x) => <path key={x} d={road(x)} fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 5" vectorEffect="non-scaling-stroke" />)}
+      {/* the road is uncovered from the top: a stretched drawing cannot draw its own length */}
+      {k >= 0 && <g key={path}>
+        <clipPath id="fork-reveal"><motion.rect x="-5" y="-5" width="110" initial={{ height: calm ? 110 : 0 }} animate={{ height: 110 }} transition={calm ? { duration: 0 } : { duration: 0.7, ease: 'easeInOut' }} /></clipPath>
+        <path d={road(ends[k])} clipPath="url(#fork-reveal)" fill="none" stroke="var(--color-brass)" strokeWidth="3" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      </g>}
+    </svg>
+  )
+}
+
+// 3. Two uses of the same money, side by side, low where a thumb reaches them. The plan's view appears above them once they have chosen.
 export function Tension({ card, worry, path, onPath }) {
+  const said = pathsFor(card, worry).find((p) => p.id === path)?.said
   return (
     <>
       <h1 className="display text-[2.3rem]">{card.title}</h1>
       <p className="mt-3 leading-relaxed text-mist/85">{variant(card, worry)}</p>
-      <div className="relative z-10 mt-7 grid grid-cols-[1fr_auto_1fr] items-stretch gap-2.5">
-        {card.paths.map((p, k) => [
-          k > 0 && <span key="or" className="display self-center text-lg italic text-mist/70">or</span>,
-          <button key={p.id} aria-pressed={path === p.id} onClick={() => onPath(p)}
-            className={`relative flex min-h-32 flex-col justify-between overflow-hidden rounded-md border p-3.5 text-left transition-[opacity,border-color,color] duration-300 ${
-              path === p.id ? 'border-brass text-ink' : `border-current/35 ${path ? 'opacity-60' : ''}`}`}>
-            {path === p.id && <motion.span aria-hidden className="absolute inset-0 origin-bottom bg-brass" initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ duration: 0.3, ease: 'easeOut' }} />}
-            <span className="display relative text-[1.3rem] leading-tight">{p.label}</span>
-            <span className="relative mt-3 flex items-center gap-2 text-sm">
-              {path === p.id ? <><Check className="size-5" delay={0.2} />Your choice</> : 'Choose'}
-            </span>
-          </button>,
-        ])}
+      <Fork paths={pathsFor(card, worry)} path={path} />
+      <div>
+        {path
+          ? (
+            <motion.section key={path} className="border-t border-current/20 pt-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, delay: 0.3 }}>
+              <h2 className="text-sm font-semibold">What your plan says</h2>
+              <p className="mt-2 text-[1.0625rem] leading-relaxed">{said ?? card.detail}</p>
+            </motion.section>
+          )
+          : <p className="display text-[1.5rem] italic">Pick the one you would fund first. Your plan answers.</p>}
+        <div className="relative z-10 mt-5 grid grid-cols-[1fr_auto_1fr] items-stretch gap-2.5">
+          {pathsFor(card, worry).map((p, k) => [
+            k > 0 && <span key="or" className="display self-center text-lg italic text-mist/70">or</span>,
+            <button key={p.id} aria-pressed={path === p.id} onClick={() => onPath(p)}
+              className={`relative flex min-h-36 flex-col justify-between overflow-hidden rounded-md border p-3.5 text-left transition-[opacity,border-color,color] duration-300 ${
+                path === p.id ? 'border-brass text-ink' : `border-current/35 ${path ? 'opacity-60' : ''}`}`}>
+              {path === p.id && <motion.span aria-hidden className="absolute inset-0 origin-bottom bg-brass" initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ duration: 0.3, ease: 'easeOut' }} />}
+              <span className="display relative text-[1.3rem] leading-tight">{p.label}</span>
+              <span className="relative mt-3 flex items-center gap-2 text-sm">
+                {path === p.id ? <><Check className="size-5" delay={0.2} />Your choice</> : 'Choose'}
+              </span>
+            </button>,
+          ])}
+        </div>
       </div>
-      {path
-        ? (
-          <motion.section key={path} className="mt-7 border-t border-current/20 pt-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, delay: 0.3 }}>
-            <h2 className="text-sm font-semibold">What your plan says</h2>
-            <p className="mt-2 text-[0.9375rem] leading-relaxed text-mist/85">{card.detail}</p>
-          </motion.section>
-        )
-        : <p className="mt-5 text-sm text-mist/70">If only one could come first.</p>}
     </>
   )
 }
 
-// 4. The step, in plain words and in the plan's words, with what it does to the score.
-export function Step({ card, data, worry, path }) {
+// 4. The step, large, in plain words; why it answers their worry; then the plan's own words, low on the card.
+export function Step({ card, data, worry }) {
   const m = data.family.moves.find((x) => x.title === card.move)
-  // what the plan answers to the path they picked on the previous card
-  const said = data.person.cards.find((c) => c.type === 'tension')?.paths.find((p) => p.id === path)?.said
   return (
     <>
       <h1 className="display text-[2.1rem]">{card.title}</h1>
       <div className="mt-6 border-l-2 border-brass pl-4">
-        <p className="display text-[2rem]">{card.move_plain ?? card.move}</p>
+        <p className="display text-[3.1rem]">{card.move_plain ?? card.move}</p>
       </div>
-      {said && <p className="mt-5 font-medium leading-relaxed">{said}</p>}
-      <p className={`${said ? 'mt-3' : 'mt-5'} leading-relaxed text-ink/80`}>{variant(card, worry)}</p>
-      <dl className="mt-7 divide-y divide-ink/15 border-y border-ink/15 text-[0.9375rem]">
+      <p className="display my-auto py-7 text-[1.45rem] leading-snug text-ink/85">{variant(card, worry)}</p>
+      <dl className="divide-y divide-ink/15 border-y border-ink/15 text-[0.9375rem]">
         <div className="grid grid-cols-[6.5rem_1fr] gap-3 py-3"><dt className="text-ink/70">In your plan</dt><dd>{card.action}</dd></div>
+        {m?.impact && <div className="grid grid-cols-[6.5rem_1fr] gap-3 py-3"><dt className="text-ink/70">What it's worth</dt>
+          <dd><span className="font-semibold tabular-nums">{m.impact.amount}</span> {m.impact.text}</dd></div>}
         {card.effort && <div className="grid grid-cols-[6.5rem_1fr] gap-3 py-3"><dt className="text-ink/70">Effort</dt><dd className="first-letter:uppercase">{card.effort}</dd></div>}
         {m && <div className="grid grid-cols-[6.5rem_1fr] gap-3 py-3"><dt className="text-ink/70">Health score</dt>
           <dd className="tabular-nums">{m.score_after > m.score_before ? `${m.score_before} to ${m.score_after}` : `Stays at ${m.score_before} on its own`}</dd></div>}
@@ -160,7 +185,7 @@ function Moves({ moves, first }) {
                   <motion.div className={`absolute inset-y-0 origin-left ${lead ? 'bg-brass' : 'bg-ink'}`} style={{ left: `${m.score_before}%`, width: `${gain(m)}%` }}
                     initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.6, delay: 2 + n * 0.25, ease: 'easeOut' }} />
                 </div>
-              : <p className="mt-1 text-sm text-ink/70">Protects what you have. No change to the score on its own.</p>}
+              : <p className="mt-1 text-sm text-ink/70">{m.impact ? <><span className="font-semibold tabular-nums text-ink">{m.impact.amount}</span> {m.impact.text}. </> : 'Protects what you have. '}The score counts it with your other steps.</p>}
             {(lead || m === big) && gain(m) > 0 && (
               <p className={`mt-1 text-sm font-semibold ${lead ? 'text-brass-ink' : ''}`}>
                 {lead && m === big ? 'Your first step, and the biggest change' : lead ? 'Your first step' : 'The biggest change'}
@@ -176,17 +201,25 @@ function Moves({ moves, first }) {
 // 5. Before and after, then every step of the plan side by side, the first one in brass.
 export function Gain({ card, data }) {
   const first = data.person.cards.find((c) => c.type === 'step')?.move
+  const worth = data.family.moves.find((m) => m.title === first)?.impact
   return (
     <>
       <h1 className="display text-[2.3rem]">{card.title}</h1>
-      <div className="mt-5 grid grid-cols-2 gap-6 border-t border-ink/15 pt-3">
+      {/* what the step is worth in money leads; the score is the plan's way of counting it */}
+      {worth && (
+        <div className="mt-5 border-t border-ink/15 pt-3">
+          <p className="display text-[3.4rem] leading-none tabular-nums text-brass-ink">{worth.amount}</p>
+          <p className="mt-1.5 text-[1.0625rem] leading-snug">{worth.text}</p>
+        </div>
+      )}
+      <div className={`${worth ? 'mt-5' : 'mt-5 border-t border-ink/15 pt-3'} grid grid-cols-2 gap-6`}>
         <div>
-          <p className="text-sm text-ink/70">Today</p>
-          <p className="display mt-1 text-[3.75rem] leading-none tabular-nums text-ink/70">{card.score_before}</p>
+          <p className="text-sm text-ink/70">{worth ? 'Health score today' : 'Today'}</p>
+          <p className={`display mt-1 ${worth ? 'text-[2.25rem]' : 'text-[3.75rem]'} leading-none tabular-nums text-ink/70`}>{card.score_before}</p>
         </div>
         <div>
           <p className="text-sm text-ink/70">After your first step</p>
-          <p className="display mt-1 text-[3.75rem] leading-none tabular-nums"><ScoreRise from={card.score_before} to={card.score_after} /></p>
+          <p className={`display mt-1 ${worth ? 'text-[2.25rem]' : 'text-[3.75rem]'} leading-none tabular-nums`}><ScoreRise from={card.score_before} to={card.score_after} /></p>
         </div>
       </div>
       <Scale value={card.score_after} from={card.score_before} className="mt-4" />
@@ -196,70 +229,123 @@ export function Gain({ card, data }) {
   )
 }
 
+// A button that sends one request and then gives way to what it did. Above the tap zones, so a tap on it stays on the card.
+function Once({ send, done, children, className = '' }) {
+  const [state, setState] = useState('idle') // idle, busy, a result, or failed
+  if (state !== 'idle' && state !== 'busy' && state !== 'failed') {
+    return <p role="status" className={`relative z-10 flex min-h-12 items-center gap-2.5 ${className}`}><Check className="size-6 flex-none text-current" delay={0.1} />{done(state)}</p>
+  }
+  return (
+    <div className={`relative z-10 ${className}`}>
+      <button disabled={state === 'busy'} onClick={() => { setState('busy'); send().then(setState, () => setState('failed')) }}
+        className="flex min-h-12 w-full items-center justify-center rounded-md border border-current/45 px-4 font-semibold disabled:opacity-60">
+        {state === 'busy' ? 'Sending…' : children}
+      </button>
+      {state === 'failed' && <p role="alert" className="mt-2 text-sm">That did not go through. Try again in a moment.</p>}
+    </div>
+  )
+}
+
+// The plan's risk profiles in words a parent would use.
+const RISK = {
+  conservative: 'Conservative: wants to keep what they have',
+  moderate: 'Moderate: prefers a steadier ride',
+  growth: 'Growth: fine with bigger ups and downs',
+  aggressive: 'Aggressive: wants the most growth, swings and all',
+}
+
 // 6. The two of them side by side, row by row, and the one step they share.
-export function Couple({ card, data, family, person }) {
+export function Couple({ card, family, person }) {
   const events = useApi(`/api/events/${family}`)
-  const last = (who, type) => events?.filter((e) => e.person === who && e.type === type).at(-1)?.payload?.label
+  const last = (who, type) => events?.filter((e) => e.person === who && e.type === type).at(-1)?.payload
   const id = (p) => p.name.toLowerCase()
   const cols = [...card.profiles].sort((a, b) => (id(a) === person) - (id(b) === person)) // the partner on the left, you on the right
+  const partner = cols.find((p) => id(p) !== person)
   const rows = [
-    ['Worried most about', (p) => last(id(p), 'worry') ?? 'Not answered yet'],
-    ['Would fund first', (p) => last(id(p), 'choice') ?? 'Not answered yet'],
-    ['Comfort with risk', (p) => p.risk_profile],
+    ['Worried most about', (p) => last(id(p), 'worry')?.label ?? 'Not answered yet'],
+    ['Would fund first', (p) => last(id(p), 'choice')?.label ?? 'Not answered yet'],
+    ['Comfort with risk', (p) => RISK[p.risk_profile?.toLowerCase()] ?? p.risk_profile],
   ]
+  const waiting = events && partner && (!last(id(partner), 'worry') || !last(id(partner), 'choice'))
   return (
     <>
       <h1 className="display text-[2.3rem]">{card.title}</h1>
-      <div className="mt-7 grid grid-cols-2 gap-x-5 border-b border-ink/15 pb-2">
-        {cols.map((p) => <p key={p.name} className="display text-[1.6rem]">{id(p) === person ? 'You' : p.name}</p>)}
-      </div>
-      <dl>
-        {rows.map(([label, get]) => (
-          <div key={label} className="border-b border-ink/15 py-3">
-            <dt className="text-sm text-ink/70">{label}</dt>
-            <div className="mt-1 grid grid-cols-2 gap-x-5 text-[0.9375rem] leading-snug">
-              {cols.map((p) => <dd key={p.name} className="first-letter:uppercase">{get(p)}</dd>)}
+      {/* two columns that run the height of the card, one each, joined at the foot into the one step they share */}
+      <div className="relative mt-6 flex min-h-0 flex-1 flex-col">
+        <div aria-hidden className="absolute bottom-0 left-1/2 top-0 w-px bg-ink/20" />
+        <div className="grid grid-cols-2 gap-x-6 border-b border-ink/15 pb-2">
+          {cols.map((p) => <p key={p.name} className="display text-[1.75rem]">{id(p) === person ? 'You' : p.name}</p>)}
+        </div>
+        <dl className="flex flex-1 flex-col">
+          {rows.map(([label, get]) => (
+            <div key={label} className="flex-1 border-b border-ink/15 py-3">
+              <dt className="text-sm text-ink/70">{label}</dt>
+              <div className="mt-1.5 grid grid-cols-2 gap-x-6 text-[1.0625rem] leading-snug">
+                {cols.map((p) => <dd key={p.name} className={`first-letter:uppercase ${get(p) === 'Not answered yet' ? 'italic text-ink/70' : ''}`}>{get(p)}</dd>)}
+              </div>
             </div>
-          </div>
-        ))}
-      </dl>
-      <div className="mt-auto border-l-2 border-brass pl-4 pt-1">
-        <p className="text-sm text-ink/70">One step for both of you</p>
-        <p className="display mt-1 text-[1.75rem]">{card.move_plain ?? card.move}</p>
-        {(() => {
-          // the plan's answer to this person's own pick, so their choice and the shared step read as one story
-          const mine = last(person, 'choice')
-          const said = data?.person.cards.find((c) => c.type === 'tension')?.paths.find((p) => p.label === mine)?.said
-          return said && <p className="mt-2 text-[0.9375rem] leading-snug text-ink/80">{said}</p>
-        })()}
+          ))}
+        </dl>
+        {waiting && (
+          <Once className="relative mt-4 bg-mist" send={() => post('/api/nudge', { family, person: id(partner), kind: 'partner', from: person })}
+            done={() => `Sent to ${partner.name}'s phone`}>
+            Ask {partner.name} to answer
+          </Once>
+        )}
+      </div>
+      {/* the two columns' lines meet here */}
+      <svg aria-hidden viewBox="0 0 100 24" preserveAspectRatio="none" className="h-7 w-full text-ink/45">
+        <path d="M25 0C25 14 50 10 50 24M75 0C75 14 50 10 50 24" fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+      </svg>
+      <div className="relative rounded-sm bg-brass/25 px-4 py-4 text-center">
+        <p className="text-sm text-ink/80">One step for both of you</p>
+        <p className="display mt-1 text-[1.9rem]">{card.move_plain ?? card.move}</p>
       </div>
     </>
   )
 }
 
-// The close of the story: what they told it and what it gave back, in four lines, each settling in turn.
-export function End({ data, worry, path }) {
+// The close of the story: a thread drawn through what they told it, what they would fund first,
+// and the plan's sentence that joins the two to its first step. The thread draws itself once, top to bottom.
+export function End({ card, data, family, person, worry, path }) {
+  const calm = useReducedMotion()
   const cards = data.person.cards
-  const step = cards.find((c) => c.type === 'step'), gain = cards.find((c) => c.type === 'gain')
-  const chosen = cards.find((c) => c.type === 'tension')?.paths.find((p) => p.id === path)
-  const rows = [
-    worry.label && worry.id !== 'other' && ['What keeps you up', worry.label],
-    chosen && ['What you would fund first', chosen.label],
-    step && ['Your first step', step.move_plain ?? step.move],
-    gain && ['Your health score', `${gain.score_before} to ${gain.score_after}`],
+  const gain = cards.find((c) => c.type === 'gain'), step = cards.find((c) => c.type === 'step')
+  const chosen = pathsFor(cards.find((c) => c.type === 'tension'), worry).find((p) => p.id === path)
+  const joins = variant(card, worry)
+  const knots = [
+    worry.label && worry.id !== 'other' && { key: 'worry', head: 'What keeps you up', body: <p className="text-[1.0625rem] leading-snug">{worry.label}</p> },
+    chosen && { key: 'path', head: 'What you would fund first', body: <>
+      <p className="text-[1.0625rem] leading-snug">{chosen.label}</p>
+    </> },
+    { key: 'step', head: 'Where your plan starts', lead: true, body: <>
+      <p className="display text-[1.55rem] text-brass">{joins ?? step?.move_plain ?? step?.move}</p>
+      {gain && gain.score_after > gain.score_before && <p className="mt-1.5 text-sm text-mist/75">Your health score goes from {gain.score_before} to {gain.score_after}</p>}
+    </> },
   ].filter(Boolean)
+  const draw = (n) => (calm ? { duration: 0 } : { duration: 0.45, delay: 0.25 + n * 0.45, ease: 'easeInOut' })
   return (
     <>
-      <Check className="w-12 text-brass" delay={0.25} />
-      <h1 className="display mt-7 text-[2.5rem]">Your story, {data.person.name}</h1>
-      <dl className="mt-7 border-t border-current/20">
-        {rows.map(([k, v], n) => (
-          <motion.div key={k} className="grid grid-cols-[7.5rem_1fr] gap-4 border-b border-current/20 py-3.5"
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.55 + n * 0.18, duration: 0.35 }}>
-            <dt className="text-sm text-mist/70">{k}</dt><dd className={k === 'Your first step' ? 'display text-[1.35rem] leading-tight' : ''}>{v}</dd>
-          </motion.div>
+      <h1 className="display text-[2.4rem]">{card.title ?? `Your story, ${data.person.name}`}</h1>
+      <ol className="relative mt-6">
+        {knots.map((k, n) => (
+          <li key={k.key} className="relative grid grid-cols-[1.75rem_1fr] gap-x-3 pb-5 last:pb-0">
+            <svg className="absolute left-0 top-0 h-full w-7 overflow-visible" aria-hidden>
+              {n < knots.length - 1 && <motion.line x1="14" x2="14" y1="22" y2="100%" stroke="currentColor" strokeOpacity=".55" strokeWidth="1.5" strokeDasharray="1 0"
+                initial={{ pathLength: calm ? 1 : 0 }} animate={{ pathLength: 1 }} transition={draw(n)} />}
+              <circle cx="14" cy="11" r={k.lead ? 8 : 5} fill={k.lead ? 'var(--color-brass)' : 'none'} stroke={k.lead ? 'none' : 'currentColor'} strokeWidth="1.5" />
+            </svg>
+            <span />
+            <div>
+              <h2 className="text-sm text-mist/75">{k.head}</h2>
+              <div className="mt-1">{k.body}</div>
+            </div>
+          </li>
         ))}
-      </dl>
+      </ol>
+      <Once className="mt-auto pt-5" send={() => post('/api/remind', { family, person })} done={(r) => (r.when ? `We'll remind you in ${r.when}` : `We'll remind you next month`)}>
+        Remind me next month
+      </Once>
     </>
   )
 }

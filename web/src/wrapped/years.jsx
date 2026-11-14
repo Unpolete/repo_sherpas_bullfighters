@@ -8,7 +8,7 @@ const money = (v) => v >= 1e6 ? `$${(v / 1e6).toFixed(1).replace(/\.0$/, '')}M` 
 const W = 340, H = 330, TOP = 40, BASE = 290, L = 44, R = 8
 const DRAW = 1.6 // seconds for the line to cross the chart
 
-export function Years({ card }) {
+export function Years({ card, data }) {
   const calm = useReducedMotion()
   const s = card.series
   const y0 = s[0].year, y1 = s.at(-1).year
@@ -34,24 +34,27 @@ export function Years({ card }) {
   const anchor = (px) => (px > W * 0.72 ? 'end' : px < W * 0.28 ? 'start' : 'middle')
   const t = (delay, duration = 0.4) => (calm ? { duration: 0 } : { delay, duration, ease: 'easeOut' })
   const after = DRAW * 0.9 // labels arrive as the line finishes
-  const px = x(peak.year), py = y(peak.invested)
+  // The line is labelled where they retire, not at its peak: the peak can be decades later and reads like a promise.
+  // Their own retirement when the plan has one for them, else the first in the plan.
+  const retires = card.milestones.filter((m) => m.label.endsWith(' retires')).sort((a, b) => a.year - b.year)
+  const ret = at((retires.find((m) => m.label === `${data?.person?.name} retires`) ?? retires[0])?.year)
+  const rx = ret && x(ret.year), ry = ret && y(ret.invested)
+  const climbs = ret && s.some((d) => d.year > ret.year && d.invested > ret.invested) // the line rises past it: label to the left, under the climb
 
   return (
     <>
       <h1 className="display text-[2.3rem]">{card.title}</h1>
       {card.said && <p className="mt-3 leading-relaxed">{card.said}</p>}
-      <p className="mt-2 text-sm text-mist/70">What you have invested each year, as your plan projects it, in future dollars</p>
+      <p className="mt-2 text-sm text-mist/70">Your savings and investments, cash included, as your plan projects them each year, in future dollars</p>
       <figure className="-mx-1 mt-5">
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full overflow-visible" role="img"
-          aria-label={`Invested savings from ${y0} to ${y1}, peaking at ${money(peak.invested)} in ${peak.year}${card.runs_out_year ? `, running out in ${card.runs_out_year}` : ''}.`}>
+          aria-label={`Invested savings from ${y0} to ${y1}${ret ? `, ${money(ret.invested)} when you retire in ${ret.year}` : ''}${card.runs_out_year ? `, running out in ${card.runs_out_year}` : ''}.`}>
           <defs>
             <linearGradient id="years-fill" x1="0" x2="0" y1="0" y2="1">
               <stop offset="0" stopColor="var(--color-brass)" stopOpacity=".32" />
               <stop offset="1" stopColor="var(--color-brass)" stopOpacity="0" />
             </linearGradient>
           </defs>
-          <line x1={L} x2={W - R} y1={TOP} y2={TOP} stroke="currentColor" strokeOpacity=".15" strokeDasharray="2 4" />
-          <text x={0} y={TOP + 4} fontSize="12" fill="currentColor" fillOpacity=".7">{money(peak.invested)}</text>
           <text x={0} y={BASE + 4} fontSize="12" fill="currentColor" fillOpacity=".7">$0</text>
 
           <motion.path d={area} fill="url(#years-fill)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={t(DRAW * 0.6, 0.8)} />
@@ -70,10 +73,14 @@ export function Years({ card }) {
               return d && <circle key={m.year} cx={x(m.year)} cy={y(d.invested)} r="3.5" fill="var(--color-ink)" stroke="currentColor" strokeWidth="1.5" />
             })}
             <circle cx={x(y0)} cy={y(s[0].invested)} r="4" fill="currentColor" />
-            {/* below the point when there is room, so it clears the milestones that follow soon after today */}
-            <text x={x(y0) + 8} y={BASE - y(s[0].invested) > 44 ? y(s[0].invested) + 22 : y(s[0].invested) - 10} fontSize="12" fill="currentColor">Today {money(s[0].invested)}</text>
-            <circle cx={px} cy={py} r="4.5" fill="var(--color-brass)" />
-            <text x={px} y={py - 12} textAnchor={anchor(px)} fontSize="13" fontWeight="600" fill="var(--color-brass)">{money(peak.invested)} in {peak.year}</text>
+            {/* below the point when there is room; otherwise above the line's highest point under the label, so it clears the milestones that follow soon after today */}
+            <text x={x(y0) + 8} y={BASE - y(s[0].invested) > 44 ? y(s[0].invested) + 22 : Math.min(...s.filter((d) => x(d.year) < x(y0) + 84).map((d) => y(d.invested))) - 12} fontSize="12" fill="currentColor">{y0}: {money(s[0].invested)}</text>
+            {ret && <>
+              <circle cx={rx} cy={ry} r="5" fill="var(--color-brass)" />
+              <text x={climbs ? rx - 9 : rx} y={climbs ? ry - 4 : ry - 13} textAnchor={climbs ? 'end' : anchor(rx)} fontSize="13" fontWeight="600" fill="var(--color-brass)">
+                {money(ret.invested)} when you retire
+              </text>
+            </>}
             {ro && <>
               <circle cx={ro} cy={BASE} r="5" fill="var(--color-signal)" />
               <line x1={ro} x2={ro} y1={BASE} y2={BASE + 8} stroke="var(--color-signal)" strokeWidth="1.5" />
