@@ -66,8 +66,14 @@ export default function Story() {
     <MotionConfig reducedMotion="user">
       <motion.main onPanEnd={onPanEnd} animate={{ backgroundColor: sky.bg, color: sky.fg }} transition={{ duration: 0.5 }}
         data-card={card.type} data-sky={sky.dark ? 'dark' : 'light'} className="paper relative mx-auto flex h-dvh max-w-md touch-pan-x flex-col overflow-clip px-6 pb-6 pt-4">
-        <div className="relative flex gap-1.5" role="progressbar" aria-valuemin={1} aria-valuemax={cards.length} aria-valuenow={i + 1} aria-label="Story progress">
-          {cards.map((_, k) => <div key={k} className={`h-0.5 flex-1 bg-current ${k <= i ? '' : 'opacity-25'}`} />)}
+        <div className="relative z-10 flex items-center gap-2">
+          <div className="flex flex-1 gap-1.5" role="progressbar" aria-valuemin={1} aria-valuemax={cards.length} aria-valuenow={i + 1} aria-label="Story progress">
+            {cards.map((_, k) => <div key={k} className={`h-0.5 flex-1 bg-current ${k <= i ? '' : 'opacity-25'}`} />)}
+          </div>
+          {/* out of the story, back to the person's plan */}
+          <Link to={`/f/${family}/${person}`} aria-label="Close the story and go to your plan" className="-mr-3 -my-4 flex size-11 flex-none items-center justify-center">
+            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </Link>
         </div>
 
         <AnimatePresence mode="wait">
@@ -86,7 +92,7 @@ export default function Story() {
 
         <div className="relative z-10 mt-5 flex gap-3 empty:hidden">
           {deeper && <button onClick={() => setSheet(true)} className={`${button} border border-current/40 ${i === cards.length - 1 ? 'flex-none' : ''}`}>Go deeper</button>}
-          {i === cards.length - 1 && <Link to={`/f/${family}/${person}/coach`} className={`${button} ${sky.dark ? 'bg-brass text-ink' : 'bg-ink text-mist'}`}>Start with this step</Link>}
+          {i === cards.length - 1 && <Link to={`/f/${family}/${person}`} className={`${button} ${sky.dark ? 'bg-brass text-ink' : 'bg-ink text-mist'}`}>Start with this step</Link>}
         </div>
 
         <AnimatePresence>
@@ -102,7 +108,7 @@ export default function Story() {
                   ? <a href={`/api/report/${family}`} target="_blank" rel="noreferrer" className={tab}><Doc />Full plan<span className="text-xs font-normal text-ink/70">PDF</span></a>
                   : <span className={`${tab} opacity-50`} aria-disabled="true"><Doc />Full plan<span className="text-xs font-normal text-ink/70">Not available</span></span>}
                 <Link to={`/f/${family}/${person}/voice?about=${card.type}`} className={`${tab} border-brass bg-brass/15`}><Wave />Listen<span className="text-xs font-normal text-ink/70">Explained aloud</span></Link>
-                <Link to={`/f/${family}/${person}/coach?about=${card.type}`} className={tab}><Bubble />Chat<span className="text-xs font-normal text-ink/70">Ask in writing</span></Link>
+                <Link to={`/f/${family}/${person}?about=${card.type}`} className={tab}><Bubble />Chat<span className="text-xs font-normal text-ink/70">Ask in writing</span></Link>
               </nav>
               {detail && <>
               <h2 className="display mt-7 text-[1.75rem]">{card.type === 'gain' ? 'Every step in your plan' : card.type === 'worth' ? 'Everything in your plan' : 'From your plan'}</h2>

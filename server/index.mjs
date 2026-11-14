@@ -188,7 +188,7 @@ export const server = createServer(async (req, res) => {
       const who = findPerson(q.family, q.person);
       const from = q.from === undefined ? null : findPerson(q.family, q.from);
       const at = q.at ? new Date(q.at) : new Date();
-      if (!who || !["date", "idle", "remind", "partner", "partner_done"].includes(q.kind) || Number.isNaN(at.getTime())
+      if (!who || !["date", "idle", "remind", "partner", "partner_done", "invite"].includes(q.kind) || Number.isNaN(at.getTime())
         || (q.from !== undefined && (!from || from.id === who.id)) || (q.kind === "partner_done" && !from))
         return send(res, 400, { error: "invalid nudge" });
       if (overLimit()) return send(res, 429, { error: "too many messages, try again in a minute" });
@@ -199,7 +199,8 @@ export const server = createServer(async (req, res) => {
       const answered = familyEvents(q.family).some((e) => e.person === q.person && e.type === "worry");
       const text = nudgeText({
         kind: q.kind, name: who.name, step: step && (step.plain ?? step.title), from: from?.name, answered,
-        goal: nextGoal(fh.goals.chartGoals, at, who.name), link: link(q.family, q.person),
+        goal: nextGoal(fh.goals.chartGoals, at, who.name),
+        link: q.kind === "invite" ? `${PUBLIC_URL}/join/${q.family}/${q.person}` : link(q.family, q.person),
       });
       addEvent.run(q.family, q.person, "nudge_sent", JSON.stringify({ label: text, kind: q.kind, from: from?.id }));
       const phone = people().find((p) => p.family === q.family && p.person === q.person)?.phone;

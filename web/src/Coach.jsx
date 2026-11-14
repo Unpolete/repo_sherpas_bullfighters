@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence, MotionConfig } from 'motion/react' // eslint-disable-line no-unused-vars -- used as <motion.div>, which this lint setup does not see
-import { useApi, logEvent, ScoreRise, Scale, Ring, Check } from './shared.jsx'
+import { useApi, logEvent, ScoreRise, Scale, Ring, Check, useSession, flag, scoreNow, userOf } from './shared.jsx'
+
+const last = (events, who, type) => events.filter((e) => e.person === who && e.type === type).at(-1)?.payload
+const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1)
 
 const gainText = (m) => m.score_after > m.score_before
   ? `Takes your health score from ${m.score_before} to ${m.score_after}.`
@@ -52,9 +55,9 @@ function Chat({ family, person, events }) {
   const starters = [STARTERS[about], ...COMMON].filter(Boolean)
 
   return (
-    <section ref={box} className="mt-14 scroll-mt-6 border-t border-ink/15 pt-8" aria-label="Your Coach">
-      <h2 className="display text-[2rem]">Ask your Coach</h2>
-      <p className="mt-2 leading-relaxed text-ink/80">It explains your plan in plain words. Decisions stay with you and your advisor.</p>
+    <section ref={box} className="mt-12 scroll-mt-6 border-t border-ink pt-5" aria-label="Ask about your plan">
+      <h2 className="display text-[1.75rem]">Ask about your plan</h2>
+      <p className="mt-2 leading-relaxed text-ink/80">Your Coach explains your plan in plain words. Decisions stay with you and your advisor.</p>
 
       <ul className="mt-6 space-y-3" aria-live="polite">
         {log.map((m, k) => (
@@ -85,7 +88,65 @@ function Chat({ family, person, events }) {
   )
 }
 
-// Part 2: the steps of the plan, one at a time, and the Coach.
+// The initial in the header, with who is signed in and the way out.
+function Me({ family, person, name }) {
+  const [open, setOpen] = useState(false)
+  const { signOut } = useSession()
+  const go = useNavigate()
+  return (
+    <div className="relative">
+      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`Account: ${name}`}
+        className="display flex size-11 items-center justify-center rounded-full bg-ink text-xl text-mist">{name[0]}</button>
+      {open && (
+        <div className="absolute right-0 top-13 z-20 w-60 rounded-md border border-ink/15 bg-white p-3 shadow-sm">
+          <p className="text-sm text-ink/75">Signed in as</p>
+          <p className="font-semibold">{userOf(family, person)}</p>
+          <button onClick={() => { signOut(); go('/') }} className="mt-3 min-h-11 w-full rounded-md border border-ink/40 font-semibold">Sign out</button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// What the partner has done, read only from what they did in the app, and whether the two of them agree.
+function Together({ family, person, partner, events, moves, done }) {
+  const pid = partner.toLowerCase()
+  const asked = events.some((e) => e.person === pid && e.type === 'nudge_sent' && e.payload?.kind === 'partner' && e.payload?.from === person)
+  const [sent, setSent] = useState(asked)
+  const [error, setError] = useState(false)
+  const theirs = last(events, pid, 'worry')?.label, mine = last(events, person, 'choice'), choice = last(events, pid, 'choice')
+  const by = moves.filter((m) => done.has(m.title)).map((m) => {
+    const who = events.filter((e) => e.type === 'step_done' && e.payload?.label === m.title).at(-1)?.person
+    return { m, who: who === pid ? partner : 'You' }
+  })
+  const ask = async () => {
+    const r = await fetch('/api/nudge', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ family, person: pid, kind: 'partner', from: person }) }).catch(() => null)
+    setError(!r?.ok); if (r?.ok) setSent(true)
+  }
+  return (
+    <section aria-labelledby="together" className="mt-12 border-t border-ink pt-5">
+      <h2 id="together" className="display text-[1.75rem]">Together with {partner}</h2>
+      {theirs
+        ? <dl className="mt-3 divide-y divide-ink/15 border-y border-ink/15 text-[0.9375rem]">
+            <div className="grid grid-cols-[7rem_1fr] gap-3 py-2.5"><dt className="text-ink/70">Worries most about</dt><dd className="first-letter:uppercase">{theirs}</dd></div>
+            <div className="grid grid-cols-[7rem_1fr] gap-3 py-2.5"><dt className="text-ink/70">Would fund first</dt><dd className="first-letter:uppercase">{choice?.label ?? 'Not chosen yet'}</dd></div>
+          </dl>
+        : <p className="mt-2 leading-relaxed text-ink/80">{partner} hasn't opened the story yet.</p>}
+      {mine && choice && (mine.id === choice.id
+        ? <p className="mt-4 border-l-2 border-brass pl-3 font-semibold">You agree on what comes first.</p>
+        : <p className="mt-4 border-l-2 border-signal-ink pl-3 leading-relaxed"><span className="font-semibold">You see it differently. </span>You would fund “{lower(mine.label)}” first, {partner} “{lower(choice.label)}”. A good topic for your advisor.</p>)}
+      {by.length > 0 && <ul className="mt-4 space-y-1.5 text-[0.9375rem]">
+        {by.map(({ m, who }) => <li key={m.title} className="flex items-baseline gap-2"><Check ring={false} className="size-4 flex-none translate-y-0.5 text-brass-ink" /><span><span className="font-semibold">{who}</span> did: {lower(m.plain ?? m.title)}</span></li>)}
+      </ul>}
+      {!theirs && (sent
+        ? <p role="status" className="mt-4 flex min-h-12 items-center gap-2 font-semibold"><Check ring={false} className="size-5 text-brass-ink" />Sent to {partner}'s phone</p>
+        : <button onClick={ask} className="mt-4 min-h-12 w-full rounded-md border border-ink/40 font-semibold">Ask {partner}</button>)}
+      {error && <p role="alert" className="mt-2 text-sm font-semibold text-signal-ink">The message could not be sent. Try again in a minute.</p>}
+    </section>
+  )
+}
+
+// The person's home: their next step, their partner, their story, the Coach, every step and their advisor, on one page.
 export default function Coach() {
   const { family, person } = useParams()
   const data = useApi(`/api/story/${family}/${person}`)
@@ -96,6 +157,16 @@ export default function Coach() {
   const [remind, setRemind] = useState(null) // "December 2026" once a reminder is set
   const [askedAdvisor, setAskedAdvisor] = useState(null) // the step the advisor was asked about
   const [undone, setUndone] = useState([]) // steps this person took back with Undo since the page loaded
+  const [askedGeneral, setAskedGeneral] = useState(false)
+  // a one-time line on the first visit; scrolling away or the close button dismisses it
+  const introKey = `yfs.hubIntro.${family}.${person}`, listenKey = `yfs.listenSeen.${family}.${person}`
+  const [intro, setIntro] = useState(() => !flag.get(introKey))
+  useEffect(() => {
+    flag.set(introKey)
+    const off = () => { if (window.scrollY > 200) setIntro(false) }
+    window.addEventListener('scroll', off, { passive: true })
+    return () => window.removeEventListener('scroll', off)
+  }, [introKey])
   if (!data || !events) return null
   const moves = data.family.moves
   // steps belong to the family: either partner can mark one done
@@ -117,6 +188,7 @@ export default function Coach() {
     .then((r) => (r.ok ? r.json() : null)).catch(() => null)
   const tell = async () => { if (await post('/api/nudge', { person: partner.toLowerCase(), kind: 'partner_done', from: person })) setTold(partner) }
   const later = async () => { const r = await post('/api/remind', { person }); if (r) setRemind(r.when) }
+  const askGeneral = async () => { if (await post('/api/event', { person, type: 'advisor_request', payload: { label: 'I would like to talk about my plan' } })) setAskedGeneral(true) }
   const askAdvisor = async (m) => { if (await post('/api/event', { person, type: 'advisor_request', payload: { label: `Help me with: ${(m.plain ?? m.title).toLowerCase()}` } })) setAskedAdvisor(m.title) }
   // the celebration's Undo: removes the "done" just logged and closes the celebration
   const undo = async (m) => {
@@ -126,60 +198,115 @@ export default function Coach() {
     setCheer(null)
   }
 
+  const hour = new Date().getHours()
+  const hello = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
+  const score = scoreNow(data.family, done)
+  const worry = last(events, person, 'worry')?.label
+
   return (
     <MotionConfig reducedMotion="user">
-      <main className="relative mx-auto min-h-dvh max-w-md bg-mist px-6 pb-12 pt-10 text-ink">
-        <div className="flex items-start justify-between gap-5">
-          <h1 className="display text-[2.6rem]">{current ? 'Your next step' : 'You did every step in your plan'}</h1>
-          <Ring value={did} max={moves.length} size={64}>
-            <span className="text-center text-xs leading-tight"><span className="display block text-xl tabular-nums">{did}/{moves.length}</span>done</span>
-          </Ring>
-        </div>
-        {/* the ring already counts the steps: this line says what to do with them */}
-        <p className="mt-3 leading-relaxed text-ink/80">
-          {!current ? 'Your advisor can see it. Talk to them about what comes after.'
-            : did === 0 ? `One at a time, ${data.person.name}. This is the one your plan puts first.` : `One at a time, ${data.person.name}. This is your plan's next step.`}
-        </p>
+      <main className="relative mx-auto min-h-dvh max-w-md bg-mist px-6 pb-12 pt-5 text-ink">
+        <header>
+          <div className="flex items-center justify-between gap-4">
+            <p className="text-sm font-semibold">Sherpas · Your plan</p>
+            <Me family={family} person={person} name={data.person.name} />
+          </div>
+          <h1 className="display mt-6 text-[2.6rem]">{hello}, {data.person.name}</h1>
+          <div className="mt-5">
+            <p className="flex items-baseline justify-between text-sm"><span className="text-ink/75">Your plan's health score, out of 100</span><span className="display text-[1.9rem] tabular-nums">{score}</span></p>
+            <Scale value={score} />
+          </div>
+          {intro && (
+            <p role="status" className="mt-4 flex items-center justify-between gap-3 border-l-2 border-brass bg-white py-1 pl-3 text-[0.9375rem]">
+              This is your home. Everything about your plan lives here.
+              <button onClick={() => setIntro(false)} aria-label="Dismiss" className="flex size-11 flex-none items-center justify-center text-ink/70">
+                <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg>
+              </button>
+            </p>
+          )}
+        </header>
 
-        {current && (
-          <section className="mt-8 border-l-2 border-brass pl-5">
-            <h2 className="display text-[1.9rem]">{current.plain ?? current.title}</h2>
-            <p className="mt-3 leading-relaxed text-ink/80">In your plan's words: {current.action.replace(/\.$/, '')}.</p>
-            {current.how && <p className="mt-3 text-[0.9375rem] leading-relaxed"><span className="font-semibold">How: </span>{current.how}</p>}
-            {current.impact && <p className="mt-4 text-[0.9375rem]"><span className="font-semibold tabular-nums">{current.impact.amount}</span> {current.impact.text}.</p>}
-            {did === 0
-              ? <>
-                  <p className="mt-4 text-[0.9375rem] font-semibold">{gainText(current)}</p>
-                  {current.score_after > current.score_before && <Scale value={current.score_after} from={current.score_before} className="mt-3" />}
-                </>
-              : <p className="mt-4 text-[0.9375rem] font-semibold">Your plan counts it together with the step{did > 1 ? 's' : ''} you've done.</p>}
-            <button onClick={() => markDone(current)} className="mt-6 min-h-12 w-full rounded-md bg-ink font-semibold text-mist">{current.decide ? "Yes, I've agreed it with my advisor" : "Yes, it's done"}</button>
-            {asked
-              ? <p role="status" className="mt-3 text-[0.9375rem] text-ink/80">We'll remind you in {asked}.</p>
-              : <button onClick={later} className="mt-3 min-h-12 w-full rounded-md border border-ink/40 font-semibold">Not yet: remind me next month</button>}
-            {askedAdvisor === current.title
-              ? <p role="status" className="mt-3 text-[0.9375rem] text-ink/80">Your advisor will see your question.</p>
-              : <button onClick={() => askAdvisor(current)} className="mt-3 min-h-12 w-full rounded-md border border-ink/40 font-semibold">Ask my advisor about it</button>}
-          </section>
-        )}
+        <section aria-labelledby="next" className="mt-10 border-t border-ink pt-5">
+          <div className="flex items-start justify-between gap-5">
+            <div>
+              <h2 id="next" className="display text-[2rem]">{current ? 'Your next step' : `All ${moves.length} done`}</h2>
+              {/* the ring already counts the steps: this line says what to do with them */}
+              <p className="mt-2 leading-relaxed text-ink/80">
+                {!current ? 'Your advisor takes it from here.'
+                  : did === 0 ? `One at a time, ${data.person.name}. This is the one your plan puts first.` : `One at a time, ${data.person.name}. This is your plan's next step.`}
+              </p>
+            </div>
+            <Ring value={did} max={moves.length} size={64}>
+              <span className="text-center text-xs leading-tight"><span className="display block text-xl tabular-nums">{did}/{moves.length}</span>done</span>
+            </Ring>
+          </div>
 
-        <h2 className="mt-12 text-sm font-semibold">Every step in your plan</h2>
-        <ol className="mt-2 divide-y divide-ink/15 border-y border-ink/15">
-          {moves.map((m, k) => {
-            const state = done.has(m.title) ? 'Done' : m === current ? 'Now' : 'Later'
-            return (
-              <li key={m.title} className={`grid grid-cols-[1.5rem_1fr_auto] items-baseline gap-3 py-3.5 ${state === 'Later' ? 'text-ink/70' : ''}`}>
-                <span className="tabular-nums">{k + 1}</span>
-                <span className={state === 'Now' ? 'font-semibold' : state === 'Done' ? 'line-through decoration-ink/40' : ''}>{m.plain ?? m.title}</span>
-                <span className={`text-sm ${state === 'Now' ? 'font-semibold text-brass-ink' : ''}`}>{state}</span>
-              </li>
-            )
-          })}
-        </ol>
+          {current && (
+            <div className="mt-6 border-l-2 border-brass pl-5">
+              <h3 className="display text-[1.9rem]">{current.plain ?? current.title}</h3>
+              <p className="mt-3 leading-relaxed text-ink/80">In your plan's words: {current.action.replace(/\.$/, '')}.</p>
+              {current.how && <p className="mt-3 text-[0.9375rem] leading-relaxed"><span className="font-semibold">How: </span>{current.how}</p>}
+              {current.impact && <p className="mt-4 text-[0.9375rem]"><span className="font-semibold tabular-nums">{current.impact.amount}</span> {current.impact.text}.</p>}
+              {did === 0
+                ? <>
+                    <p className="mt-4 text-[0.9375rem] font-semibold">{gainText(current)}</p>
+                    {current.score_after > current.score_before && <Scale value={current.score_after} from={current.score_before} className="mt-3" />}
+                  </>
+                : <p className="mt-4 text-[0.9375rem] font-semibold">Your plan counts it together with the step{did > 1 ? 's' : ''} you've done.</p>}
+              <button onClick={() => markDone(current)} className="mt-6 min-h-12 w-full rounded-md bg-ink font-semibold text-mist">{current.decide ? "Yes, I've agreed it with my advisor" : "Yes, it's done"}</button>
+              {asked
+                ? <p role="status" className="mt-3 text-[0.9375rem] text-ink/80">We'll remind you in {asked}.</p>
+                : <button onClick={later} className="mt-3 min-h-12 w-full rounded-md border border-ink/40 font-semibold">Not yet: remind me next month</button>}
+              {askedAdvisor === current.title
+                ? <p role="status" className="mt-3 text-[0.9375rem] text-ink/80">Your advisor will see your question.</p>
+                : <button onClick={() => askAdvisor(current)} className="mt-3 min-h-12 w-full rounded-md border border-ink/40 font-semibold">Ask my advisor about it</button>}
+            </div>
+          )}
+        </section>
+
+        {partner && <Together family={family} person={person} partner={partner} events={events} moves={moves} done={done} />}
+
+        <section aria-labelledby="story" className="mt-12 border-t border-ink pt-5">
+          <h2 id="story" className="display text-[1.75rem]">Your story</h2>
+          <p className="mt-2 leading-relaxed text-ink/80">{worry ? <>You told it what worries you most: “{lower(worry)}”.</> : 'You have not answered its question yet.'}</p>
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <Link to={`/f/${family}/${person}/story`} className="flex min-h-12 items-center justify-center rounded-md border border-ink/40 px-3 text-center font-semibold">{worry ? 'Watch again' : 'Open your story'}</Link>
+            <Link to={`/f/${family}/${person}/voice`} onClick={() => flag.set(listenKey)} className="flex min-h-12 items-center justify-center gap-2 rounded-md border border-ink/40 px-3 text-center font-semibold leading-tight">
+              Listen to it explained{!flag.get(listenKey) && <span className="rounded-sm bg-brass px-1.5 py-0.5 text-xs text-ink">New</span>}
+            </Link>
+          </div>
+        </section>
 
         <Chat family={family} person={person} events={events} />
 
-        <Link className="mt-10 inline-flex min-h-11 items-center underline decoration-ink/40 underline-offset-4" to={`/f/${family}/${person}/story`}>See your story again</Link>
+        <section aria-labelledby="steps" className="mt-12 border-t border-ink pt-5">
+          <h2 id="steps" className="display text-[1.75rem]">All steps</h2>
+          <ol className="mt-3 divide-y divide-ink/15 border-y border-ink/15">
+            {moves.map((m, k) => {
+              const state = done.has(m.title) ? 'Done' : m === current ? 'Now' : 'Later'
+              return (
+                <li key={m.title} className={`grid grid-cols-[1.5rem_1fr_auto] items-baseline gap-3 py-3.5 ${state === 'Later' ? 'text-ink/70' : ''}`}>
+                  <span className="tabular-nums">{k + 1}</span>
+                  <span className={state === 'Now' ? 'font-semibold' : state === 'Done' ? 'line-through decoration-ink/40' : ''}>{m.plain ?? m.title}</span>
+                  <span className={`text-sm ${state === 'Now' ? 'font-semibold text-brass-ink' : ''}`}>{state}</span>
+                </li>
+              )
+            })}
+          </ol>
+        </section>
+
+        <section aria-labelledby="advisor" className="mt-12 border-t border-ink pt-5">
+          <h2 id="advisor" className="display text-[1.75rem]">Your advisor</h2>
+          <p className="mt-2 leading-relaxed text-ink/80">{asked ? `We'll remind you about your next step in ${asked}.` : 'No reminder set. Ask for one from your next step.'}</p>
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            {askedGeneral
+              ? <p role="status" className="flex min-h-12 items-center gap-2 font-semibold"><Check ring={false} className="size-5 flex-none text-brass-ink" />Your advisor will see it</p>
+              : <button onClick={askGeneral} className="min-h-12 rounded-md bg-ink px-3 font-semibold text-mist">Ask my advisor</button>}
+            {data.family.report
+              ? <a href={`/api/report/${family}`} target="_blank" rel="noreferrer" className="flex min-h-12 items-center justify-center rounded-md border border-ink/40 px-3 font-semibold">Full plan (PDF)</a>
+              : <p className="flex min-h-12 items-center text-sm text-ink/70">No full plan PDF for this plan</p>}
+          </div>
+        </section>
 
         <AnimatePresence>
           {cheer && (

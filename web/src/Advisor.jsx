@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { useApi, Scale } from './shared.jsx'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useApi, Scale, useSession, scoreNow, userOf, DEMO_CODE, ADVISOR_USER } from './shared.jsx'
 
 const lastEvent = (events, who, type) => events.filter((e) => e.person === who && e.type === type).at(-1)
 const last = (events, who, type) => lastEvent(events, who, type)?.payload?.label
@@ -46,6 +46,71 @@ function readings({ people, events, tension, first, done, moves, doneSet }) {
   const sentAfter = (p) => events.findLastIndex((e) => e.person === p.id && e.type === 'remind_me') < events.findLastIndex((e) => e.person === p.id && e.type === 'nudge_sent' && e.payload?.kind === 'remind')
   for (const { p, remind } of answers) if (remind && !sentAfter(p)) out.push({ who: p, kind: 'remind', at: remind.at, text: `${p.name} asked to be reminded in ${remind.label}.` })
   return out
+}
+
+// Everything the sheet reads from one family's events and plan: steps done, the score now, and the readings.
+function read(f, events, story) {
+  const done = new Set(events.filter((e) => e.type === 'step_done').map((e) => e.payload?.label))
+  const moves = story.family.moves
+  const tension = story.person.cards.find((c) => c.type === 'tension')
+  const notes = readings({ people: f.people, events, tension, first: moves[0], done: done.has(moves[0].title), moves, doneSet: done })
+  return { done, moves, tension, notes, score: scoreNow(story.family, done) }
+}
+
+// The one reason a family needs the advisor now, most urgent first; a family with none sorts last.
+// A question asked of the advisor comes first: someone is waiting on an answer.
+const URGENT = ['ask', 'couple', 'against', 'remind', 'silent']
+function needsYou(f, events, notes) {
+  const q = events.filter((e) => e.type === 'advisor_request').at(-1)
+  const who = q && f.people.find((p) => p.id === q.person)
+  const all = [...(who ? [{ kind: 'ask', text: `${who.name} wants to ask you: “${q.payload?.label}”` }] : []), ...notes]
+  for (const kind of URGENT) { const n = all.find((x) => x.kind === kind); if (n) return { ...n, rank: URGENT.indexOf(kind) } }
+  return { text: notes[0]?.text ?? 'Nothing waiting on you.', rank: URGENT.length }
+}
+
+// The advisor's home: every client household, the ones that need the advisor first.
+export function Clients() {
+  const families = useApi('/api/families')
+  const [rows, setRows] = useState(null)
+  const { signOut } = useSession()
+  const go = useNavigate()
+  useEffect(() => {
+    if (!families) return
+    const get = (u) => fetch(u).then((r) => r.json())
+    Promise.all(families.map(async (f) => {
+      const [events, story] = await Promise.all([get(`/api/events/${f.id}`), get(`/api/story/${f.id}/${f.people[0].id}`)])
+      const r = read(f, events, story)
+      return { f, ...r, need: needsYou(f, events, r.notes) }
+    })).then((x) => setRows(x.sort((a, b) => a.need.rank - b.need.rank || a.score - b.score))).catch(() => setRows([]))
+  }, [families])
+  return (
+    <main className="min-h-dvh bg-mist text-ink">
+      <div className="mx-auto max-w-2xl px-5 pb-12 pt-6">
+        <div className="flex items-center justify-between gap-4">
+          <p className="text-sm font-semibold">Sherpas · Advisor</p>
+          <button onClick={() => { signOut(); go('/') }} className="min-h-11 text-sm underline decoration-ink/40 underline-offset-4">Sign out</button>
+        </div>
+        <h1 className="display mt-6 text-[2.6rem]">Your clients</h1>
+        <p className="mt-2 text-ink/75">Signed in as {ADVISOR_USER}. The households that need you come first.</p>
+        {!rows ? <p className="mt-8 text-ink/70">Reading your clients' plans</p> : (
+          <ul className="mt-6 divide-y divide-ink/15 border-y border-ink">
+            {rows.map(({ f, done, moves, score, need }) => (
+              <li key={f.id}>
+                <Link to={`/advisor/${f.id}`} className="block py-4">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <span className="display text-[1.6rem]">{f.household}</span>
+                    <span className="flex-none text-sm text-ink/75">Health score <span className="display text-[1.5rem] tabular-nums text-ink">{score}</span></span>
+                  </div>
+                  <p className="text-sm text-ink/75">{f.city}, {[...done].filter((t) => moves.some((m) => m.title === t)).length} of {moves.length} steps done</p>
+                  <p className={`mt-2 text-[0.9375rem] leading-relaxed ${need.rank < URGENT.length ? 'border-l-2 border-brass pl-3' : 'text-ink/75'}`}>{need.text}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </main>
+  )
 }
 
 // The last reminder sent to a person, and what happened after it: a step done since makes the reminder old news.
@@ -103,6 +168,13 @@ function Person({ family, p, events, open, onSent }) {
         : <p className="mt-2 text-sm text-ink/80">Every step is done: nothing to remind {p.name} of.</p>}
       {error && <p className="mt-3 text-sm font-semibold text-signal-ink" role="alert">The reminder could not be sent. Try again in a minute.</p>}
       <LastReminder events={events} p={p} />
+      {/* shortcut: the invite carries plain ids, fine for synthetic data; a real build needs a signed, expiring token */}
+      <div className="mt-4 border-t border-ink/15 pt-3 text-sm">
+        <p className="font-semibold">Invite {p.name}</p>
+        <p className="mt-1 break-all text-ink/80">{location.origin}/join/{family}/{p.id}</p>
+        <p className="mt-1 text-ink/75">Username {userOf(family, p.id)}, demo code {DEMO_CODE}</p>
+        <button onClick={() => nudge('invite')} className="mt-2 min-h-11 rounded-md border border-ink/40 px-3 font-semibold">Send the invite to {p.name}'s phone</button>
+      </div>
       <Link to={`/phone/${family}/${p.id}`} className="mt-2 inline-flex min-h-11 items-center text-sm underline decoration-ink/40 underline-offset-4">Open {p.name}'s phone</Link>
     </section>
   )
@@ -118,17 +190,15 @@ export default function Advisor() {
   const f = families?.find((x) => x.id === family)
   const story = useApi(f ? `/api/story/${family}/${f.people[0].id}` : null)
   if (!f || !events || !story?.family) return null
-  const done = new Set(events.filter((e) => e.type === 'step_done').map((e) => e.payload?.label))
-  const moves = story.family.moves
+  const { done, moves, notes, score } = read(f, events, story)
   const open = moves.some((m) => !done.has(m.title))
-  const tension = story.person.cards.find((c) => c.type === 'tension')
-  const notes = readings({ people: f.people, events, tension, first: moves[0], done: done.has(moves[0].title), moves, doneSet: done })
   // the plan scores step 1 alone; with it done, say where that takes the score
-  const after = done.has(moves[0].title) && moves[0].score_after > moves[0].score_before ? moves[0].score_after : null
+  const after = score !== f.score ? score : null
   const act = async (key, body, path) => { setBusy(key); await post(body, path); setBusy(null); setTick((t) => t + 1) }
   return (
     <main className="min-h-dvh bg-mist text-ink">
       <div className="mx-auto max-w-4xl px-5 pb-12 pt-8">
+      <Link to="/advisor" className="-mt-2 mb-3 inline-flex min-h-11 items-center text-sm underline decoration-ink/40 underline-offset-4">Clients</Link>
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-ink pb-4">
         <div>
           <h1 className="display text-[2.25rem]">{f.household}</h1>

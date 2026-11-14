@@ -81,3 +81,31 @@ export function Check({ className = '', delay = 0, ring = true }) {
     </svg>
   )
 }
+
+// Who is signed in on this device: { family, person, role: 'person' | 'advisor' }. A demo convenience, not security:
+// it only decides which screens to show. Blocked storage (private mode, previews) just means nobody stays signed in.
+// shortcut: no server-side session, so any API call still works without signing in; a real build needs auth on the API.
+const KEY = 'yfs.session'
+let mem = null // stands in for storage when the browser blocks it, so signing in still works until a reload
+const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) ?? mem } catch { return mem } }
+export function useSession() {
+  const [session, setSession] = useState(read)
+  const signIn = (s) => { mem = s; try { localStorage.setItem(KEY, JSON.stringify(s)) } catch { /* storage blocked */ } setSession(s) }
+  const signOut = () => { mem = null; try { localStorage.removeItem(KEY) } catch { /* storage blocked */ } setSession(null) }
+  return { session, signIn, signOut }
+}
+// A per-device flag ("seen the Listen tag", "seen the hub intro"), for small conveniences only.
+export const flag = {
+  get: (k) => { try { return localStorage.getItem(k) === '1' } catch { return false } },
+  set: (k) => { try { localStorage.setItem(k, '1') } catch { /* storage blocked */ } },
+}
+// Demo usernames: <person>@<last part of the family id>.demo, e.g. melanie@weah.demo. Visibly synthetic on purpose.
+export const DEMO_CODE = '2026'
+export const ADVISOR_USER = 'advisor@sherpas.demo'
+export const userOf = (family, person) => `${person}@${family.split('-').at(-1)}.demo`
+export const lastName = (family) => { const s = family.split('-').at(-1); return s[0].toUpperCase() + s.slice(1) }
+// The plan scores step 1 on its own: with it done, the health score is where that step takes it.
+export const scoreNow = (family, done) => {
+  const m = family.moves[0]
+  return done.has(m.title) && m.score_after > m.score_before ? m.score_after : family.score
+}
