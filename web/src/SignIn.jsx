@@ -24,7 +24,8 @@ export default function SignIn() {
 
   const accounts = families.flatMap((f) => f.people.map((p) => ({ f, p, user: userOf(f.id, p.id) })))
   const pickRole = (r) => { setRole(r); setError(null); setUser(r === 'advisor' ? ADVISOR_USER : '') }
-  const pick = (r, u) => { setRole(r); setUser(u); setError(null); setSheet(false) }
+  // a demo account fills the public demo code too, so the presenter only taps Sign in
+  const pick = (r, u) => { setRole(r); setUser(u); setCode(DEMO_CODE); setError(null); setSheet(false); setTimeout(() => document.getElementById('signin')?.focus(), 0) }
   const submit = async (e) => {
     e.preventDefault()
     const u = user.trim().toLowerCase()
@@ -68,7 +69,7 @@ export default function SignIn() {
 
           <label className="mt-6 block text-sm font-semibold" htmlFor="user">Username</label>
           <input id="user" value={user} onChange={(e) => { setUser(e.target.value); setError(null) }} autoComplete="username" inputMode="email"
-            autoCapitalize="none" spellCheck={false} placeholder="name@family.demo"
+            autoCapitalize="none" spellCheck={false} placeholder={role === 'advisor' ? ADVISOR_USER : 'name@family.demo'}
             aria-invalid={!!error} aria-describedby={error ? 'signin-error' : undefined} className={field} />
 
           <div className="mt-5 flex items-baseline justify-between">
@@ -81,7 +82,7 @@ export default function SignIn() {
 
           {error && <p id="signin-error" role="alert" className="mt-4 font-semibold leading-snug text-signal">{error}</p>}
 
-          <button disabled={busy} className="mt-6 min-h-12 w-full rounded-md bg-brass font-semibold text-ink disabled:opacity-60">Sign in</button>
+          <button id="signin" disabled={busy} className="mt-6 min-h-12 w-full rounded-md bg-brass font-semibold text-ink disabled:opacity-60">Sign in</button>
           <button type="button" onClick={() => setSheet(true)} className="mt-2 min-h-11 w-full text-sm text-mist/80 underline decoration-mist/40 underline-offset-4">Demo accounts</button>
         </form>
         <p className="mt-6 text-xs leading-relaxed text-mist/70">A demo with synthetic families. It never asks for a real password or real personal details.</p>
@@ -94,7 +95,7 @@ export default function SignIn() {
               className="fixed inset-x-0 bottom-0 z-20 mx-auto max-h-[85%] max-w-md overflow-y-auto rounded-t-xl bg-white px-6 pb-8 pt-3 text-ink">
               <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-ink/20" aria-hidden />
               <h2 className="display text-[1.75rem]">Demo accounts</h2>
-              <p className="mt-1 text-sm text-ink/75">Pick one to fill in the username, then sign in with code {DEMO_CODE}.</p>
+              <p className="mt-1 text-sm text-ink/75">Pick one: it fills in the username and the demo code {DEMO_CODE}.</p>
               <ul className="mt-4 divide-y divide-ink/15 border-y border-ink/15">
                 {accounts.map(({ f, p, user: u }) => (
                   <li key={u}>

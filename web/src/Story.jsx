@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { motion, AnimatePresence, MotionConfig } from 'motion/react' // eslint-disable-line no-unused-vars -- used as <motion.main>, which this lint setup does not see
 import { useApi, logEvent } from './shared.jsx'
-import { Worth, Money, Goals, Worry, How, Years, Tension, Step, Gain, Couple, End } from './wrapped/cards.jsx'
+import { Worth, Money, Worry, How, Years, Tension, Step, Gain, Couple, End } from './wrapped/cards.jsx'
 import { usd } from './wrapped/plan.js'
 
 const INK = '#102a2c', MIST = '#f1f3f2'
@@ -12,7 +12,7 @@ const DARK = { bg: INK, fg: MIST, dark: true }, LIGHT = { bg: MIST, fg: INK, dar
 const SKY = {
   worth: { ...DARK, card: Worth }, // the cover: who the plan is for, and what they own and owe
   money: { ...DARK, card: Money },
-  goals: { ...DARK, card: Goals }, // what the plan is working toward, before the question
+  // goals: no card of their own any more; the years chart marks them and the hub shows the cash cushion
   worry: { ...DARK, card: Worry },
   how: { ...DARK, card: How },
   years: { ...DARK, card: Years },
