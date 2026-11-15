@@ -50,14 +50,14 @@ const ACTION_SAID = {
   "Add $1M of umbrella to raise the liability shield": "Add $1M of umbrella insurance. It pays if someone sues you for more than your home or car insurance covers.",
   // Not "sustainable": 6.0% is above the usual safe pace; the plan only says it reaches its next band.
   "Cutting withdrawals to $10,300/year (6.0%) reaches the sustainable band": "Take less out of your investments once you retire, at a pace you set with your advisor. Of all your steps, it lifts your score the most.", // the plan's $10,300 (6.0%) contradicts its own $59,613 (5.6%) draw: figures left to the advisor,
-  "Move the invested mix from 74% to 88% growth (glide 98%) for the next horizon-fit band — about $19,900 of the invested book": "Move about $19,900 so that 88% of your investments are in stocks instead of 74%, closer to the mix the plan suggests for your age.",
+  "Move the invested mix from 74% to 88% growth (glide 98%) for the next horizon-fit band — about $19,900 of the invested book": "Move about $19,900 so that 88% of your investments are growth investments instead of 74%, closer to the mix the plan suggests for your age.",
   "Pay $6,800 on the 18% card from cash to remove high revolving exposure and clear the gate": "Pay $6,800 off the 18% card from your cash. Until the card balance comes down, your plan holds your score back.",
   "Add $235,000 of life cover to raise the mortality ratio and clear the gate": "Add $235,000 of life insurance, so your family is better covered if one of you dies.",
   "Add $1,166,000 of life cover to reach the next mortality-coverage anchor": "Add $1,166,000 of life insurance between you, so the family is covered if one of you dies.",
   "Redirect $15,032/year of free cash flow into savings to raise retirement-directed savings toward the next band": "Put the $15,032 a year you have left over into retirement savings.",
   "Add homeowners insurance on Primary home so coverage integrity clears that gap": "Insure your home. If you already have a policy, tell your advisor so the plan can count it.",
   "Bring VTI from 39% to 25% of investable for the next concentration band — about $58,300 of that line": "Move about $58,300 out of VTI so it is 25% of your investments instead of 39%, spreading the risk.",
-  "Move the invested mix from 85% to 80% growth (glide 80%) for the next horizon-fit band — about $17,100 of the invested book": "Move about $17,100 out of stocks, so they are 80% of your investments instead of 85%.",
+  "Move the invested mix from 85% to 80% growth (glide 80%) for the next horizon-fit band — about $17,100 of the invested book": "Move about $17,100 out of growth investments, so they are 80% of your investments instead of 85%.",
 };
 const sayAction = (a) => {
   const said = ACTION_SAID[a];
@@ -212,8 +212,8 @@ const PLAIN = {
   "Add umbrella cover": "Add umbrella insurance against lawsuits",
   "Raise annual savings": "Put your leftover money toward retirement",
   "Lower the withdrawal rate": "Take less out of your investments",
-  "Raise growth allocation toward glide": "Shift more investments into stocks",
-  "Reduce growth allocation toward glide": "Shift some investments out of stocks",
+  "Raise growth allocation toward glide": "Shift more into growth investments",
+  "Reduce growth allocation toward glide": "Shift some out of growth investments",
   "Reduce single-name concentration": "Rely less on one fund",
 };
 // "Close a coverage gap" does not say which cover: the action does. An unknown title is shown as it is.
@@ -577,9 +577,9 @@ function impact(m, fh) {
     case "Lower the withdrawal rate":
       return null; // a cap on what he takes out is not money gained: the celebration shows the score instead (26 to 62)
     case "Raise growth allocation toward glide":
-      return amounts.length ? { amount: amounts.at(-1), text: "moved into stocks, closer to the mix your plan suggests for your age" } : null;
+      return amounts.length ? { amount: amounts.at(-1), text: "moved into growth investments, closer to the mix your plan suggests for your age" } : null;
     case "Reduce growth allocation toward glide":
-      return amounts.length ? { amount: amounts.at(-1), text: "moved out of stocks, so a market fall moves your savings a little less" } : null;
+      return amounts.length ? { amount: amounts.at(-1), text: "moved out of growth investments, so a market fall moves your savings a little less" } : null;
     case "Reduce single-name concentration":
       return amounts.length ? { amount: amounts.at(-1), text: "moved out of one fund and spread more widely" } : null;
     case "Close a coverage gap":
@@ -636,7 +636,7 @@ function goalsCard(fh, adults) {
     const y = Number(g.date.slice(0, 4));
     if (g.subType === "REAL_ESTATE_PURCHASE") items.push({ year: y, kind: "home", label: owns ? "Move to a new home" : "Buy a home", amount: amount("PURCHASE", "REAL_ESTATE_PURCHASE"), of: "home price" });
     else if (g.subType === "VEHICLE_PURCHASE") items.push({ year: y, kind: "car", label: "Buy a car", amount: amount("PURCHASE", "VEHICLE_PURCHASE"), of: "car price" });
-    else if (g.goalType === "COLLEGE") items.push({ year: y, kind: "college", label: `${g.name.replace(/^College\s+/, "")} starts college`, amount: amount("COLLEGE"), of: "per child, all years" });
+    else if (g.goalType === "COLLEGE") continue; // from profile.goals below: chartGoals leaves out a college already under way
     else if (g.goalType === "RETIREMENT") {
       const who = adults.find((a) => (g.name ?? "").startsWith(`${a.first_name}'s`));
       const same = items.find((i) => i.kind === "retire" && i.year === y);
@@ -644,8 +644,18 @@ function goalsCard(fh, adults) {
       items.push({ year: y, kind: "retire", label: who ? `${who.first_name} retires` : "Retirement", ages: who?.retirement_age ? [[who.first_name, who.retirement_age]] : [] });
     }
   }
+  // every college goal of the plan, with its own start year and total (facts.education), including one that has begun
+  const perGoal = fh.key_metrics?.facts?.education?.totalCostPerGoal ?? [];
+  for (const g of fh.profile.goals ?? []) {
+    if (g.type !== "EDUCATION" || !g.start_year) continue;
+    const kid = g.name.replace(/^College\s+/, "");
+    const total = (Array.isArray(perGoal) ? perGoal : []).find((x) => x?.label?.startsWith(g.name))?.value ?? amount("COLLEGE");
+    items.push({ year: g.start_year, kind: "college", label: g.start_year <= planYear ? `${kid} is in college` : `${kid} starts college`, amount: total, of: "college in total" });
+  }
+  items.sort((a, b) => a.year - b.year);
+  const toRetire = fh.key_metrics?.ratios?.retirementSavings?.yearsToRetirement; // the plan's own count ("20 years away")
   for (const i of items) {
-    i.in_years = i.year - planYear;
+    i.in_years = i.kind === "retire" && typeof toRetire === "number" ? toRetire : i.year - planYear;
     if (i.kind === "retire") {
       i.note = i.ages.length > 1 ? i.ages.map(([n, a]) => `${n} at ${a}`).join(", ") : i.ages.length ? `at ${i.ages[0][1]}` : null;
       delete i.ages;

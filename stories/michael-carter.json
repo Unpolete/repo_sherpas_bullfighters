@@ -30,13 +30,13 @@
     },
     {
       "title": "Raise growth allocation toward glide",
-      "plain": "Shift more investments into stocks",
-      "action": "Move about $19,900 so that 88% of your investments are in stocks instead of 74%, closer to the mix the plan suggests for your age.",
+      "plain": "Shift more into growth investments",
+      "action": "Move about $19,900 so that 88% of your investments are growth investments instead of 74%, closer to the mix the plan suggests for your age.",
       "score_before": 26,
       "score_after": 31,
       "impact": {
         "amount": "$19,900",
-        "text": "moved into stocks, closer to the mix your plan suggests for your age"
+        "text": "moved into growth investments, closer to the mix your plan suggests for your age"
       },
       "how": "Your advisor can rebalance this inside your accounts; you approve the change."
     }
@@ -190,7 +190,7 @@
               "year": 2047,
               "kind": "retire",
               "label": "Michael retires",
-              "in_years": 21,
+              "in_years": 20,
               "note": "at 58"
             }
           ],

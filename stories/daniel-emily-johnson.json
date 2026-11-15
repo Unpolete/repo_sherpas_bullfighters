@@ -217,7 +217,7 @@
               "kind": "college",
               "label": "Oliver starts college",
               "amount": 60000,
-              "of": "per child, all years",
+              "of": "college in total",
               "in_years": 7
             },
             {
@@ -225,14 +225,14 @@
               "kind": "college",
               "label": "Sophia starts college",
               "amount": 60000,
-              "of": "per child, all years",
+              "of": "college in total",
               "in_years": 9
             },
             {
               "year": 2044,
               "kind": "retire",
               "label": "You both retire",
-              "in_years": 18,
+              "in_years": 17,
               "note": "Emily at 60, Daniel at 62"
             }
           ],
@@ -909,7 +909,7 @@
               "kind": "college",
               "label": "Oliver starts college",
               "amount": 60000,
-              "of": "per child, all years",
+              "of": "college in total",
               "in_years": 7
             },
             {
@@ -917,14 +917,14 @@
               "kind": "college",
               "label": "Sophia starts college",
               "amount": 60000,
-              "of": "per child, all years",
+              "of": "college in total",
               "in_years": 9
             },
             {
               "year": 2044,
               "kind": "retire",
               "label": "You both retire",
-              "in_years": 18,
+              "in_years": 17,
               "note": "Emily at 60, Daniel at 62"
             }
           ],

@@ -248,7 +248,7 @@
               "kind": "college",
               "label": "Liam starts college",
               "amount": 45000,
-              "of": "per child, all years",
+              "of": "college in total",
               "in_years": 12
             },
             {
@@ -256,14 +256,14 @@
               "kind": "college",
               "label": "Josh starts college",
               "amount": 45000,
-              "of": "per child, all years",
+              "of": "college in total",
               "in_years": 15
             },
             {
               "year": 2048,
               "kind": "retire",
               "label": "You both retire",
-              "in_years": 22,
+              "in_years": 21,
               "note": "Melanie at 60, Timothy at 62"
             }
           ],
@@ -1037,7 +1037,7 @@
               "kind": "college",
               "label": "Liam starts college",
               "amount": 45000,
-              "of": "per child, all years",
+              "of": "college in total",
               "in_years": 12
             },
             {
@@ -1045,14 +1045,14 @@
               "kind": "college",
               "label": "Josh starts college",
               "amount": 45000,
-              "of": "per child, all years",
+              "of": "college in total",
               "in_years": 15
             },
             {
               "year": 2048,
               "kind": "retire",
               "label": "You both retire",
-              "in_years": 22,
+              "in_years": 21,
               "note": "Melanie at 60, Timothy at 62"
             }
           ],

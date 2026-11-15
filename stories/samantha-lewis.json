@@ -41,13 +41,13 @@
     },
     {
       "title": "Reduce growth allocation toward glide",
-      "plain": "Shift some investments out of stocks",
-      "action": "Move about $17,100 out of stocks, so they are 80% of your investments instead of 85%.",
+      "plain": "Shift some out of growth investments",
+      "action": "Move about $17,100 out of growth investments, so they are 80% of your investments instead of 85%.",
       "score_before": 82,
       "score_after": 83,
       "impact": {
         "amount": "$17,100",
-        "text": "moved out of stocks, so a market fall moves your savings a little less"
+        "text": "moved out of growth investments, so a market fall moves your savings a little less"
       },
       "how": "Your advisor can rebalance this inside your accounts; you approve the change."
     }
@@ -155,11 +155,19 @@
           "plan_year": 2026,
           "items": [
             {
+              "year": 2026,
+              "kind": "college",
+              "label": "Ethan is in college",
+              "amount": 50000,
+              "of": "college in total",
+              "in_years": 0
+            },
+            {
               "year": 2028,
               "kind": "college",
               "label": "Ava starts college",
               "amount": 50000,
-              "of": "per child, all years",
+              "of": "college in total",
               "in_years": 2
             },
             {
@@ -174,7 +182,7 @@
               "year": 2044,
               "kind": "retire",
               "label": "Samantha retires",
-              "in_years": 18,
+              "in_years": 17,
               "note": "at 65"
             }
           ],
