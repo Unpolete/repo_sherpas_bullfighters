@@ -162,7 +162,7 @@ export default function Story() {
 
         <div className={`relative z-10 mt-5 flex gap-3 empty:hidden ${playing ? 'hidden' : ''}`}>
           {deeper && <button onClick={() => setSheet(true)} className={`${button} border border-current/40 ${i === cards.length - 1 ? 'flex-none' : ''}`}>Go deeper</button>}
-          {i === cards.length - 1 && <Link to={`/f/${family}/${person}`} className={`${button} ${sky.dark ? 'bg-brass text-ink' : 'bg-ink text-mist'}`}>Start with this step</Link>}
+          {i === cards.length - 1 && <Link to={`/f/${family}/${person}/goals#next`} className={`${button} ${sky.dark ? 'bg-brass text-ink' : 'bg-ink text-mist'}`}>Start with this step</Link>}
         </div>
 
         <AnimatePresence>
@@ -178,7 +178,7 @@ export default function Story() {
                   ? <a href={`/api/report/${family}`} target="_blank" rel="noreferrer" className={tab}><Doc />Full plan<span className="text-xs font-normal text-ink/70">PDF</span></a>
                   : <span className={`${tab} opacity-50`} aria-disabled="true"><Doc />Full plan<span className="text-xs font-normal text-ink/70">Not available</span></span>}
                 <button onClick={listen} className={`${tab} border-brass bg-brass/15`}><Wave />Listen<span className="text-xs font-normal text-ink/70">Explained aloud</span></button>
-                <Link to={`/f/${family}/${person}?about=${card.type}`} className={tab}><Bubble />Chat<span className="text-xs font-normal text-ink/70">Ask in writing</span></Link>
+                <Link to={`/f/${family}/${person}/coach?about=${card.type}`} className={tab}><Bubble />Chat<span className="text-xs font-normal text-ink/70">Ask in writing</span></Link>
               </nav>
               {detail && <>
               <h2 className="display mt-7 text-[1.75rem]">{card.type === 'gain' ? 'Every step in your plan' : card.type === 'worth' ? 'Everything in your plan' : 'From your plan'}</h2>

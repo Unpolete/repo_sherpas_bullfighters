@@ -1,9 +1,12 @@
-import { BrowserRouter, Routes, Route, Link, Navigate, useParams } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Link, Navigate, useLocation, useParams } from 'react-router-dom'
 import { useApi, useSession } from './shared.jsx'
 import { storyCards } from './wrapped/plan.js'
 import SignIn from './SignIn.jsx'
 import Story from './Story.jsx'
-import Coach from './Coach.jsx'
+import Home from './Home.jsx'
+import Goals from './Goals.jsx'
+import CoachPage from './CoachPage.jsx'
+import AdvisorChat from './AdvisorChat.jsx'
 import Advisor, { Clients } from './Advisor.jsx'
 import Phone from './Phone.jsx'
 import Voice from './Voice.jsx'
@@ -42,17 +45,22 @@ function Welcome() {
   )
 }
 
-export default function App() {
+// On a wide screen the story screens open in the phone frame; every other screen is a web page.
+// The frame is drawn again whenever the address changes from outside it (a link on a web page, the back button).
+function Shell() {
   const wide = useWide()
-  if (framed(wide, location.pathname)) return <Presentation />
+  const { pathname } = useLocation()
+  if (framed(wide, pathname)) return <Presentation key={pathname} />
   return (
-    <BrowserRouter>
+    <>
       <FrameBridge />
       <Routes>
         <Route path="/" element={<SignIn />} />
         <Route path="/join/:family/:person" element={<SignIn />} />
-        <Route path="/f/:family/:person" element={<Guard><Coach /></Guard>} />
-        <Route path="/f/:family/:person/coach" element={<Guard><Coach /></Guard>} />
+        <Route path="/f/:family/:person" element={<Guard><Home /></Guard>} />
+        <Route path="/f/:family/:person/goals" element={<Guard><Goals /></Guard>} />
+        <Route path="/f/:family/:person/coach" element={<Guard><CoachPage /></Guard>} />
+        <Route path="/f/:family/:person/advisor" element={<Guard><AdvisorChat /></Guard>} />
         <Route path="/f/:family/:person/welcome" element={<Guard><Welcome /></Guard>} />
         <Route path="/f/:family/:person/story" element={<Guard><Story /></Guard>} />
         <Route path="/f/:family/:person/voice" element={<Guard><Voice /></Guard>} />
@@ -61,6 +69,10 @@ export default function App() {
         <Route path="/phone/:family/:person" element={<Guard phone><Phone /></Guard>} />
         <Route path="*" element={<Navigate replace to="/" />} />
       </Routes>
-    </BrowserRouter>
+    </>
   )
+}
+
+export default function App() {
+  return <BrowserRouter><Shell /></BrowserRouter>
 }

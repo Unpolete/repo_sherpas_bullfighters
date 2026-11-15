@@ -173,7 +173,7 @@ export function Step({ card, data, worry, family, person }) {
       </dl>
       {/* act here, or hand it to the advisor: "not now" is always a respectable answer */}
       <div className="relative z-10 mt-3 grid grid-cols-2 gap-3">
-        <a href={`/f/${family}/${person}`} className="flex min-h-12 items-center justify-center rounded-md bg-ink px-3 text-center font-semibold text-mist">
+        <a href={`/f/${family}/${person}/goals#next`} className="flex min-h-12 items-center justify-center rounded-md bg-ink px-3 text-center font-semibold text-mist">
           {did ? 'See your next step' : 'Start with this step'}
         </a>
         <Once send={() => post('/api/event', { family, person, type: 'advisor_request', payload: { label: `Help me with: ${(card.move_plain ?? card.move).toLowerCase()}` } })}

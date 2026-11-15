@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useApi, Scale, useSession, scoreNow, userOf, DEMO_CODE, ADVISOR_USER } from './shared.jsx'
-import { KeyFigures } from './Coach.jsx'
+import { KeyFigures } from './KeyFigures.jsx'
 import { usd } from './charts.jsx'
 import { pathsFor } from './wrapped/plan.js'
 
