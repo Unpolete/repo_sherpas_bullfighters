@@ -18,7 +18,8 @@ export const logEvent = (family, person, type, payload) =>
   fetch('/api/event', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ family, person, type, payload }) })
 
 // One timing for every score change, so the counting number and the marker on the scale arrive together.
-export const RISE = { duration: 1.4, delay: 0.4, ease: [0.25, 0.1, 0.25, 1] }
+// Short on purpose: the final figure is readable within about half a second.
+export const RISE = { duration: 0.6, delay: 0.1, ease: [0.25, 0.1, 0.25, 1] }
 
 // Counts from one figure to another, on the shared timing unless told otherwise. `format` adds thousands commas.
 export function ScoreRise({ from, to, delay = RISE.delay, duration = RISE.duration, format = false }) {
@@ -81,3 +82,31 @@ export function Check({ className = '', delay = 0, ring = true }) {
     </svg>
   )
 }
+
+// Who is signed in on this device: { family, person, role: 'person' | 'advisor' }. A demo convenience, not security:
+// it only decides which screens to show. Blocked storage (private mode, previews) just means nobody stays signed in.
+// shortcut: no server-side session, so any API call still works without signing in; a real build needs auth on the API.
+const KEY = 'yfs.session'
+let mem = null // stands in for storage when the browser blocks it, so signing in still works until a reload
+const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) ?? mem } catch { return mem } }
+export function useSession() {
+  const [session, setSession] = useState(read)
+  const signIn = (s) => { mem = s; try { localStorage.setItem(KEY, JSON.stringify(s)) } catch { /* storage blocked */ } setSession(s) }
+  const signOut = () => { mem = null; try { localStorage.removeItem(KEY) } catch { /* storage blocked */ } setSession(null) }
+  return { session, signIn, signOut }
+}
+// A per-device flag ("seen the Listen tag", "seen the hub intro"), for small conveniences only.
+export const flag = {
+  get: (k) => { try { return localStorage.getItem(k) === '1' } catch { return false } },
+  set: (k) => { try { localStorage.setItem(k, '1') } catch { /* storage blocked */ } },
+}
+// Demo usernames: <person>@<last part of the family id>.demo, e.g. melanie@weah.demo. Visibly synthetic on purpose.
+export const DEMO_CODE = '2026'
+export const ADVISOR_USER = 'advisor@sherpas.demo'
+export const userOf = (family, person) => `${person}@${family.split('-').at(-1)}.demo`
+export const lastName = (family) => { const s = family.split('-').at(-1); return s[0].toUpperCase() + s.slice(1) }
+// The plan scores step 1 on its own: with it done, the health score is where that step takes it.
+// The health score once steps are done. The plan scores each step on its own, from today's score; it does not give
+// a combined figure. So this is the highest score any done step reaches: a floor the plan supports, never a sum.
+export const scoreNow = (family, done) =>
+  Math.max(family.score, ...family.moves.filter((m) => done.has(m.title)).map((m) => m.score_after))

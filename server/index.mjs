@@ -136,6 +136,14 @@ export const server = createServer(async (req, res) => {
       addEvent.run(e.family, e.person, e.type, JSON.stringify(e.payload ?? null));
       return send(res, 201, { ok: true });
     }
+    // POST /api/undo {family, person, label}: removes this person's latest "step done" for that step (the celebration's Undo)
+    if (a === "undo" && req.method === "POST") {
+      const q = await readBody(req);
+      if (!ID.test(q.family) || !ID.test(q.person) || typeof q.label !== "string" || !story(q.family)) return send(res, 400, { error: "invalid undo" });
+      const row = db.prepare("SELECT id FROM events WHERE family = ? AND person = ? AND type = 'step_done' AND json_extract(payload, '$.label') = ? ORDER BY id DESC LIMIT 1").get(q.family, q.person, q.label);
+      if (row) db.prepare("DELETE FROM events WHERE id = ?").run(row.id);
+      return send(res, 200, { undone: Boolean(row) });
+    }
     // GET /api/events/:family  (feeds the advisor view and the coach memory later)
     if (a === "events" && req.method === "GET" && ID.test(b)) {
       return send(res, 200, familyEvents(b));
@@ -180,7 +188,7 @@ export const server = createServer(async (req, res) => {
       const who = findPerson(q.family, q.person);
       const from = q.from === undefined ? null : findPerson(q.family, q.from);
       const at = q.at ? new Date(q.at) : new Date();
-      if (!who || !["date", "idle", "remind", "partner", "partner_done"].includes(q.kind) || Number.isNaN(at.getTime())
+      if (!who || !["date", "idle", "remind", "partner", "partner_done", "invite"].includes(q.kind) || Number.isNaN(at.getTime())
         || (q.from !== undefined && (!from || from.id === who.id)) || (q.kind === "partner_done" && !from))
         return send(res, 400, { error: "invalid nudge" });
       if (overLimit()) return send(res, 429, { error: "too many messages, try again in a minute" });
@@ -191,7 +199,8 @@ export const server = createServer(async (req, res) => {
       const answered = familyEvents(q.family).some((e) => e.person === q.person && e.type === "worry");
       const text = nudgeText({
         kind: q.kind, name: who.name, step: step && (step.plain ?? step.title), from: from?.name, answered,
-        goal: nextGoal(fh.goals.chartGoals, at, who.name), link: link(q.family, q.person),
+        goal: nextGoal(fh.goals.chartGoals, at, who.name),
+        link: q.kind === "invite" ? `${PUBLIC_URL}/join/${q.family}/${q.person}` : link(q.family, q.person),
       });
       addEvent.run(q.family, q.person, "nudge_sent", JSON.stringify({ label: text, kind: q.kind, from: from?.id }));
       const phone = people().find((p) => p.family === q.family && p.person === q.person)?.phone;

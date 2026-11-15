@@ -210,7 +210,7 @@ export default function Voice() {
       <main className="relative mx-auto flex h-dvh max-w-md flex-col overflow-hidden px-6 pb-6 pt-5 text-mist">
         <Backdrop family={family} />
         <header className="relative flex items-center justify-between gap-4">
-          <Link to={`/f/${family}/${person}/story`} className="inline-flex min-h-11 items-center text-sm underline decoration-mist/50 underline-offset-4">Back to your story</Link>
+          <Link to={`/f/${family}/${person}`} className="inline-flex min-h-11 items-center text-sm underline decoration-mist/50 underline-offset-4">Back to your plan</Link>
           {state !== 'idle' && <button onClick={stop} className="min-h-11 rounded-md border border-mist/50 px-4 text-sm font-semibold">Stop</button>}
         </header>
 

@@ -10,6 +10,7 @@
     "build": "npm --prefix web run build",
     "start": "node server/index.mjs",
     "live": "node scripts/live-local.mjs",
+    "seed-demo": "node scripts/seed-demo.mjs",
     "reset-db": "node -e \"require('fs').rmSync('server/db.sqlite',{force:true});console.log('server/db.sqlite removed: the next start begins with no answers')\"",
     "audio": "node --env-file=.env scripts/build-audio.mjs"
   }

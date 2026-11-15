@@ -1,9 +1,10 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { motion, AnimatePresence, MotionConfig } from 'motion/react' // eslint-disable-line no-unused-vars -- used as <motion.main>, which this lint setup does not see
 import { useApi, logEvent } from './shared.jsx'
-import { Worth, Money, Goals, Worry, How, Years, Tension, Step, Gain, Couple, End } from './wrapped/cards.jsx'
-import { usd } from './wrapped/plan.js'
+import { tellFrame } from './Presentation.jsx'
+import { Worth, Money, Worry, How, Years, Tension, Step, Gain, Couple, End } from './wrapped/cards.jsx'
+import { usd, storyCards } from './wrapped/plan.js'
 
 const INK = '#102a2c', MIST = '#f1f3f2'
 // Two settings, not one colour per card: the deep base while the story is about where you stand,
@@ -12,7 +13,7 @@ const DARK = { bg: INK, fg: MIST, dark: true }, LIGHT = { bg: MIST, fg: INK, dar
 const SKY = {
   worth: { ...DARK, card: Worth }, // the cover: who the plan is for, and what they own and owe
   money: { ...DARK, card: Money },
-  goals: { ...DARK, card: Goals }, // what the plan is working toward, before the question
+  // goals: no card of their own any more; the years chart marks them and the hub shows the cash cushion
   worry: { ...DARK, card: Worry },
   how: { ...DARK, card: How },
   years: { ...DARK, card: Years },
@@ -39,9 +40,25 @@ export default function Story() {
   const [path, setPath] = useState(null)
   const [sheet, setSheet] = useState(false)
   const swiped = useRef(false)
+  const keys = useRef(null) // the latest key handler, so the listener below is added once
+  // On a computer: right arrow (or space) for the next card, left arrow for the previous one, Escape closes Go deeper.
+  // Ignored while typing in a field, so the arrows still move the cursor there.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return
+      keys.current?.(e)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+  // on a big screen, the page around the phone says which card this is
+  useEffect(() => {
+    if (!data?.person) return
+    const shown = storyCards(data.person.cards), c = shown[i]
+    tellFrame({ name: data.person.name, where: `Card ${i + 1} of ${shown.length}`, title: c.title ?? `Your story, ${data.person.name}` })
+  }, [data, i])
   if (!data) return null
-  const known = data.person.cards.filter((c) => SKY[c.type])
-  const cards = known.some((c) => c.type === 'end') ? known : [...known, { type: 'end' }]
+  const cards = storyCards(data.person.cards)
   const card = cards[i]
   const sky = SKY[card.type], Card = sky.card
   // The plan's own text arrives as "- " lines: one list item each.
@@ -55,6 +72,13 @@ export default function Story() {
     if (swiped.current) return void (swiped.current = false) // a swipe ends in a click on the tap zone: ignore it
     setI((n) => Math.min(cards.length - 1, Math.max(0, n + d)))
   }
+  keys.current = (e) => {
+    if (e.key === 'Escape' && sheet) return setSheet(false)
+    if (sheet) return
+    // the question card needs an answer before moving on; going back is always fine
+    if ((e.key === 'ArrowRight' || (e.key === ' ' && e.target === document.body)) && card.type !== 'worry') { e.preventDefault(); go(1) }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1) }
+  }
   const onPanEnd = (_, info) => {
     if (Math.abs(info.offset.y) < 60 || Math.abs(info.offset.y) < Math.abs(info.offset.x)) return
     swiped.current = true
@@ -66,8 +90,14 @@ export default function Story() {
     <MotionConfig reducedMotion="user">
       <motion.main onPanEnd={onPanEnd} animate={{ backgroundColor: sky.bg, color: sky.fg }} transition={{ duration: 0.5 }}
         data-card={card.type} data-sky={sky.dark ? 'dark' : 'light'} className="paper relative mx-auto flex h-dvh max-w-md touch-pan-x flex-col overflow-clip px-6 pb-6 pt-4">
-        <div className="relative flex gap-1.5" role="progressbar" aria-valuemin={1} aria-valuemax={cards.length} aria-valuenow={i + 1} aria-label="Story progress">
-          {cards.map((_, k) => <div key={k} className={`h-0.5 flex-1 bg-current ${k <= i ? '' : 'opacity-25'}`} />)}
+        <div className="relative z-10 flex items-center gap-2">
+          <div className="flex flex-1 gap-1.5" role="progressbar" aria-valuemin={1} aria-valuemax={cards.length} aria-valuenow={i + 1} aria-label="Story progress">
+            {cards.map((_, k) => <div key={k} className={`h-0.5 flex-1 bg-current ${k <= i ? '' : 'opacity-25'}`} />)}
+          </div>
+          {/* out of the story, back to the person's plan */}
+          <Link to={`/f/${family}/${person}`} aria-label="Close the story and go to your plan" className="-mr-3 -my-4 flex size-11 flex-none items-center justify-center">
+            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </Link>
         </div>
 
         <AnimatePresence mode="wait">
@@ -86,7 +116,7 @@ export default function Story() {
 
         <div className="relative z-10 mt-5 flex gap-3 empty:hidden">
           {deeper && <button onClick={() => setSheet(true)} className={`${button} border border-current/40 ${i === cards.length - 1 ? 'flex-none' : ''}`}>Go deeper</button>}
-          {i === cards.length - 1 && <Link to={`/f/${family}/${person}/coach`} className={`${button} ${sky.dark ? 'bg-brass text-ink' : 'bg-ink text-mist'}`}>Start with this step</Link>}
+          {i === cards.length - 1 && <Link to={`/f/${family}/${person}`} className={`${button} ${sky.dark ? 'bg-brass text-ink' : 'bg-ink text-mist'}`}>Start with this step</Link>}
         </div>
 
         <AnimatePresence>
@@ -102,7 +132,7 @@ export default function Story() {
                   ? <a href={`/api/report/${family}`} target="_blank" rel="noreferrer" className={tab}><Doc />Full plan<span className="text-xs font-normal text-ink/70">PDF</span></a>
                   : <span className={`${tab} opacity-50`} aria-disabled="true"><Doc />Full plan<span className="text-xs font-normal text-ink/70">Not available</span></span>}
                 <Link to={`/f/${family}/${person}/voice?about=${card.type}`} className={`${tab} border-brass bg-brass/15`}><Wave />Listen<span className="text-xs font-normal text-ink/70">Explained aloud</span></Link>
-                <Link to={`/f/${family}/${person}/coach?about=${card.type}`} className={tab}><Bubble />Chat<span className="text-xs font-normal text-ink/70">Ask in writing</span></Link>
+                <Link to={`/f/${family}/${person}?about=${card.type}`} className={tab}><Bubble />Chat<span className="text-xs font-normal text-ink/70">Ask in writing</span></Link>
               </nav>
               {detail && <>
               <h2 className="display mt-7 text-[1.75rem]">{card.type === 'gain' ? 'Every step in your plan' : card.type === 'worth' ? 'Everything in your plan' : 'From your plan'}</h2>
@@ -124,7 +154,7 @@ export default function Story() {
                   <li key={m.title} className="grid grid-cols-[1.5rem_1fr_auto] items-baseline gap-3 py-3 text-[0.9375rem]">
                     <span className="tabular-nums text-ink/70">{k + 1}</span>
                     <span>{m.plain ?? m.title}</span>
-                    <span className="tabular-nums">{m.score_after > m.score_before ? `${m.score_before} to ${m.score_after}` : <span className="text-ink/70">No change alone</span>}</span>
+                    <span className="tabular-nums">{m.score_after > m.score_before ? `${m.score_before} to ${m.score_after}` : <span className="text-ink/70">Protection</span>}</span>
                   </li>
                 ))}</ol>
                 : <ul className="mt-4 space-y-3 text-[0.9375rem] leading-relaxed">{detail.map((d) => <li key={d} className="border-l-2 border-ink/15 pl-3">{d}</li>)}</ul>}

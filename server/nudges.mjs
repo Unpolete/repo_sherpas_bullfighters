@@ -24,8 +24,9 @@ export function nextGoal(chartGoals, at = new Date(), name) {
 
 // kind: "date" (a goal of the plan is coming), "idle" (they stopped at a step), "done" (a step was just marked done),
 // "remind" (they asked to be reminded this month), "partner" (their partner asks them to answer the story),
-// "partner_done" (their partner just did a step). `from` is the partner's name, or none when the advisor asks.
+// "partner_done" (their partner just did a step), "invite" (the advisor's invite to sign in; `link` is the /join link). `from` is the partner's name, or none when the advisor asks.
 export function nudgeText({ kind, name, step, goal, link, from, answered = true }) {
+  if (kind === "invite") return `${name}, your Sherpas advisor turned your family's plan into a short story for you. Sign in with the demo code 2026: ${link}`;
   if (kind === "done") return `Noted, ${name}: "${step}" is done. See what it changed in your plan: ${link}`;
   if (kind === "partner")
     return `${name}, ${from ? `${from} has gone through your family's plan and` : "your advisor"} would like to hear from you: what worries you most about money? It takes two minutes. ${link}`;
@@ -103,6 +104,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
   assert.ok(text.includes("August 2028") && !text.includes("$"));
   assert.ok(nudgeText({ kind: "partner", name: "Tim", from: "Melanie", link: "L" }).startsWith("Tim, Melanie has"));
   assert.ok(nudgeText({ kind: "partner", name: "Tim", link: "L" }).includes("your advisor"));
+  assert.ok(!/\$/.test(nudgeText({ kind: "invite", name: "Tim", link: "L/join/x/y" })) && nudgeText({ kind: "invite", name: "Tim", link: "L" }).endsWith(" L"));
   assert.ok(nudgeText({ kind: "remind", name: "Sam", step: "Insure your home", link: "L" }).includes("remind you"));
   assert.equal(nextMonth(new Date("2026-11-13")).label, "December 2026");
   assert.equal(nextMonth(new Date("2026-12-31")).label, "January 2027");

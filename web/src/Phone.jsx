@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
+import { useSession } from './shared.jsx'
 
 // A message with its link made tappable. Links to this app open in place.
 function Text({ text }) {
@@ -17,6 +18,7 @@ export default function Phone() {
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const end = useRef(null)
+  const { session } = useSession()
   const load = () => fetch(`/api/phone/${family}/${person}`).then((r) => r.json()).then(setData).catch(() => {})
   useEffect(() => { load(); const t = setInterval(load, 3000); return () => clearInterval(t) }, [family, person]) // eslint-disable-line react-hooks/exhaustive-deps
   const count = data?.thread?.length
@@ -35,10 +37,13 @@ export default function Phone() {
     <main className="mx-auto flex h-dvh max-w-md flex-col bg-[#e6e9e7] text-ink">
       <header className="flex items-center gap-3 bg-ink px-5 py-3.5 text-mist">
         <span className="display flex size-10 flex-none items-center justify-center rounded-full bg-brass text-xl text-ink" aria-hidden>Y</span>
-        <div>
+        <div className="min-w-0 flex-1">
         <h1 className="font-semibold">Your Financial Story</h1>
         <p className="text-sm text-mist/70">{data.live ? 'WhatsApp messages, also sent to this phone' : 'Preview of the WhatsApp conversation'}</p>
         </div>
+        {/* back to where this phone was opened from: the advisor's sheet, or the person's own plan */}
+        <Link to={session?.role === 'advisor' ? `/advisor/${family}` : `/f/${family}/${person}`}
+          className="inline-flex min-h-11 flex-none items-center text-sm underline decoration-mist/50 underline-offset-4">{session?.role === 'advisor' ? 'Advisor sheet' : 'Your plan'}</Link>
       </header>
 
       <ul className="flex-1 space-y-2 overflow-y-auto px-4 py-4" aria-live="polite">

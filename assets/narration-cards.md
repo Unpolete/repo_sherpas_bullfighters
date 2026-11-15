@@ -39,7 +39,7 @@ Where to start: add umbrella insurance. That's $1 million of cover that pays if 
 
 ## michael-carter / michael / gain
 
-This is what that first step changes. Umbrella insurance lifts your score from 26 to 31. The detail lists every step in your plan. Shifting more of your investments into stocks also reaches 31. The biggest is taking no more than $10,300 a year out of your investments once you retire: that one lifts your score to 62.
+This is what that first step changes. Umbrella insurance lifts your score from 26 to 31. The detail lists every step in your plan. Shifting more of your investments into stocks also reaches 31. The biggest is taking less out of your investments once you retire, at a pace you set with your advisor: that one lifts your score to 62.
 
 ## michael-carter / michael / end
 
@@ -179,7 +179,7 @@ Your financial health score is 60, which the plan calls stable. Cash for emergen
 
 ## timothy-melanie-weah / timothy / years
 
-This line follows your savings over the years. They grow steadily while you both work, through the car, the move and college for the boys. After you retire in 2048, income still pays 93% of what you'll spend, and your savings last to the end of the plan, at 91. Your retirement is covered.
+This line follows your savings over the years. They grow steadily while you both work, through the car, the move and college for the boys. After you retire in 2048, income pays 93% of what you'll spend before any long-term care, and your savings fill the gap to the end of the plan, at 91. Your retirement is nearly covered.
 
 ## timothy-melanie-weah / timothy / tension
 
@@ -199,7 +199,7 @@ One plan, two of you. On this card, your answers sit beside Melanie's: what each
 
 ## timothy-melanie-weah / timothy / end
 
-Your story, Timothy, in one breath. You and Melanie own far more than you owe, and $695,500 is yours. Your retirement is on track and your cash is strong, while the card charges 18%. So your plan starts by putting some of that cash on the card, taking your score from 60 to 62.
+Your story, Timothy, in one breath. You and Melanie own far more than you owe, and $695,500 is yours. Your retirement is nearly covered and your cash is strong, while the card charges 18%. So your plan starts by putting some of that cash on the card, taking your score from 60 to 62.
 
 ## timothy-melanie-weah / melanie / worth
 
@@ -219,7 +219,7 @@ Your financial health score is 60, which the plan calls stable. Cash for emergen
 
 ## timothy-melanie-weah / melanie / years
 
-This line follows your savings over the years. They grow steadily while you both work, through the car, the move and college for the boys. After you retire in 2048, income still pays 93% of what you'll spend, and your savings last to the end of the plan, at 91. Your retirement is covered.
+This line follows your savings over the years. They grow steadily while you both work, through the car, the move and college for the boys. After you retire in 2048, income pays 93% of what you'll spend before any long-term care, and your savings fill the gap to the end of the plan, at 91. Your retirement is nearly covered.
 
 ## timothy-melanie-weah / melanie / tension
 
@@ -239,4 +239,4 @@ One plan, two of you. On this card, your answers sit beside Timothy's: what each
 
 ## timothy-melanie-weah / melanie / end
 
-Your story, Melanie, in one breath. You and Timothy own far more than you owe, and $695,500 is yours. Your retirement is on track and your cash is strong, while the card charges 18%. So your plan starts by putting some of that cash on the card, taking your score from 60 to 62.
+Your story, Melanie, in one breath. You and Timothy own far more than you owe, and $695,500 is yours. Your retirement is nearly covered and your cash is strong, while the card charges 18%. So your plan starts by putting some of that cash on the card, taking your score from 60 to 62.

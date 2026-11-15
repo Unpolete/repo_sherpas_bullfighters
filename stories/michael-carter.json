@@ -15,15 +15,17 @@
       "impact": {
         "amount": "$1M",
         "text": "of protection if someone sues you for more than your other insurance pays"
-      }
+      },
+      "how": "Call the insurer of your home or car and ask for an umbrella policy; it is usually a short call."
     },
     {
       "title": "Lower the withdrawal rate",
       "plain": "Take less out of your investments",
-      "action": "Plan to take no more than $10,300 a year (6.0%) out of your investments once you retire. That means living on less from savings then; of all your steps, it lifts your score the most.",
+      "action": "Take less out of your investments once you retire, at a pace you set with your advisor. Of all your steps, it lifts your score the most.",
       "score_before": 26,
       "score_after": 62,
       "impact": null,
+      "how": "Agree the pace with your advisor; nothing changes until you retire.",
       "decide": true
     },
     {
@@ -35,7 +37,8 @@
       "impact": {
         "amount": "$19,900",
         "text": "moved into stocks, closer to the mix your plan suggests for your age"
-      }
+      },
+      "how": "Your advisor can rebalance this inside your accounts; you approve the change."
     }
   ],
   "people": [
@@ -138,7 +141,7 @@
           "assets": 247000,
           "debts": 28500,
           "net_worth": 218500,
-          "said": "You own far more than you owe, Michael: $218,500 is yours after your debts, and most of what you own is invested."
+          "said": "$218,500 is yours after your debts, Michael, and most of it is invested. The catch: each year about $8,336 more goes out than comes in."
         },
         {
           "type": "money",
@@ -191,7 +194,11 @@
               "note": "at 58"
             }
           ],
-          "cushion_months": 3.2
+          "cushion_months": 3.2,
+          "cushion_target": [
+            5,
+            6
+          ]
         },
         {
           "type": "worry",
@@ -253,7 +260,7 @@
           "variants": {
             "home": {
               "headline": "A home in 2027 needs cash first",
-              "text": "The plan sets aside $113,300 for the down payment, Michael. You have $30,000 in cash, so the plan's projection takes most of it from your investments."
+              "text": "The plan sets aside $113,300 for the down payment, Michael. You have $30,000 in ready cash, so the plan's projection takes most of it from your investments."
             },
             "retirement": {
               "headline": "Retiring at 58 needs more saved",
@@ -632,17 +639,17 @@
             "protection": "More insurance costs money, and it comes out of the same pay as the home and retirement. The bigger choice in your plan is the down payment against retirement.",
             "other": "Your pay is asked to fund a home in 2027 and a retirement at 58. Both pull on the same savings, and today's numbers don't cover both."
           },
-          "detail": "The $113,300 down payment and your retirement saving draw on the same money, and you have $30,000 in cash for it. So the plan pays for the home mostly from your investments, which leaves less to carry you after you stop working.",
+          "detail": "The $113,300 down payment and your retirement saving draw on the same money, and you have $30,000 in ready cash for it. So the plan pays for the home mostly from your investments, which leaves less to carry you after you stop working.",
           "paths": [
             {
               "id": "a",
               "label": "The down payment on a home",
-              "said": "You'd put the home first. The plan's first step doesn't buy it, but it keeps a lawsuit from reaching the $30,000 in cash you have for it."
+              "said": "Your plan starts with umbrella insurance, not the home: it keeps a lawsuit from reaching the $30,000 in ready cash you have for it."
             },
             {
               "id": "b",
               "label": "Saving for retirement",
-              "said": "You'd put retirement first. The step that lifts your score most comes later: planning to take less out of your investments once you retire, which moves it from 26 to 62."
+              "said": "Your plan starts with umbrella insurance, and retirement gets its biggest change later: taking less out of your investments once you retire, which moves your score from 26 to 62."
             }
           ],
           "plan_path": null
@@ -653,6 +660,7 @@
           "move": "Add umbrella cover",
           "move_plain": "Add umbrella insurance against lawsuits",
           "action": "Add $1M of umbrella insurance. It pays if someone sues you for more than your home or car insurance covers.",
+          "detail": "Add $1M of umbrella insurance. It pays if someone sues you for more than your home or car insurance covers.",
           "effort": "low",
           "variants": {
             "home": "It guards the cash you are building toward the home: if someone sues you for more than your other insurance covers, the umbrella pays.",
@@ -672,11 +680,11 @@
           "type": "end",
           "title": "Your story, Michael",
           "variants": {
-            "home": "As the plan stands, your pay can't fully fund both the 2027 home and retirement, so the plan starts with what guards the savings they share: umbrella insurance against lawsuits.",
+            "home": "As the plan stands, your pay can't fully fund both the 2027 home and retirement, so the plan starts with the quickest step, one call to an insurer, that guards the savings they share.",
             "retirement": "Your savings are projected to last to about 85; the plan starts by guarding them with umbrella insurance, and its biggest change, taking less out once you retire, comes later.",
             "debt": "The card is small and on track to clear by 2028, so your plan starts elsewhere: umbrella insurance, which keeps a lawsuit from reaching what you've saved.",
             "protection": "You want to be covered if something goes wrong, and your plan starts right there: umbrella insurance, the cover against lawsuits you don't have yet.",
-            "other": "Your pay has more jobs than dollars, so your plan starts with an easy step that guards what you've already saved: umbrella insurance against lawsuits."
+            "other": "It comes first because it is quick: one call to an insurer. Your pay has more jobs than dollars, and this guards what you've already saved."
           }
         }
       ]

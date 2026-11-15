@@ -25,7 +25,8 @@
         "amount": "$1,224",
         "text": "less paid in card interest each year",
         "basis": "$6,800 paid toward a card at 18%"
-      }
+      },
+      "how": "Make a one-off payment to the card from your bank app, from the cash above your emergency reserve."
     },
     {
       "title": "Add life cover",
@@ -36,7 +37,8 @@
       "impact": {
         "amount": "$235,000",
         "text": "more life insurance, paid to your family if one of you dies"
-      }
+      },
+      "how": "Ask your advisor or an insurer for term life quotes; a quote takes a short form and sometimes a health check."
     },
     {
       "title": "Add umbrella cover",
@@ -47,7 +49,8 @@
       "impact": {
         "amount": "$1M",
         "text": "of protection if someone sues you for more than your other insurance pays"
-      }
+      },
+      "how": "Call the insurer of your home or car and ask for an umbrella policy; it is usually a short call."
     }
   ],
   "people": [
@@ -264,7 +267,11 @@
               "note": "Melanie at 60, Timothy at 62"
             }
           ],
-          "cushion_months": 16
+          "cushion_months": 16,
+          "cushion_target": [
+            8,
+            9
+          ]
         },
         {
           "type": "worry",
@@ -330,19 +337,19 @@
           "variants": {
             "home": {
               "headline": "Planning your cash for the 2030 move",
-              "text": "The plan has you moving to a $600,000 home in 2030, with $135,061 down. You hold $150,800 in cash today, but part of it is your emergency reserve and part has other jobs."
+              "text": "The plan has you moving to a $600,000 home in 2030, with $135,061 down. You hold $150,800 in ready cash today, but part of it is your emergency reserve and part has other jobs."
             },
             "college": {
               "headline": "The first college bills come in 2038",
               "text": "College for Liam and Josh is planned at $45,000 each. Nothing is saved for it yet and about $113,509 is needed, but you have time on your side."
             },
             "retirement": {
-              "headline": "Retirement looks on track",
-              "text": "As a projection, your retirement income covers 93% of what you'll spend, and your savings last to the end of the plan at 91. Both employer matches are fully used."
+              "headline": "Retirement is nearly covered",
+              "text": "As a projection, your retirement income covers 93% of what you'll spend before any long-term care, and your savings last to the end of the plan at 91. Both employer matches are fully used."
             },
             "debt": {
               "headline": "A card balance beside plenty of cash",
-              "text": "You owe $18,000 at 18% while $150,800 sits in cash. At today's payments the card clears in 2039, and nearly all of each payment is interest."
+              "text": "You owe $18,000 at 18% while $150,800 sits in ready cash. At today's payments the card clears in 2039, and nearly all of each payment is interest."
             },
             "protection": {
               "headline": "Your cash is strong, your cover is thin",
@@ -692,7 +699,7 @@
               "label": "Timothy retires"
             }
           ],
-          "said": "Your retirement is covered: income pays 93% of what you'll spend, and your savings last to the end of the plan at 91.",
+          "said": "Your retirement is nearly covered: income pays 93% of what you'll spend before any long-term care, and your savings fill the gap to the end of the plan at 91.",
           "runs_out_year": null
         },
         {
@@ -701,17 +708,17 @@
           "variants": {
             "home": "Your cash could pay down the 18% card or wait for the 2030 move. The card costs far more in interest than the cash earns in the bank.",
             "college": "The cash above your reserve could pay down the card, start college savings, or both. Today it earns very little, while the card charges 18%.",
-            "retirement": "With retirement covered, the real choice is about today: keep $60,223 of spare cash in the bank, or put some of it on the 18% card.",
+            "retirement": "With retirement nearly covered, the real choice is about today: keep $60,223 of spare cash in the bank, or put some of it on the 18% card.",
             "debt": "You pay 18% on the card while your cash earns almost nothing. Putting some of the cash above your reserve on the card means less interest every month.",
             "protection": "The same spare cash could pay down the card or pay for more cover. Your plan puts the card first and more life insurance right after it.",
-            "other": "You hold $150,800 in cash and owe $18,000 on the card. Keeping all the cash feels safe, yet the card costs far more than the cash earns."
+            "other": "You hold $150,800 in ready cash and owe $18,000 on the card. The cash could all stay in the bank, yet the card costs far more than the cash earns."
           },
           "detail": "You carry $18,000 on a card at 18% while your cash sits well above your emergency reserve. The card costs about $3,240 a year in interest; the cash earns roughly $150 a year.",
           "paths": [
             {
               "id": "a",
               "label": "Keeping our cash as it is",
-              "said": "You'd rather keep the cash. The plan still starts with the card, because it costs about $3,240 a year in interest while the cash earns roughly $150."
+              "said": "Your plan would pay down the card first: it costs about $3,240 a year in interest, while the cash earns roughly $150."
             },
             {
               "id": "b",
@@ -725,7 +732,7 @@
               {
                 "id": "a",
                 "label": "Keeping the cash for the 2030 move",
-                "said": "You'd keep the cash for the move. The plan still starts with the card: it costs about $3,240 a year in interest, while the cash earns roughly $150."
+                "said": "Your plan would pay down the card before the move: it costs about $3,240 a year in interest, while the cash earns roughly $150."
               },
               {
                 "id": "b",
@@ -737,7 +744,7 @@
               {
                 "id": "a",
                 "label": "Starting college savings for the boys",
-                "said": "You'd start on college first. The plan starts with the card: it costs about $3,240 a year in interest, money college could use instead."
+                "said": "Your plan would pay down the card before starting college savings: it costs about $3,240 a year in interest, money college could use instead."
               },
               {
                 "id": "b",
@@ -749,19 +756,19 @@
               {
                 "id": "a",
                 "label": "Keeping the cash as it is",
-                "said": "You'd keep the cash. Your retirement doesn't need it: the plan has income covering 93% of what you'll spend. The card is the costlier problem today."
+                "said": "Your plan would pay down the card first: it is the costlier problem today, and your retirement is nearly covered, with income meeting 93% of your spending before any long-term care."
               },
               {
                 "id": "b",
                 "label": "Paying down the credit card",
-                "said": "Your plan agrees: with retirement on track, its first step goes to the card, paid from cash above your reserve."
+                "said": "Your plan agrees: with retirement nearly covered, its first step goes to the card, paid from cash above your reserve."
               }
             ],
             "debt": [
               {
                 "id": "a",
                 "label": "Keeping the cash as a safety net",
-                "said": "You'd keep the cash as your safety net. The plan uses only cash above your emergency reserve for the card, so the safety net stays as it is."
+                "said": "Your plan pays down the card only with cash above your emergency reserve, so your safety net stays as it is."
               },
               {
                 "id": "b",
@@ -773,7 +780,7 @@
               {
                 "id": "a",
                 "label": "More life insurance first",
-                "said": "You'd put the family's cover first. The plan agrees it matters: more life insurance is its very next step, right after the card."
+                "said": "Your plan starts with the card, and more life insurance is its very next step: it agrees the family's cover matters."
               },
               {
                 "id": "b",
@@ -789,11 +796,12 @@
           "move": "Pay down revolving card",
           "move_plain": "Pay down the credit card",
           "action": "Pay $6,800 off the 18% card from your cash. Until the card balance comes down, your plan holds your score back.",
+          "detail": "Pay $6,800 off the 18% card from your cash. Until the card balance comes down, your plan holds your score back.",
           "effort": "medium",
           "variants": {
             "home": "It lowers what the card costs you each month, using cash above your reserve, so more is left for the 2030 move.",
             "college": "Every month of card interest is money that could go to college for Liam and Josh. Paying the card down frees some of it.",
-            "retirement": "It puts idle cash to work on a card charging 18%. Your retirement is already covered in the plan, so this can come first.",
+            "retirement": "It puts idle cash to work on a card charging 18%. Your retirement is nearly covered in the plan, so this can come first.",
             "debt": "This goes straight at your worry: $6,800 of the $18,000 you owe, paid from cash you already hold.",
             "protection": "It clears the way for your cover: the card is one of two things holding your plan back, and more life insurance comes right after.",
             "other": "It uses cash you already have, and it lifts your score from 60 to 62 by removing one of the limits holding it down."
@@ -827,7 +835,7 @@
           "variants": {
             "home": "Before the 2030 move, your plan starts with the card: paying off part of it now from spare cash means less money lost to interest by the time you move.",
             "college": "College for Liam and Josh is years away, and your plan says the card is the costlier problem today, so it starts by paying off part of it, leaving more for college later.",
-            "retirement": "Your retirement is on track in the plan, so its first step deals with today instead: paying off part of the 18% card with cash you already hold.",
+            "retirement": "Your retirement is nearly covered in the plan, so its first step deals with today instead: paying off part of the 18% card with cash you already hold.",
             "debt": "The card is your worry and your plan agrees it comes first: pay off part of it now, from cash above your emergency reserve.",
             "protection": "Your family's cover matters and your plan gets to it second: first it pays off part of the card from spare cash, then it adds life insurance.",
             "other": "Your cash is strong and the card is costly, so your plan starts by putting some of that cash on the card."
@@ -1048,7 +1056,11 @@
               "note": "Melanie at 60, Timothy at 62"
             }
           ],
-          "cushion_months": 16
+          "cushion_months": 16,
+          "cushion_target": [
+            8,
+            9
+          ]
         },
         {
           "type": "worry",
@@ -1114,19 +1126,19 @@
           "variants": {
             "home": {
               "headline": "Planning your cash for the 2030 move",
-              "text": "The plan has you moving to a $600,000 home in 2030, with $135,061 down. You hold $150,800 in cash today, but part of it is your emergency reserve and part has other jobs."
+              "text": "The plan has you moving to a $600,000 home in 2030, with $135,061 down. You hold $150,800 in ready cash today, but part of it is your emergency reserve and part has other jobs."
             },
             "college": {
               "headline": "The first college bills come in 2038",
               "text": "College for Liam and Josh is planned at $45,000 each. Nothing is saved for it yet and about $113,509 is needed, but you have time on your side."
             },
             "retirement": {
-              "headline": "Retirement looks on track",
-              "text": "As a projection, your retirement income covers 93% of what you'll spend, and your savings last to the end of the plan at 91. Both employer matches are fully used."
+              "headline": "Retirement is nearly covered",
+              "text": "As a projection, your retirement income covers 93% of what you'll spend before any long-term care, and your savings last to the end of the plan at 91. Both employer matches are fully used."
             },
             "debt": {
               "headline": "A card balance beside plenty of cash",
-              "text": "You owe $18,000 at 18% while $150,800 sits in cash. At today's payments the card clears in 2039, and nearly all of each payment is interest."
+              "text": "You owe $18,000 at 18% while $150,800 sits in ready cash. At today's payments the card clears in 2039, and nearly all of each payment is interest."
             },
             "protection": {
               "headline": "Your cash is strong, your cover is thin",
@@ -1476,7 +1488,7 @@
               "label": "Timothy retires"
             }
           ],
-          "said": "Your retirement is covered: income pays 93% of what you'll spend, and your savings last to the end of the plan at 91.",
+          "said": "Your retirement is nearly covered: income pays 93% of what you'll spend before any long-term care, and your savings fill the gap to the end of the plan at 91.",
           "runs_out_year": null
         },
         {
@@ -1485,17 +1497,17 @@
           "variants": {
             "home": "Your cash could pay down the 18% card or wait for the 2030 move. The card costs far more in interest than the cash earns in the bank.",
             "college": "The cash above your reserve could pay down the card, start college savings, or both. Today it earns very little, while the card charges 18%.",
-            "retirement": "With retirement covered, the real choice is about today: keep $60,223 of spare cash in the bank, or put some of it on the 18% card.",
+            "retirement": "With retirement nearly covered, the real choice is about today: keep $60,223 of spare cash in the bank, or put some of it on the 18% card.",
             "debt": "You pay 18% on the card while your cash earns almost nothing. Putting some of the cash above your reserve on the card means less interest every month.",
             "protection": "The same spare cash could pay down the card or pay for more cover. Your plan puts the card first and more life insurance right after it.",
-            "other": "You hold $150,800 in cash and owe $18,000 on the card. Keeping all the cash feels safe, yet the card costs far more than the cash earns."
+            "other": "You hold $150,800 in ready cash and owe $18,000 on the card. The cash could all stay in the bank, yet the card costs far more than the cash earns."
           },
           "detail": "You carry $18,000 on a card at 18% while your cash sits well above your emergency reserve. The card costs about $3,240 a year in interest; the cash earns roughly $150 a year.",
           "paths": [
             {
               "id": "a",
               "label": "Keeping our cash as it is",
-              "said": "You'd rather keep the cash. The plan still starts with the card, because it costs about $3,240 a year in interest while the cash earns roughly $150."
+              "said": "Your plan would pay down the card first: it costs about $3,240 a year in interest, while the cash earns roughly $150."
             },
             {
               "id": "b",
@@ -1509,7 +1521,7 @@
               {
                 "id": "a",
                 "label": "Keeping the cash for the 2030 move",
-                "said": "You'd keep the cash for the move. The plan still starts with the card: it costs about $3,240 a year in interest, while the cash earns roughly $150."
+                "said": "Your plan would pay down the card before the move: it costs about $3,240 a year in interest, while the cash earns roughly $150."
               },
               {
                 "id": "b",
@@ -1521,7 +1533,7 @@
               {
                 "id": "a",
                 "label": "Starting college savings for the boys",
-                "said": "You'd start on college first. The plan starts with the card: it costs about $3,240 a year in interest, money college could use instead."
+                "said": "Your plan would pay down the card before starting college savings: it costs about $3,240 a year in interest, money college could use instead."
               },
               {
                 "id": "b",
@@ -1533,19 +1545,19 @@
               {
                 "id": "a",
                 "label": "Keeping the cash as it is",
-                "said": "You'd keep the cash. Your retirement doesn't need it: the plan has income covering 93% of what you'll spend. The card is the costlier problem today."
+                "said": "Your plan would pay down the card first: it is the costlier problem today, and your retirement is nearly covered, with income meeting 93% of your spending before any long-term care."
               },
               {
                 "id": "b",
                 "label": "Paying down the credit card",
-                "said": "Your plan agrees: with retirement on track, its first step goes to the card, paid from cash above your reserve."
+                "said": "Your plan agrees: with retirement nearly covered, its first step goes to the card, paid from cash above your reserve."
               }
             ],
             "debt": [
               {
                 "id": "a",
                 "label": "Keeping the cash as a safety net",
-                "said": "You'd keep the cash as your safety net. The plan uses only cash above your emergency reserve for the card, so the safety net stays as it is."
+                "said": "Your plan pays down the card only with cash above your emergency reserve, so your safety net stays as it is."
               },
               {
                 "id": "b",
@@ -1557,7 +1569,7 @@
               {
                 "id": "a",
                 "label": "More life insurance first",
-                "said": "You'd put the family's cover first. The plan agrees it matters: more life insurance is its very next step, right after the card."
+                "said": "Your plan starts with the card, and more life insurance is its very next step: it agrees the family's cover matters."
               },
               {
                 "id": "b",
@@ -1573,11 +1585,12 @@
           "move": "Pay down revolving card",
           "move_plain": "Pay down the credit card",
           "action": "Pay $6,800 off the 18% card from your cash. Until the card balance comes down, your plan holds your score back.",
+          "detail": "Pay $6,800 off the 18% card from your cash. Until the card balance comes down, your plan holds your score back.",
           "effort": "medium",
           "variants": {
             "home": "It lowers what the card costs you each month, using cash above your reserve, so more is left for the 2030 move.",
             "college": "Every month of card interest is money that could go to college for Liam and Josh. Paying the card down frees some of it.",
-            "retirement": "It puts idle cash to work on a card charging 18%. Your retirement is already covered in the plan, so this can come first.",
+            "retirement": "It puts idle cash to work on a card charging 18%. Your retirement is nearly covered in the plan, so this can come first.",
             "debt": "This goes straight at your worry: $6,800 of the $18,000 you owe, paid from cash you already hold.",
             "protection": "It clears the way for your cover: the card is one of two things holding your plan back, and more life insurance comes right after.",
             "other": "It uses cash you already have, and it lifts your score from 60 to 62 by removing one of the limits holding it down."
@@ -1611,7 +1624,7 @@
           "variants": {
             "home": "Before the 2030 move, your plan starts with the card: paying off part of it now from spare cash means less money lost to interest by the time you move.",
             "college": "College for Liam and Josh is years away, and your plan says the card is the costlier problem today, so it starts by paying off part of it, leaving more for college later.",
-            "retirement": "Your retirement is on track in the plan, so its first step deals with today instead: paying off part of the 18% card with cash you already hold.",
+            "retirement": "Your retirement is nearly covered in the plan, so its first step deals with today instead: paying off part of the 18% card with cash you already hold.",
             "debt": "The card is your worry and your plan agrees it comes first: pay off part of it now, from cash above your emergency reserve.",
             "protection": "Your family's cover matters and your plan gets to it second: first it pays off part of the card from spare cash, then it adds life insurance.",
             "other": "Your cash is strong and the card is costly, so your plan starts by putting some of that cash on the card."
