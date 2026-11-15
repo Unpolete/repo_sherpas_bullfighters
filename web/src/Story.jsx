@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { motion, AnimatePresence, MotionConfig } from 'motion/react' // eslint-disable-line no-unused-vars -- used as <motion.main>, which this lint setup does not see
 import { useApi, logEvent } from './shared.jsx'
@@ -39,6 +39,17 @@ export default function Story() {
   const [path, setPath] = useState(null)
   const [sheet, setSheet] = useState(false)
   const swiped = useRef(false)
+  const keys = useRef(null) // the latest key handler, so the listener below is added once
+  // On a computer: right arrow (or space) for the next card, left arrow for the previous one, Escape closes Go deeper.
+  // Ignored while typing in a field, so the arrows still move the cursor there.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return
+      keys.current?.(e)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
   if (!data) return null
   const known = data.person.cards.filter((c) => SKY[c.type])
   const cards = known.some((c) => c.type === 'end') ? known : [...known, { type: 'end' }]
@@ -54,6 +65,13 @@ export default function Story() {
   const go = (d) => {
     if (swiped.current) return void (swiped.current = false) // a swipe ends in a click on the tap zone: ignore it
     setI((n) => Math.min(cards.length - 1, Math.max(0, n + d)))
+  }
+  keys.current = (e) => {
+    if (e.key === 'Escape' && sheet) return setSheet(false)
+    if (sheet) return
+    // the question card needs an answer before moving on; going back is always fine
+    if ((e.key === 'ArrowRight' || (e.key === ' ' && e.target === document.body)) && card.type !== 'worry') { e.preventDefault(); go(1) }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1) }
   }
   const onPanEnd = (_, info) => {
     if (Math.abs(info.offset.y) < 60 || Math.abs(info.offset.y) < Math.abs(info.offset.x)) return

@@ -106,7 +106,7 @@ export const ADVISOR_USER = 'advisor@sherpas.demo'
 export const userOf = (family, person) => `${person}@${family.split('-').at(-1)}.demo`
 export const lastName = (family) => { const s = family.split('-').at(-1); return s[0].toUpperCase() + s.slice(1) }
 // The plan scores step 1 on its own: with it done, the health score is where that step takes it.
-export const scoreNow = (family, done) => {
-  const m = family.moves[0]
-  return done.has(m.title) && m.score_after > m.score_before ? m.score_after : family.score
-}
+// The health score once steps are done. The plan scores each step on its own, from today's score; it does not give
+// a combined figure. So this is the highest score any done step reaches: a floor the plan supports, never a sum.
+export const scoreNow = (family, done) =>
+  Math.max(family.score, ...family.moves.filter((m) => done.has(m.title)).map((m) => m.score_after))

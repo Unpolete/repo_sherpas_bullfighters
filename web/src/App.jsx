@@ -6,6 +6,7 @@ import Coach from './Coach.jsx'
 import Advisor, { Clients } from './Advisor.jsx'
 import Phone from './Phone.jsx'
 import Voice from './Voice.jsx'
+import { Presentation, FrameBridge, useWide, framed } from './Presentation.jsx'
 
 // A person's screens open only for that person; the advisor's only for the advisor. Anyone else goes to sign in.
 // The phone preview is the person's own phone, which the advisor also opens from their sheet.
@@ -34,8 +35,11 @@ function Welcome() {
 }
 
 export default function App() {
+  const wide = useWide()
+  if (framed(wide, location.pathname)) return <Presentation />
   return (
     <BrowserRouter>
+      <FrameBridge />
       <Routes>
         <Route path="/" element={<SignIn />} />
         <Route path="/join/:family/:person" element={<SignIn />} />

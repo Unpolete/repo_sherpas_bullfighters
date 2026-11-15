@@ -206,7 +206,7 @@ export default function Advisor() {
         </div>
         <div className="w-40">
           <p className="flex items-baseline justify-between text-sm"><span className="text-ink/70">Health score</span><span className="display text-[1.75rem] tabular-nums">{after ?? f.score}</span></p>
-          {after ? <><Scale value={after} from={f.score} /><p className="text-xs text-ink/70">{f.score} before step 1, {after} with it done</p></> : <Scale value={f.score} />}
+          {after ? <><Scale value={after} from={f.score} /><p className="text-xs text-ink/70">{f.score} before, at least {after} with the steps done</p></> : <Scale value={f.score} />}
         </div>
       </header>
 

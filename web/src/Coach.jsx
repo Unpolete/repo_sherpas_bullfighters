@@ -120,7 +120,10 @@ function KeyFigures({ data, score }) {
       </div> },
     money && { key: 'money', label: short ? 'Short each year' : 'Left over each year', value: short ? minus(-money.left) : usd(money.left),
       tone: short ? 'text-signal-ink' : '', note: short ? 'More goes out than comes in' : 'After bills, saving and debts' },
-    { key: 'score', label: 'Health score', value: <>{score} <span className="text-base text-ink/70">of 100</span></>, children: <Scale value={score} /> },
+    { key: 'score', label: 'Health score', value: <>{score} <span className="text-base text-ink/70">of 100</span></>,
+      // once a done step moves it, show where it started; the plan scores steps one by one, so "at least"
+      note: score > data.family.score ? `Was ${data.family.score}. At least ${score} with your steps done, as the plan scores them` : undefined,
+      children: <Scale value={score} from={score > data.family.score ? data.family.score : undefined} /> },
     months != null && { key: 'cushion', label: 'Cash cushion', value: `${months} ${months === 1 ? 'month' : 'months'}`, note: 'Of essential spending, in cash' },
   ].filter(Boolean)
   return (
@@ -285,7 +288,7 @@ export default function Coach() {
               <h2 id="next" className="display text-[2rem]">{current ? 'Your next step' : `All ${moves.length} done`}</h2>
               {/* the ring already counts the steps: this line says what to do with them */}
               <p className="mt-2 leading-relaxed text-ink/80">
-                {!current ? 'Your advisor takes it from here.'
+                {!current ? 'Every step in your plan is done. Here is what changed.'
                   : did === 0 ? `One at a time, ${data.person.name}. This is the one your plan puts first.` : `One at a time, ${data.person.name}. This is your plan's next step.`}
               </p>
             </div>
@@ -293,6 +296,19 @@ export default function Coach() {
               <span className="text-center text-xs leading-tight"><span className="display block text-xl tabular-nums">{did}/{moves.length}</span>done</span>
             </Ring>
           </div>
+
+          {!current && (
+            // the end of the steps is a recap and a reason to talk to the advisor, not a dead end
+            <div className="mt-6 border-l-2 border-brass pl-5">
+              <ul className="space-y-3 text-[0.9375rem] leading-snug">
+                {score > data.family.score && <li><span className="font-semibold tabular-nums">{data.family.score} to at least {score}</span> on your plan's health score</li>}
+                {moves.map((m) => m.impact && <li key={m.title}><span className="font-semibold tabular-nums">{m.impact.amount}</span> {m.impact.text}</li>)}
+              </ul>
+              {askedGeneral
+                ? <p role="status" className="mt-5 flex min-h-12 items-center gap-2 font-semibold"><Check ring={false} className="size-5 flex-none text-brass-ink" />Your advisor will see it</p>
+                : <button onClick={askGeneral} className="mt-5 min-h-12 w-full rounded-md bg-ink px-3 font-semibold text-mist">Ask my advisor what comes next</button>}
+            </div>
+          )}
 
           {current && (
             <div className="mt-6 border-l-2 border-brass pl-5">
@@ -349,7 +365,7 @@ export default function Coach() {
 
         <section aria-labelledby="advisor" className="mt-12 border-t border-ink pt-5">
           <h2 id="advisor" className="display text-[1.75rem]">Your advisor</h2>
-          <p className="mt-2 leading-relaxed text-ink/80">{asked ? `We'll remind you about your next step in ${asked}.` : 'No reminder set. Ask for one from your next step.'}</p>
+          <p className="mt-2 leading-relaxed text-ink/80">{!current ? 'Your steps are done. Your advisor sees them on their sheet.' : asked ? `We'll remind you about your next step in ${asked}.` : 'No reminder set. Ask for one from your next step.'}</p>
           <div className="mt-4 grid grid-cols-2 gap-2">
             {askedGeneral
               ? <p role="status" className="flex min-h-12 items-center gap-2 font-semibold"><Check ring={false} className="size-5 flex-none text-brass-ink" />Your advisor will see it</p>
