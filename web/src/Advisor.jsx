@@ -3,11 +3,15 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useApi, Scale, useSession, scoreNow, userOf, DEMO_CODE, ADVISOR_USER } from './shared.jsx'
 import { KeyFigures } from './Coach.jsx'
 import { usd } from './charts.jsx'
+import { pathsFor } from './wrapped/plan.js'
 
 const lastEvent = (events, who, type) => events.filter((e) => e.person === who && e.type === type).at(-1)
 const last = (events, who, type) => lastEvent(events, who, type)?.payload?.label
 const all = (events, who, type) => [...new Set(events.filter((e) => e.person === who && e.type === type).map((e) => e.payload?.label))]
 const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1)
+// "Something else" is not a worry to quote back: say they did not pick one from the list
+const unlisted = (w) => w?.id === 'other'
+const worrySaid = (name, w) => (unlisted(w) ? `${name} did not pick a listed worry` : `${name} worries most about “${lower(w.label)}”`)
 const post = (body, path = '/api/nudge') => fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
   .then((r) => (r.ok ? r.json() : { error: true })).catch(() => ({ error: true }))
 
@@ -23,25 +27,33 @@ function readings({ people, events, tension, first, done, moves, doneSet }) {
     out.push({ kind: 'progress', text: `${doneSet.size} of ${moves.length} steps done, by ${by.join(' and ')}.${next ? ` Next is ${lower(next.plain ?? next.title)}${people.length > 1 ? ': decide it with both of you' : ''}.` : ''}` })
   }
   const answers = people.map((p) => ({
-    p, worry: last(events, p.id, 'worry'), choice: lastEvent(events, p.id, 'choice')?.payload,
+    p, worry: lastEvent(events, p.id, 'worry')?.payload, choice: lastEvent(events, p.id, 'choice')?.payload,
     remind: lastEvent(events, p.id, 'remind_me')?.payload,
   }))
   for (const { p, worry, choice } of answers) {
     if (!worry) { out.push({ who: p, kind: 'silent', text: `${p.name} has not answered yet, so you only have ${people.length > 1 ? 'one side' : 'the plan'} before the meeting.` }); continue }
-    if (!choice) { out.push({ who: p, text: `${p.name} worries most about “${lower(worry)}”, and stopped before choosing what to fund first.` }); continue }
+    const said = worrySaid(p.name, worry)
+    if (!choice) { out.push({ who: p, text: `${said}, and stopped before choosing what to fund first.` }); continue }
     const side = tension?.plan_path
     const step = lower(first.plain ?? first.title)
-    if (done) out.push({ who: p, text: `${p.name} worries most about “${lower(worry)}” and would fund “${lower(choice.label)}” first. The first step, ${step}, is already done.` })
+    // what the story answered their choice: when it said the first step protects that choice too, it is not a clash
+    const reply = pathsFor(tension, worry).find((x) => x.id === choice.id)?.said
+    const protects = reply && /\bprotects\b.*\btoo\b/.test(reply)
+    if (done) out.push({ who: p, text: `${said} and would fund “${lower(choice.label)}” first. The first step, ${step}, is already done.` })
+    else if (side && choice.id !== side && protects)
+      out.push({ who: p, kind: 'against', text: `${said}, and chose “${lower(choice.label)}” first; the plan starts with ${step}, which also protects ${lower(choice.label)}. Confirm it with them.` })
     else if (side && choice.id !== side)
-      out.push({ who: p, kind: 'against', text: `${p.name} worries most about “${lower(worry)}”, and would fund “${lower(choice.label)}” first. That goes against step 1, ${step}: explain why the plan starts there.` })
+      out.push({ who: p, kind: 'against', text: `${said}, and would fund “${lower(choice.label)}” first. That goes against step 1, ${step}: explain why the plan starts there.` })
     else if (side)
-      out.push({ who: p, text: `${p.name} worries most about “${lower(worry)}” and would fund “${lower(choice.label)}” first, which agrees with step 1. A good moment to confirm it.` })
+      out.push({ who: p, text: `${said} and would fund “${lower(choice.label)}” first, which agrees with step 1. A good moment to confirm it.` })
     else
-      out.push({ who: p, text: `${p.name} worries most about “${lower(worry)}” and would fund “${lower(choice.label)}” first. The plan's first step, ${step}, does not settle that choice: it is the conversation to have.` })
+      out.push({ who: p, text: `${said} and would fund “${lower(choice.label)}” first. The plan's first step, ${step}, does not settle that choice: it is the conversation to have.` })
   }
   const [a, b] = answers
-  if (b && a.worry && b.worry && a.worry !== b.worry)
-    out.unshift({ kind: 'couple', text: `${a.p.name} and ${b.p.name} worry about different things: “${lower(a.worry)}” and “${lower(b.worry)}”. Open with both.` })
+  if (b && a.worry && b.worry && a.worry.id !== b.worry.id)
+    out.unshift({ kind: 'couple', text: unlisted(a.worry) || unlisted(b.worry)
+      ? `${worrySaid(a.p.name, a.worry)}; ${worrySaid(b.p.name, b.worry)}. Open with both.`
+      : `${a.p.name} and ${b.p.name} worry about different things: “${lower(a.worry.label)}” and “${lower(b.worry.label)}”. Open with both.` })
   if (b && a.choice && b.choice && a.choice.id !== b.choice.id)
     out.unshift({ kind: 'couple', text: `They disagree on what comes first: ${a.p.name} would fund “${lower(a.choice.label)}”, ${b.p.name} “${lower(b.choice.label)}”. This is the meeting's main topic.` })
   // a reminder asked for stays on the list until one is sent after it
@@ -87,7 +99,7 @@ export function Clients() {
       const left = card('money')?.left, runs = card('years')?.runs_out_year
       const risk = (left != null && left < 0) || Boolean(runs)
       const money = [left != null && (left < 0 ? `Short ${usd(-left)} a year` : `${usd(left)} left over a year`), runs && `savings run out ${runs}`].filter(Boolean).join(' · ')
-      return { f, ...r, need: needsYou(f, events, r.notes), risk, money }
+      return { f, ...r, need: needsYou(f, events, r.notes), risk, money, was: story.family.score }
     })).then((x) => setRows(x.sort((a, b) => b.risk - a.risk || a.need.rank - b.need.rank || a.score - b.score))).catch(() => setRows([]))
   }, [families])
   return (
@@ -101,15 +113,17 @@ export function Clients() {
         <p className="mt-2 text-ink/75">Signed in as {ADVISOR_USER}. Money at risk comes first, then what needs you before the next meeting.</p>
         {!rows ? <p className="mt-8 text-ink/70">Reading your clients' plans</p> : (
           <ul className="mt-6 divide-y divide-ink/15 border-y border-ink">
-            {rows.map(({ f, done, moves, score, need, risk, money }) => (
+            {rows.map(({ f, done, moves, score, need, risk, money, was }) => (
               <li key={f.id}>
                 <Link to={`/advisor/${f.id}`} className="block py-4">
                   <div className="flex items-baseline justify-between gap-4">
                     <span className="display text-[1.6rem]">{f.household}</span>
                     <span className="flex-none text-sm text-ink/75">Health score <span className="display text-[1.5rem] tabular-nums text-ink">{score}</span></span>
                   </div>
+                  {/* the plan scores steps one by one: a moved score is "with the steps done", and the money line is still the plan's own */}
+                  {score > was && <p className="text-right text-sm text-ink/75">with the steps done (was {was})</p>}
                   <p className="text-sm text-ink/75">{f.city}, {[...done].filter((t) => moves.some((m) => m.title === t)).length} of {moves.length} steps done</p>
-                  {money && <p className={`mt-1 text-sm font-semibold tabular-nums ${risk ? 'text-signal-ink' : 'text-ink/80'}`}>{money}</p>}
+                  {money && <p className={`mt-1 text-sm font-semibold tabular-nums ${risk ? 'text-signal-ink' : 'text-ink/80'}`}>{score > was && <span className="font-normal text-ink/75">Plan before steps: </span>}{money}</p>}
                   <p className={`mt-2 text-[0.9375rem] leading-relaxed ${need.rank < URGENT.length ? 'border-l-2 border-brass pl-3' : 'text-ink/75'}`}>{need.text}</p>
                 </Link>
               </li>
@@ -142,7 +156,10 @@ function LastReminder({ events, p }) {
 function Person({ family, p, events, open, onSent }) {
   const [at, setAt] = useState('')
   const [error, setError] = useState(false)
-  const worry = last(events, p.id, 'worry'), choice = last(events, p.id, 'choice')
+  const said = lastEvent(events, p.id, 'worry')?.payload
+  const worry = said && (unlisted(said) ? 'Did not pick a listed worry' : said.label), choice = last(events, p.id, 'choice')
+  // anything the person did themselves (not a message sent to them) means they have joined
+  const joined = events.find((e) => e.person === p.id && e.type !== 'nudge_sent')?.created_at
   const asked = all(events, p.id, 'chat_user'), forYou = all(events, p.id, 'advisor_request')
   const nudge = async (kind) => {
     const r = await post({ family, person: p.id, kind, at: at ? `${at}-01` : undefined })
@@ -177,12 +194,14 @@ function Person({ family, p, events, open, onSent }) {
       {error && <p className="mt-3 text-sm font-semibold text-signal-ink" role="alert">The reminder could not be sent. Try again in a minute.</p>}
       <LastReminder events={events} p={p} />
       {/* shortcut: the invite carries plain ids, fine for synthetic data; a real build needs a signed, expiring token */}
-      <div className="mt-4 border-t border-ink/15 pt-3 text-sm">
+      {joined
+        ? <p className="mt-4 border-t border-ink/15 pt-3 text-sm"><span className="font-semibold">Joined</span> on {new Date(joined.replace(' ', 'T') + 'Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</p>
+        : <div className="mt-4 border-t border-ink/15 pt-3 text-sm">
         <p className="font-semibold">Invite {p.name}</p>
         <p className="mt-1 break-all text-ink/80">{location.origin}/join/{family}/{p.id}</p>
         <p className="mt-1 text-ink/75">Username {userOf(family, p.id)}, demo code {DEMO_CODE}</p>
         <button onClick={() => nudge('invite')} className="mt-2 min-h-11 rounded-md border border-ink/40 px-3 font-semibold">Send the invite to {p.name}'s phone</button>
-      </div>
+      </div>}
       <Link to={`/phone/${family}/${p.id}`} className="mt-2 inline-flex min-h-11 items-center text-sm underline decoration-ink/40 underline-offset-4">Open {p.name}'s phone</Link>
     </section>
   )

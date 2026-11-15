@@ -267,7 +267,11 @@
               "note": "Melanie at 60, Timothy at 62"
             }
           ],
-          "cushion_months": 16
+          "cushion_months": 16,
+          "cushion_target": [
+            8,
+            9
+          ]
         },
         {
           "type": "worry",
@@ -1052,7 +1056,11 @@
               "note": "Melanie at 60, Timothy at 62"
             }
           ],
-          "cushion_months": 16
+          "cushion_months": 16,
+          "cushion_target": [
+            8,
+            9
+          ]
         },
         {
           "type": "worry",

@@ -236,7 +236,11 @@
               "note": "Emily at 60, Daniel at 62"
             }
           ],
-          "cushion_months": 1.4
+          "cushion_months": 1.4,
+          "cushion_target": [
+            8,
+            9
+          ]
         },
         {
           "type": "worry",
@@ -924,7 +928,11 @@
               "note": "Emily at 60, Daniel at 62"
             }
           ],
-          "cushion_months": 1.4
+          "cushion_months": 1.4,
+          "cushion_target": [
+            8,
+            9
+          ]
         },
         {
           "type": "worry",

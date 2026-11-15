@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { motion, AnimatePresence, MotionConfig } from 'motion/react' // eslint-disable-line no-unused-vars -- used as <motion.main>, which this lint setup does not see
 import { useApi, logEvent } from './shared.jsx'
+import { tellFrame } from './Presentation.jsx'
 import { Worth, Money, Worry, How, Years, Tension, Step, Gain, Couple, End } from './wrapped/cards.jsx'
-import { usd } from './wrapped/plan.js'
+import { usd, storyCards } from './wrapped/plan.js'
 
 const INK = '#102a2c', MIST = '#f1f3f2'
 // Two settings, not one colour per card: the deep base while the story is about where you stand,
@@ -50,9 +51,14 @@ export default function Story() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
+  // on a big screen, the page around the phone says which card this is
+  useEffect(() => {
+    if (!data?.person) return
+    const shown = storyCards(data.person.cards), c = shown[i]
+    tellFrame({ name: data.person.name, where: `Card ${i + 1} of ${shown.length}`, title: c.title ?? `Your story, ${data.person.name}` })
+  }, [data, i])
   if (!data) return null
-  const known = data.person.cards.filter((c) => SKY[c.type])
-  const cards = known.some((c) => c.type === 'end') ? known : [...known, { type: 'end' }]
+  const cards = storyCards(data.person.cards)
   const card = cards[i]
   const sky = SKY[card.type], Card = sky.card
   // The plan's own text arrives as "- " lines: one list item each.

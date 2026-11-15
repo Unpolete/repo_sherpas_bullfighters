@@ -178,7 +178,11 @@
               "note": "at 65"
             }
           ],
-          "cushion_months": 7.9
+          "cushion_months": 7.9,
+          "cushion_target": [
+            5,
+            6
+          ]
         },
         {
           "type": "worry",
@@ -622,7 +626,7 @@
             "home": "Before the 2030 move, your plan looks at the home you live in now: insure it, or tell your advisor if it already is.",
             "retirement": "Your savings are projected to run out at 73, and the plan starts by keeping your biggest asset from being an uninsured risk: insure your home.",
             "protection": "Your family's cover is in place, so your plan starts with the one piece it can't find on record: insurance on your home.",
-            "other": "Your plan is strong overall, and it starts with a practical step: insurance on the home you live in, the gap it ranks first."
+            "other": "Strong today, with one loose end: as the plan stands, your savings run out at 73. Your first step is quick; the run-out is one to talk through with your advisor."
           }
         }
       ]

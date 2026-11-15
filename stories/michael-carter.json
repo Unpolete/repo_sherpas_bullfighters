@@ -194,7 +194,11 @@
               "note": "at 58"
             }
           ],
-          "cushion_months": 3.2
+          "cushion_months": 3.2,
+          "cushion_target": [
+            5,
+            6
+          ]
         },
         {
           "type": "worry",

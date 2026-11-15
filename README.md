@@ -34,7 +34,7 @@ For development with hot reload: `npm run dev` (API on 3001, web on 5173).
 
 **Deploy (a public link).** Render: *New > Blueprint*, pick this repo; `render.yaml` sets the build (`npm --prefix web ci && npm run build`), the start (`npm start`) and Node 22, and asks for the Coach's key as a server variable: `GOOGLE_API_KEY` (Gemini) or `TEAM_KEY` (Sherpas proxy). Railway works the same way by hand: build command `npm --prefix web ci && npm run build`, start command `npm start`, variable `TEAM_KEY`. Both give the app its public address, which the reminder links use. On a free plan the database starts empty on every deploy.
 
-**Before the demo.** `npm run reset-db` deletes `server/db.sqlite`, so the story, the advisor's sheet and the phone start with no answers.
+**Before the demo.** `npm run reset-db` deletes `server/db.sqlite`, so the story, the advisor's sheet and the phone start with no answers. Then, with the server running, `npm run seed-demo` puts one reminder ("your plan has … coming, your next step is still open") on each family's phone preview through the app's own `/api/nudge`, so no phone opens empty. It is never run automatically; with Twilio set up it also sends those reminders over WhatsApp.
 
 Known limits: no login (synthetic data only), so the Coach endpoint is open; it is capped at 20 messages a minute to protect the team's AI credits.
 

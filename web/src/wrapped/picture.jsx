@@ -91,7 +91,7 @@ function Balance({ card }) {
 
       {own.map((g, n) => piece(OX, g.y, g.h, n % 2 ? PAPER : MIST, g.label))}
       {owe.map((g) => g.h > 2.5 && (
-        <rect key={g.label} x={RX + 1} y={g.y + 1} width={CW - 2} height={g.h - 4} fill="url(#owe-hatch)" stroke={MIST} strokeOpacity=".7" />
+        <rect key={g.label} x={RX + 1} y={g.y + 1} width={CW - 2} height={Math.max(0, g.h - 4)} fill="url(#owe-hatch)" stroke={MIST} strokeOpacity=".7" />
       ))}
       {net && <>
         <rect x={RX + 2} y={net.y + 2} width={CW} height={net.h} fill={SHADE} />

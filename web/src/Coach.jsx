@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence, MotionConfig } from 'motion/react' // eslint-disable-line no-unused-vars -- used as <motion.div>, which this lint setup does not see
 import { useApi, logEvent, ScoreRise, Scale, Ring, Check, useSession, flag, scoreNow, userOf } from './shared.jsx'
 import { usd, minus, compact, Spark, ROLE } from './charts.jsx'
+import { tellFrame } from './Presentation.jsx'
 
 const last = (events, who, type) => events.filter((e) => e.person === who && e.type === type).at(-1)?.payload
 const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1)
@@ -106,12 +107,25 @@ export function KeyFigures({ data, score, advisor = false }) {
   const card = (t) => data.person.cards.find((c) => c.type === t)
   const worth = card('worth'), money = card('money'), goals = card('goals'), years = card('years')
   const short = money && money.left < 0
-  const months = goals?.cushion_months
+  const months = goals?.cushion_months, target = goals?.cushion_target
+  // "Low" only against the plan's own recommended range, never on our own threshold alone
+  const low = months != null && target && months < 3
   const runs = years?.runs_out_year
   const series = years && (runs ? years.series.filter((d) => d.year <= runs) : years.series)
+  // the point labelled on the sparkline: their retirement, as on the years card (the peak can read like a promise)
+  const retires = (years?.milestones ?? []).filter((m) => m.label.endsWith(' retires')).sort((a, b) => a.year - b.year)
+  const retYear = (retires.find((m) => m.label === `${data.person.name} retires`) ?? retires[0])?.year
+  const ret = series?.findIndex((d) => d.year === retYear)
+  // once a done step moves the score, every other figure here is still the plan's figure from before the steps
+  const moved = score > data.family.score
   const C = ROLE.light
+  const scoreCell = { label: 'Health score', value: <>{score} <span className="text-base text-ink/70">of 100</span></>,
+    // once a done step moves it, show where it started; the plan scores steps one by one, so "at least"
+    note: moved ? `Was ${data.family.score}. At least ${score} with ${advisor ? 'the' : 'your'} steps done, as the plan scores them` : undefined,
+    children: <Scale value={score} from={moved ? data.family.score : undefined} /> }
   // each figure as the props of one Fig, so the grid can draw the hairline between columns on the cell itself
   const cells = [
+    moved && { key: 'score', ...scoreCell },
     worth && { key: 'worth', label: "What's yours", value: usd(worth.net_worth), note: `Today: own ${usd(worth.assets)}, owe ${usd(worth.debts)}`,
       // what they own, as one thin bar: the owed part, then what's yours
       children: worth.net_worth > 0 && worth.debts > 0 && <div className="flex h-2 gap-[2px]" aria-hidden>
@@ -120,27 +134,32 @@ export function KeyFigures({ data, score, advisor = false }) {
       </div> },
     money && { key: 'money', label: short ? 'Short each year' : 'Left over each year', value: short ? minus(-money.left) : usd(money.left),
       tone: short ? 'text-signal-ink' : '', note: short ? 'More goes out than comes in' : 'After bills, saving and debts' },
-    { key: 'score', label: 'Health score', value: <>{score} <span className="text-base text-ink/70">of 100</span></>,
-      // once a done step moves it, show where it started; the plan scores steps one by one, so "at least"
-      note: score > data.family.score ? `Was ${data.family.score}. At least ${score} with ${advisor ? 'the' : 'your'} steps done, as the plan scores them` : undefined,
-      children: <Scale value={score} from={score > data.family.score ? data.family.score : undefined} /> },
-    months != null && { key: 'cushion', label: 'Cash cushion', value: `${months} ${months === 1 ? 'month' : 'months'}`, note: 'Of essential spending, in cash' },
+    !moved && { key: 'score', ...scoreCell },
+    months != null && { key: 'cushion', label: low ? <>Cash cushion · <span className="font-semibold text-signal-ink">Low</span></> : 'Cash cushion',
+      value: `${months} ${months === 1 ? 'month' : 'months'}`, tone: low ? 'text-signal-ink' : '',
+      note: low ? `Of essential spending. Your plan recommends ${target[0]} to ${target[1]} months` : 'Of essential spending, in cash' },
   ].filter(Boolean)
+  // the score first and full width when it has moved, then the plan's own figures under a caption that says so
+  const [lead, ...rest] = moved ? cells : [null, ...cells]
+  const { key: _key, ...first } = lead ?? {} // the key is not a prop
   return (
     <section aria-label="Your key figures" className="mt-5">
-      <dl className="grid grid-cols-2 border-t border-ink/15">
-        {cells.map(({ key, ...c }, k) => <Fig key={key} {...c} className={k % 2 ? 'border-l border-ink/15 pl-4' : 'pr-4'} />)}
+      {lead && <dl className="border-t border-ink/15"><Fig {...first} /></dl>}
+      {moved && <p className="pt-3 text-sm font-semibold text-ink/75">{advisor ? 'The plan before the steps' : 'Your plan before your steps'}</p>}
+      <dl className={`grid grid-cols-2 ${moved ? '' : 'border-t border-ink/15'}`}>
+        {rest.map(({ key, ...c }, k) => <Fig key={key} {...c} className={k % 2 ? 'border-l border-ink/15 pl-4' : 'pr-4'} />)}
       </dl>
       {series && (
         <div className="border-b border-ink/15 py-3">
           <p className="text-sm text-ink/75">Savings and investments, projected (future dollars)</p>
           <div className="mt-2 flex items-center justify-between gap-3 text-[0.9375rem] tabular-nums">
             <span className="flex-none">Today {compact(series[0].invested)}</span>
-            <Spark values={series.map((d) => d.invested)} w={84} h={32} color={C.yours} end={runs ? C.short : C.yours} />
+            <Spark values={series.map((d) => d.invested)} w={84} h={32} color={C.yours} end={runs ? C.short : C.yours} mark={ret >= 0 ? ret : undefined} />
             {runs
               ? <span className="flex-none font-semibold text-signal-ink">Runs out {runs}</span>
               : <span className="flex-none">{series.at(-1).year}: {compact(series.at(-1).invested)}</span>}
           </div>
+          {ret >= 0 && <p className="mt-1 text-center text-sm tabular-nums text-ink/75">{compact(series[ret].invested)} at retirement, {series[ret].year}</p>}
         </div>
       )}
     </section>
@@ -173,7 +192,8 @@ function Together({ family, person, partner, events, moves, done }) {
   const asked = events.some((e) => e.person === pid && e.type === 'nudge_sent' && e.payload?.kind === 'partner' && e.payload?.from === person)
   const [sent, setSent] = useState(asked)
   const [error, setError] = useState(false)
-  const theirs = last(events, pid, 'worry')?.label, mine = last(events, person, 'choice'), choice = last(events, pid, 'choice')
+  const theirWorry = last(events, pid, 'worry')
+  const theirs = theirWorry && (theirWorry.id === 'other' ? 'Did not pick a listed worry' : theirWorry.label), mine = last(events, person, 'choice'), choice = last(events, pid, 'choice')
   const by = moves.filter((m) => done.has(m.title)).map((m) => {
     const who = events.filter((e) => e.type === 'step_done' && e.payload?.label === m.title).at(-1)?.person
     return { m, who: who === pid ? partner : 'You' }
@@ -226,6 +246,7 @@ export default function Coach() {
     window.addEventListener('scroll', off, { passive: true })
     return () => window.removeEventListener('scroll', off)
   }, [introKey])
+  useEffect(() => { if (data?.person) tellFrame({ name: data.person.name, where: 'Home' }) }, [data])
   if (!data || !events) return null
   const moves = data.family.moves
   // steps belong to the family: either partner can mark one done
@@ -260,7 +281,16 @@ export default function Coach() {
   const hour = new Date().getHours()
   const hello = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
   const score = scoreNow(data.family, done)
-  const worry = last(events, person, 'worry')?.label
+  const said = last(events, person, 'worry')
+  const worry = said?.label
+  // "Something else" is not a worry to quote back
+  const unlisted = said?.id === 'other'
+  // the first screen's link to the step module: scroll there and move focus to its heading
+  const toNext = () => {
+    const h = document.getElementById('next')
+    h?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
+    h?.focus({ preventScroll: true })
+  }
 
   return (
     <MotionConfig reducedMotion="user">
@@ -271,6 +301,10 @@ export default function Coach() {
             <Me family={family} person={person} name={data.person.name} />
           </div>
           <h1 className="display mt-6 text-[2.6rem]">{hello}, {data.person.name}</h1>
+          <button onClick={toNext} className="mt-3 flex min-h-11 w-full items-center justify-between gap-3 rounded-md border-l-2 border-brass bg-white px-3 text-left text-[0.9375rem]">
+            {current ? <span><span className="font-semibold">Next: </span>{current.plain ?? current.title}</span> : <span className="font-semibold">All steps done: see what changed</span>}
+            <svg viewBox="0 0 24 24" className="size-4 flex-none" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 5v14M6 13l6 6 6-6" /></svg>
+          </button>
           <KeyFigures data={data} score={score} />
           {intro && (
             <p role="status" className="mt-4 flex items-center justify-between gap-3 border-l-2 border-brass bg-white py-1 pl-3 text-[0.9375rem]">
@@ -285,7 +319,7 @@ export default function Coach() {
         <section aria-labelledby="next" className="mt-10 border-t border-ink pt-5">
           <div className="flex items-start justify-between gap-5">
             <div>
-              <h2 id="next" className="display text-[2rem]">{current ? 'Your next step' : `All ${moves.length} done`}</h2>
+              <h2 id="next" tabIndex={-1} className="display scroll-mt-4 text-[2rem]">{current ? 'Your next step' : `All ${moves.length} done`}</h2>
               {/* the ring already counts the steps: this line says what to do with them */}
               <p className="mt-2 leading-relaxed text-ink/80">
                 {!current ? 'Every step in your plan is done. Here is what changed.'
@@ -336,7 +370,8 @@ export default function Coach() {
 
         <section aria-labelledby="story" className="mt-12 border-t border-ink pt-5">
           <h2 id="story" className="display text-[1.75rem]">Your story</h2>
-          <p className="mt-2 leading-relaxed text-ink/80">{worry ? <>You told it what worries you most: “{lower(worry)}”.</> : 'You have not answered its question yet.'}</p>
+          <p className="mt-2 leading-relaxed text-ink/80">{unlisted ? <>You didn't pick a listed worry. Tell your Coach what's on your mind, below.</>
+            : worry ? <>You told it what worries you most: “{lower(worry)}”.</> : 'You have not answered its question yet.'}</p>
           <div className="mt-4 grid grid-cols-2 gap-2">
             <Link to={`/f/${family}/${person}/story`} className="flex min-h-12 items-center justify-center rounded-md border border-ink/40 px-3 text-center font-semibold">{worry ? 'Watch again' : 'Open your story'}</Link>
             <Link to={`/f/${family}/${person}/voice`} onClick={() => flag.set(listenKey)} className="flex min-h-12 items-center justify-center gap-2 rounded-md border border-ink/40 px-3 text-center font-semibold leading-tight">

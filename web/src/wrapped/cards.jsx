@@ -49,7 +49,7 @@ function Pillars({ pillars, worry }) {
   const asked = worry?.id && worry.id !== 'other' ? rows.find((r) => r.worry && r.worry === worry.id) : null
   const note = (r) => (r === asked && r === weak ? 'What you asked about, and the weakest area' : r === asked ? 'What you asked about' : r === weak ? 'The weakest area' : null)
   return (
-    <ul className="space-y-3.5">
+    <ul className="space-y-3">
       {rows.map((r, n) => (
         <li key={r.name} className={`relative ${r === asked ? '-mx-3 rounded-sm bg-mist/[0.07] px-3 py-2' : ''} ${r === weak ? 'text-signal' : r === asked ? 'text-brass' : ''}`}>
           <div className="flex items-baseline justify-between gap-4 text-[0.9375rem]">
@@ -73,14 +73,14 @@ export function How({ card, worry }) {
   return (
     <>
       {worry.label && worry.id !== 'other' && (
-        <blockquote className="mb-6 border-l-2 border-brass pl-4">
-          <p className="display text-[1.5rem] italic"><span className="sr-only">You said: </span>“{worry.label}”</p>
+        <blockquote className="mb-4 border-l-2 border-brass pl-4">
+          <p className="display text-[1.3rem] leading-snug italic"><span className="sr-only">You said: </span>“{worry.label}”</p>
         </blockquote>
       )}
-      <h1 className="display text-[2.1rem]">{v.headline}</h1>
-      <p className="mt-3 leading-relaxed text-mist/85">{v.text}</p>
-      <div className="mt-7"><Pillars pillars={card.pillars} worry={worry} /></div>
-      <div className="mt-auto pt-6">
+      <h1 className="display text-[1.95rem]">{v.headline}</h1>
+      <p className="mt-2 leading-relaxed text-mist/85">{v.text}</p>
+      <div className="mt-5"><Pillars pillars={card.pillars} worry={worry} /></div>
+      <div className="mt-auto pt-4">
         <div className="flex items-baseline justify-between text-[0.9375rem]">
           <span>Your health score</span><span className="tabular-nums">{card.score} <span className="opacity-70">of 100</span></span>
         </div>
@@ -299,7 +299,7 @@ export function Couple({ card, family, person }) {
   const cols = [...card.profiles].sort((a, b) => (id(a) === person) - (id(b) === person)) // the partner on the left, you on the right
   const partner = cols.find((p) => id(p) !== person)
   const rows = [
-    ['Worried most about', (p) => last(id(p), 'worry')?.label ?? 'Not answered yet'],
+    ['Worried most about', (p) => { const w = last(id(p), 'worry'); return !w ? 'Not answered yet' : w.id === 'other' ? 'Did not pick a listed worry' : w.label }],
     ['Would fund first', (p) => last(id(p), 'choice')?.label ?? 'Not answered yet'],
     ['Comfort with risk', (p) => RISK[p.risk_profile?.toLowerCase()] ?? p.risk_profile],
   ]

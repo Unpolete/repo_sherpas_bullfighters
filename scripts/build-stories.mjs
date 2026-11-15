@@ -474,7 +474,8 @@ export function template(worryList, f, ctx) {
       home: "Before the {{home_year}} move, your plan looks at the home you live in now: insure it, or tell your advisor if it already is.",
       retirement: "Your savings are projected to run out at {{runs_out_age}}, and the plan starts by keeping your biggest asset from being an uninsured risk: insure your home.",
       protection: "Your family's cover is in place, so your plan starts with the one piece it can't find on record: insurance on your home.",
-      other: "Your plan is strong overall, and it starts with a practical step: insurance on the home you live in, the gap it ranks first.",
+      // a strong score is not the whole story when the savings run out: name the loose end in the plan's own figure
+      other: "Strong today, with one loose end: as the plan stands, your savings run out at {{runs_out_age}}. Your first step is quick; the run-out is one to talk through with your advisor.",
     },
     "Pay down revolving card": {
       home: "Before the {{home_year}} move, your plan starts with the card: paying off part of it now from spare cash means less money lost to interest by the time you move.",
@@ -651,10 +652,13 @@ function goalsCard(fh, adults) {
     }
   }
   const months = fh.key_metrics?.facts?.cash?.monthsCovered?.value;
+  // the plan's recommended reserve in months, from its own label: "Recommended emergency reserve (8–9 months of ...)"
+  const target = fh.key_metrics?.facts?.cash?.emergencyReserve?.label?.match(/\((\d+)\D+(\d+) months/)?.slice(1).map(Number);
   return {
     type: "goals", title: adults.length > 1 ? "What your plan is working toward" : "What you're working toward",
     plan_year: planYear, items,
     ...(months && { cushion_months: Number(months) }), // months of essential spending your cash covers today
+    ...(target && { cushion_target: target }), // [min, max] months the plan recommends
   };
 }
 

@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Link, Navigate, useParams } from 'react-router-dom'
 import { useApi, useSession } from './shared.jsx'
+import { storyCards } from './wrapped/plan.js'
 import SignIn from './SignIn.jsx'
 import Story from './Story.jsx'
 import Coach from './Coach.jsx'
@@ -23,13 +24,20 @@ function Welcome() {
   const data = useApi(`/api/story/${family}/${person}`)
   if (!data?.person) return <main className="min-h-dvh bg-ink" />
   const partner = data.partners?.[0]
+  const f = data.family
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col bg-ink px-6 pb-8 pt-12 text-mist">
       <p className="text-sm font-semibold text-brass">Sherpas Wealth</p>
+      {/* who the plan is for, from the story: names and city, no figures */}
+      <p className="mt-6 border-t border-mist/20 pt-4 leading-relaxed text-mist/80">
+        The plan for {f.household}{f.kids.length > 0 && <>, with {f.kids.map((k) => k.name).join(' and ')}</>}<br />{f.city}
+      </p>
       <h1 className="display mt-auto text-[3rem]">Hi {data.person.name}.</h1>
       <p className="display mt-4 text-[1.6rem] leading-snug text-mist/90">Your advisor turned your plan into a short story. You'll answer two quick questions.</p>
-      {partner && <p className="mt-5 text-mist/75">There is a story for {partner} too.</p>}
+      <p className="mt-4 text-mist/75">About 2 minutes · {storyCards(data.person.cards).length} short cards</p>
+      {partner && <p className="mt-2 text-mist/75">There is a story for {partner} too.</p>}
       <Link to={`/f/${family}/${person}/story`} className="mt-10 flex min-h-12 items-center justify-center rounded-md bg-brass font-semibold text-ink">Start my story</Link>
+      <Link to={`/f/${family}/${person}`} className="mt-2 flex min-h-12 items-center justify-center text-mist/80 underline decoration-mist/40 underline-offset-4">Skip to my plan</Link>
     </main>
   )
 }
