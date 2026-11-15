@@ -1,18 +1,18 @@
 // The Coach: an AI that explains the plan in plain words. Anything that is a decision goes to the advisor.
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { flag, logEvent } from './shared.jsx'
+import { logEvent } from './shared.jsx'
 import { Site, PageHead, Mark } from './Nav.jsx'
-import { usePlan, advisorThread } from './person.js'
+import { usePlan, advisorThread, coachStarters, doneSteps } from './person.js'
 
-// Questions to start from, so nobody faces an empty chat. The first depends on the card they came from.
+// Questions to start from, so nobody faces an empty chat: the card they came from, if any, then questions built from
+// their own plan (person.js coachStarters).
 const STARTERS = {
   how: 'What is holding my score down?',
   tension: 'What happens if I pick the other path?',
   step: 'How do I actually do this step?',
   gain: 'Why does my score change with this step?',
 }
-const COMMON = ['What should I do first, and why?', 'What happens if I do nothing this year?']
 
 // The chat so far, from the events: each Coach answer that says "ask your advisor" keeps the question it answered,
 // so it can still be sent on.
@@ -24,7 +24,7 @@ const history = (events, person) => {
   }))
 }
 
-function Chat({ family, person, events, base }) {
+function Chat({ family, person, events, base, own }) {
   const [params] = useSearchParams()
   const about = params.get('about') || undefined
   const [log, setLog] = useState(() => history(events, person))
@@ -60,7 +60,7 @@ function Chat({ family, person, events, base }) {
     if (r?.ok) setSent((s) => [...s, question])
     else setError('Your question did not reach your advisor. Try again in a moment.')
   }
-  const starters = [STARTERS[about], ...COMMON].filter(Boolean)
+  const starters = [STARTERS[about], ...own].filter(Boolean).slice(0, 4)
 
   return (
     <section aria-label="Chat with your Coach" className="flex min-h-[50dvh] flex-col">
@@ -114,19 +114,19 @@ export default function CoachPage() {
   const { family, person, data, events } = usePlan()
   if (!data?.person || !events) return <Site data={data} events={events} />
   const base = `/f/${family}/${person}`
-  const listenKey = `yfs.listenSeen.${family}.${person}`
+  const own = coachStarters(data, events, person, doneSteps(events, person))
   const side = 'flex h-full min-h-12 items-center gap-3 px-3 py-2.5 lg:px-4 lg:py-3.5'
   return (
     <Site data={data} events={events}>
       <PageHead title="Your Coach">An AI that explains your plan in plain words, using only your plan's figures. Decisions stay with you and your advisor.</PageHead>
       <div className="mt-6 grid gap-x-16 gap-y-6 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_17rem]">
-        <div className="min-w-0 lg:max-w-3xl"><Chat family={family} person={person} events={events} base={base} /></div>
+        <div className="min-w-0 lg:max-w-3xl"><Chat family={family} person={person} events={events} base={base} own={own} /></div>
         {/* other ways to understand the plan: beside the chat on a desk, above it on a phone */}
         <aside aria-label="Other ways to understand your plan" className="order-first lg:order-none">
           <ul className="grid grid-cols-2 gap-3 lg:grid-cols-1 lg:gap-4">
-            <li><Link to={`${base}/voice`} onClick={() => flag.set(listenKey)} className={`cut lift ${side}`}>
+            <li><Link to={`${base}/voice`} className={`cut lift ${side}`}>
               <Mark name="listen" className="size-6 lg:size-7" />
-              <span className="min-w-0 flex-1"><span className="block font-semibold">Listen instead{!flag.get(listenKey) && <span className="ml-1.5 rounded-sm bg-brass px-1.5 py-0.5 text-xs text-ink">New</span>}</span><span className="hidden text-sm text-ink/75 lg:block">Your plan explained out loud</span></span>
+              <span className="min-w-0 flex-1"><span className="block font-semibold">Listen instead</span><span className="hidden text-sm text-ink/75 lg:block">Your plan explained out loud</span></span>
             </Link></li>
             {data.family.report && <li><a href={`/api/report/${family}`} target="_blank" rel="noreferrer" className={`cut lift ${side}`}>
               <Mark name="doc" className="size-6 lg:size-7" />

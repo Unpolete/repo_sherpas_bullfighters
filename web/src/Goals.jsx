@@ -7,16 +7,17 @@ import { logEvent, ScoreRise, Scale, Ring, Check, scoreNow } from './shared.jsx'
 import { usd } from './charts.jsx'
 import { Site, PageHead, GoalMark, Household } from './Nav.jsx'
 import { Months } from './KeyFigures.jsx'
-import { usePlan, post, last, lower, doneSteps, doneBy, day, advisorThread } from './person.js'
+import { usePlan, post, lower, namesOf, doneSteps, doneBy, day, advisorThread, planGoals, goalLabel, cushionOf, partnerState, sendPartnerStory } from './person.js'
 
+// what the plan scores this step at, on its own: every step carries its own before and after
 const gainText = (m) => m.score_after > m.score_before
-  ? `Takes your health score from ${m.score_before} to ${m.score_after}.`
-  : 'Protection: your plan counts it together with your other steps.'
+  ? `On its own: health score ${m.score_before} to ${m.score_after}.`
+  : `On its own, your plan's health score stays at ${m.score_before}: this step protects your family.`
 const helpLabel = (m) => `Help me with: ${(m.plain ?? m.title).toLowerCase()}`
 
 // scroll to the next step (or the recap once all are done) and move focus to its heading
-const toNext = () => {
-  const h = document.getElementById('next')
+const toNext = (id = 'next') => {
+  const h = document.getElementById(id)
   h?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' })
   h?.focus({ preventScroll: true })
 }
@@ -53,7 +54,7 @@ function Stairs({ total, did }) {
 // What the plan is working toward, on one line of time from today to its last goal. Each goal sits where its year
 // falls, drawn as its subject. On a wide screen the line runs across the page, labels above and below in turn;
 // when two labels on one side would touch, and on a phone, it runs down the page instead.
-function TimeLine({ items, year }) {
+function TimeLine({ items, year, left, me }) {
   const calm = useReducedMotion()
   const span = Math.max(1, items.at(-1).year - year)
   const at = (g) => 4 + 92 * ((g.year - year) / span)
@@ -70,13 +71,14 @@ function TimeLine({ items, year }) {
     if (!fit) { across = false; break }
     placed.push(fit)
   }
-  const when = (g) => (g.year - year === 1 ? 'next year' : `in ${g.year - year} years`) // as the list said before
-  const label = (g) => <>
+  // counted from the plan's own year, as the story's goals card counts it
+  const when = (g) => (left(g) === 1 ? 'next year' : `in ${left(g)} years`)
+  const label = (g) => { const { label: name, note } = goalLabel(g, me); return <>
     <span className="flex items-baseline gap-2"><span className="display text-[1.9rem] leading-none tabular-nums">{g.year}</span><span className="text-sm text-ink/75">{when(g)}</span></span>
-    <span className="mt-1.5 block font-semibold leading-snug">{g.label}</span>
+    <span className="mt-1.5 block font-semibold leading-snug">{name}</span>
     {g.amount != null && <span className="block text-[0.9375rem] leading-snug text-ink/80"><span className="tabular-nums">{usd(g.amount)}</span> {g.of}, in your plan</span>}
-    {g.note && <span className="block text-[0.9375rem] leading-snug text-ink/80">{g.note.charAt(0).toUpperCase() + g.note.slice(1)}</span>}
-  </>
+    {note && <span className="block text-[0.9375rem] leading-snug text-ink/80">{note.charAt(0).toUpperCase() + note.slice(1)}</span>}
+  </> }
   const draw = calm ? { duration: 0 } : { duration: 0.8, ease: 'easeOut' }
   const settle = (k) => (calm ? { duration: 0 } : { duration: 0.3, delay: 0.2 + (0.6 * (placed[k].x / 100)), ease: 'easeOut' })
   return <>
@@ -116,18 +118,14 @@ function TimeLine({ items, year }) {
 }
 
 // What the partner has done, read only from what they did in the app, and whether the two of them agree.
-function Together({ family, person, me, partner, events, moves, done }) {
-  const pid = partner.toLowerCase()
-  const asked = events.some((e) => e.person === pid && e.type === 'nudge_sent' && e.payload?.kind === 'partner' && e.payload?.from === person)
+function Together({ family, person, me, partner, events, moves, done, names }) {
+  const { pid, worry: theirWorry, choice, sent: asked } = partnerState(events, person, partner)
   const [sent, setSent] = useState(asked)
   const [error, setError] = useState(false)
-  const theirWorry = last(events, pid, 'worry')
-  const theirs = theirWorry && (theirWorry.id === 'other' ? 'Did not pick a listed worry' : theirWorry.label), mine = last(events, person, 'choice'), choice = last(events, pid, 'choice')
+  const theirs = theirWorry && (theirWorry.id === 'other' ? 'Did not pick a listed worry' : theirWorry.label)
+  const mine = events.filter((e) => e.person === person && e.type === 'choice').at(-1)?.payload
   const by = moves.filter((m) => done.has(m.title)).map((m) => ({ m, who: doneBy(events, m.title)?.person === pid ? partner : 'You' }))
-  const ask = async () => {
-    const r = await post('/api/nudge', { family, person: pid, kind: 'partner', from: person })
-    setError(!r); if (r) setSent(true)
-  }
+  const ask = async () => { const ok = await sendPartnerStory(family, person, partner); setError(!ok); if (ok) setSent(true) }
   return (
     <section aria-labelledby="together" className="cut mt-16 grid gap-x-10 gap-y-4 p-5 sm:p-7 lg:grid-cols-[auto_minmax(0,1fr)]">
       <Household family={{ household: `${me} & ${partner}`, kids: [] }} me={me} className="lg:mt-2" />
@@ -138,16 +136,16 @@ function Together({ family, person, me, partner, events, moves, done }) {
             <div className="grid grid-cols-[7rem_1fr] gap-3 py-2.5"><dt className="text-ink/70">Worries most about</dt><dd className="first-letter:uppercase">{theirs}</dd></div>
             <div className="grid grid-cols-[7rem_1fr] gap-3 py-2.5"><dt className="text-ink/70">Would fund first</dt><dd className="first-letter:uppercase">{choice?.label ?? 'Not chosen yet'}</dd></div>
           </dl>
-        : <p className="mt-2 leading-relaxed text-ink/80">{partner} hasn't opened the story yet.</p>}
+        : <p className="mt-2 leading-relaxed text-ink/80">{partner} hasn't been through the story yet.</p>}
       {mine && choice && (mine.id === choice.id
         ? <p className="mt-4 border-l-[3px] border-brass pl-3 font-semibold">You agree on what comes first.</p>
-        : <p className="mt-4 border-l-2 border-signal-ink pl-3 leading-relaxed"><span className="font-semibold">You see it differently. </span>You would fund “{lower(mine.label)}” first, {partner} “{lower(choice.label)}”. A good topic for your advisor.</p>)}
+        : <p className="mt-4 border-l-2 border-signal-ink pl-3 leading-relaxed"><span className="font-semibold">You see it differently. </span>You would fund “{lower(mine.label, names)}” first, {partner} “{lower(choice.label, names)}”. A good topic for your advisor.</p>)}
       {by.length > 0 && <ul className="mt-4 space-y-1.5 text-[0.9375rem]">
-        {by.map(({ m, who }) => <li key={m.title} className="flex items-baseline gap-2"><DonePiece className="size-4 translate-y-0.5" /><span><span className="font-semibold">{who}</span> did: {lower(m.plain ?? m.title)}</span></li>)}
+        {by.map(({ m, who }) => <li key={m.title} className="flex items-baseline gap-2"><DonePiece className="size-4 translate-y-0.5" /><span><span className="font-semibold">{who}</span> did: {lower(m.plain ?? m.title, names)}</span></li>)}
       </ul>}
       {!theirs && (sent
         ? <p role="status" className="mt-4 flex min-h-12 items-center gap-2 font-semibold"><Check ring={false} className="size-5 text-brass-ink" />Sent to {partner}'s phone</p>
-        : <button onClick={ask} className={`mt-5 ${secondary} sm:w-auto sm:px-8`}>Ask {partner}</button>)}
+        : <button onClick={ask} className={`mt-5 ${secondary} sm:w-auto sm:px-8`}>Send {partner} the story</button>)}
       {error && <p role="alert" className="mt-2 text-sm font-semibold text-signal-ink">The message could not be sent. Try again in a minute.</p>}
       </div>
     </section>
@@ -202,7 +200,7 @@ function Celebration({ cheer, did, total, left, partner, told, onTell, onClose, 
                 <Scale value={cheer.score_after} from={cheer.score_before} delay={1.2} className="mt-5" />
                 <p className="mt-5 text-sm text-mist/70">Your plan's health score, out of 100</p>
               </>
-            : <p className={`${cheer.impact ? 'pt-6' : 'border-t border-mist/20 pt-4'} leading-relaxed text-mist/85`}>This one protects your family. Your plan counts it toward your score together with your other steps.</p>}
+            : <p className={`${cheer.impact ? 'pt-6' : 'border-t border-mist/20 pt-4'} leading-relaxed text-mist/85`}>This one protects your family. On its own, your plan's health score stays at {cheer.score_before}.</p>}
           {partner && (told
             ? <p role="status" className="mt-8 flex min-h-12 items-center justify-center gap-2 font-semibold"><Check ring={false} className="size-5 text-brass" />Sent to {told}'s phone</p>
             : <button onClick={onTell} className="mt-8 min-h-12 w-full rounded-md border border-mist/50 font-semibold">Tell {partner}</button>)}
@@ -236,7 +234,7 @@ export default function Goals() {
   const { hash } = useLocation()
   const ready = Boolean(data?.person && events)
   // from the home page's "next step": straight to it
-  useEffect(() => { if (ready && hash === '#next') toNext() }, [ready, hash])
+  useEffect(() => { if (ready && (hash === '#next' || hash === '#together')) toNext(hash.slice(1)) }, [ready, hash])
   if (!ready) return <Site data={data} events={events} />
 
   const base = `/f/${family}/${person}`
@@ -249,17 +247,16 @@ export default function Goals() {
   const partner = data.partners?.[0] // a couple's other adult, by first name
   const score = scoreNow(data.family, done)
   // the reminder already asked for, if any, so a returning person sees it instead of the button
-  const asked = remind ?? last(events, person, 'remind_me')?.label
+  const asked = remind ?? events.filter((e) => e.person === person && e.type === 'remind_me').at(-1)?.payload?.label
   const questions = advisorThread(events, person).map((t) => t.q)
   const askedAbout = (m) => questions.includes(helpLabel(m))
 
   // the plan's life goals: still ahead, or their year has come
-  const goals = data.person.cards.find((c) => c.type === 'goals')
-  const year = new Date().getFullYear()
-  const items = [...(goals?.items ?? [])].sort((a, b) => a.year - b.year)
-  const ahead = items.filter((g) => g.year > year), reached = items.filter((g) => g.year <= year)
-  const months = goals?.cushion_months, target = goals?.cushion_target
-  const cushionMet = months != null && target && months >= target[0]
+  // counted from the plan's own year: `now` has begun ("Ethan is in college"), `ahead` is still to come
+  const { card: goals, year, now, ahead, left } = planGoals(data)
+  const { months, target, state: cushion } = cushionOf(goals)
+  const cushionMet = cushion === 'in'
+  const names = namesOf(data.family)
 
   const fail = (what) => setError(`${what} did not go through. Check your connection and try again.`)
   const markDone = async (m) => {
@@ -290,12 +287,12 @@ export default function Goals() {
   return (
     <MotionConfig reducedMotion="user">
       <Site data={data} events={events}>
-        <PageHead title="Your goals" aside={
+        <PageHead title="Your steps and goals" aside={
           <div className="flex items-end gap-5">
             <Stairs total={moves.length} did={did} />
             <p className="pb-0.5 text-[0.9375rem] leading-snug">
               <span className="font-semibold">{did} of {moves.length} steps done</span><br />
-              <span className="text-ink/75">Health score {score > data.family.score ? <>{data.family.score} to at least {score}</> : <>{score}</>} of 100</span>
+              <span className="text-ink/75">Health score {score} of 100{score > data.family.score && ` (was ${data.family.score})`}</span>
             </p>
           </div>
         }>The steps your plan asks of you, one at a time, and what it is working toward.</PageHead>
@@ -312,21 +309,17 @@ export default function Goals() {
               ? <article aria-labelledby="next" className="cut mt-4 p-5 sm:p-7">
                   <h3 id="next" tabIndex={-1} className="display scroll-mt-24 text-[2rem] outline-none lg:text-[2.4rem]">{current.plain ?? current.title}</h3>
                   <p className="mt-1 text-sm font-semibold text-brass-ink">{did === 0 ? 'Your plan puts this first' : 'Your next step'}</p>
-                  <p className="mt-4 leading-relaxed text-ink/80">In your plan's words: {current.action.replace(/\.$/, '')}.</p>
+                  <p className="mt-4 leading-relaxed text-ink/80">In plain words: {current.action.replace(/\.$/, '')}.</p>
                   {current.how && <p className="mt-3 text-[0.9375rem] leading-relaxed"><span className="font-semibold">How: </span>{current.how}</p>}
                   {current.impact && <p className="mt-5 border-t border-ink/15 pt-4 leading-snug"><span className="display mr-1.5 text-[1.9rem] leading-none tabular-nums text-brass-ink">{current.impact.amount}</span> {current.impact.text}.</p>}
-                  {did === 0
-                    ? <>
-                        <p className="mt-4 text-[0.9375rem] font-semibold">{gainText(current)}</p>
-                        {current.score_after > current.score_before && <Scale value={current.score_after} from={current.score_before} className="mt-3" />}
-                      </>
-                    : <p className="mt-4 text-[0.9375rem] font-semibold">Your plan counts it together with the step{did > 1 ? 's' : ''} you've done.</p>}
+                  <p className="mt-4 text-[0.9375rem] font-semibold">{gainText(current)}</p>
+                  {current.score_after > current.score_before && <Scale value={current.score_after} from={current.score_before} className="mt-3" />}
                   <div className="mt-6">
                     <button onClick={() => markDone(current)} className={primary}>{current.decide ? "Yes, I've agreed it with my advisor" : "Yes, it's done"}</button>
                     <div className="mt-3 flex flex-col gap-x-6 sm:flex-row sm:flex-wrap">
                       {asked
-                        ? <p role="status" className="flex min-h-11 items-center text-[0.9375rem] text-ink/80">We'll remind you in {asked}.</p>
-                        : <button onClick={remindLater} className={quiet}>Not yet: remind me next month</button>}
+                        ? <p role="status" className="flex min-h-11 items-center text-[0.9375rem] text-ink/80">We'll remind you on WhatsApp in {asked}.</p>
+                        : <button onClick={remindLater} className={quiet}>Not yet: remind me next month on WhatsApp</button>}
                       <AskAbout m={current} asked={askedAbout(current)} onAsk={askAdvisor} base={base} look={quiet} />
                     </div>
                   </div>
@@ -335,7 +328,7 @@ export default function Goals() {
                   {/* the end of the steps is a recap and a reason to talk to the advisor, not a dead end */}
                   <h3 id="next" tabIndex={-1} className="display text-[1.9rem] outline-none">Every step in your plan is done</h3>
                   <ul className="mt-4 space-y-3 border-l-[3px] border-brass pl-4 text-[0.9375rem] leading-snug">
-                    {score > data.family.score && <li><span className="font-semibold tabular-nums">{data.family.score} to at least {score}</span> on your plan's health score</li>}
+                    {score > data.family.score && <li>Health score <span className="font-semibold tabular-nums">{score}</span> (was {data.family.score})</li>}
                     {moves.map((m) => m.impact && <li key={m.title}><span className="font-semibold tabular-nums">{m.impact.amount}</span> {m.impact.text}</li>)}
                   </ul>
                   {generalAsked
@@ -352,12 +345,14 @@ export default function Goals() {
                       <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 py-3 [&::-webkit-details-marker]:hidden">
                         <span aria-hidden className="size-4 flex-none border border-dashed border-ink" />
                         <span className="flex-1">{m.plain ?? m.title}</span>
+                        {m.score_after > m.score_before && <span className="flex-none text-sm tabular-nums text-ink/75">score {m.score_before} to {m.score_after}</span>}
                         <svg viewBox="0 0 24 24" className="size-4 flex-none transition-transform group-open:rotate-180 motion-reduce:transition-none" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
                       </summary>
                       <div className="pb-5 pl-7">
-                        <p className="leading-relaxed text-ink/80">In your plan's words: {m.action.replace(/\.$/, '')}.</p>
+                        <p className="leading-relaxed text-ink/80">In plain words: {m.action.replace(/\.$/, '')}.</p>
                         {m.how && <p className="mt-2 text-[0.9375rem] leading-relaxed"><span className="font-semibold">How: </span>{m.how}</p>}
                         {m.impact && <p className="mt-2 text-[0.9375rem]"><span className="font-semibold tabular-nums">{m.impact.amount}</span> {m.impact.text}.</p>}
+                        <p className="mt-2 text-[0.9375rem] font-semibold">{gainText(m)}</p>
                         <div className="mt-4 grid gap-3 sm:grid-cols-2">
                           <button onClick={() => markDone(m)} className={secondary}>{m.decide ? "Agreed with my advisor" : "Already done"}</button>
                           <AskAbout m={m} asked={askedAbout(m)} onAsk={askAdvisor} base={base} />
@@ -369,13 +364,23 @@ export default function Goals() {
               </ol>
             </>}
 
-            {months != null && target && !cushionMet && (
+            {cushion === 'low' && (
               <div className="mt-10 border-l-[3px] border-signal-ink pl-4">
                 <h3 className="font-semibold">Build your cash cushion</h3>
                 <p className="mt-1 text-[0.9375rem] leading-relaxed text-ink/80">
                   You have <span className="font-semibold tabular-nums text-ink">{months} months</span> of essential spending in cash. Your plan recommends {target[0]} to {target[1]} months.
                 </p>
                 <div className="mt-3"><Months months={months} upTo={target[0]} /></div>
+              </div>
+            )}
+            {/* more cash than the plan's range is not a step done: the plan reads it as cash with other jobs to do */}
+            {cushion === 'above' && (
+              <div className="mt-10 border-l-[3px] border-ink/40 pl-4">
+                <h3 className="font-semibold">Your cash cushion: above your plan's range</h3>
+                <p className="mt-1 text-[0.9375rem] leading-relaxed text-ink/80">
+                  You have <span className="font-semibold tabular-nums text-ink">{months} months</span> of essential spending in cash. Your plan recommends {target[0]} to {target[1]} months.
+                </p>
+                <div className="mt-3"><Months months={months} /></div>
               </div>
             )}
           </section>
@@ -386,7 +391,7 @@ export default function Goals() {
               <span className="text-sm text-ink/75">{did} of {moves.length} steps</span>
             </h2>
             <div className="mt-4 border-t-[1.5px] border-ink">
-            {finished.length === 0 && reached.length === 0 && !cushionMet && (
+            {finished.length === 0 && !cushionMet && (
               <p className="mt-4 border border-dashed border-ink/40 p-5 leading-relaxed text-ink/80">Nothing here yet. When you mark a step done, it moves here, and your advisor sees it.</p>
             )}
             {finished.length > 0 && (
@@ -419,36 +424,37 @@ export default function Goals() {
                 </div>
               </div>
             )}
-            {reached.length > 0 && <>
-              <h3 className="mt-8 font-semibold">Reached or under way</h3>
-              <ul className="mt-2 divide-y divide-ink/15 border-y border-ink/15">
-                {reached.map((g) => (
-                  <li key={g.label} className="grid grid-cols-[2.5rem_4.5rem_1fr] items-start gap-3 py-3.5">
-                    <GoalMark kind={g.kind} className="size-8" />
-                    <span><span className="display block text-[1.6rem] leading-none tabular-nums">{g.year}</span><span className="mt-1 block text-sm text-ink/75">{g.year === year ? 'This year' : 'Under way'}</span></span>
-                    <span>
-                      <span className="block font-semibold">{g.label}</span>
-                      {g.amount != null && <span className="block text-[0.9375rem] text-ink/80"><span className="tabular-nums">{usd(g.amount)}</span> {g.of}, in your plan</span>}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </>}
             </div>
           </section>
         </div>
 
-        {ahead.length > 0 && (
+        {(ahead.length > 0 || now.length > 0) && (
           <section aria-labelledby="ahead" className="mt-16">
             <h2 id="ahead" className="flex flex-wrap items-baseline justify-between gap-x-3 border-b-[1.5px] border-ink pb-2">
               <span className="display text-[2rem]">Coming up in your plan</span>
               <span className="whitespace-nowrap text-sm text-ink/75">{ahead.length} {ahead.length === 1 ? 'milestone' : 'milestones'}</span>
             </h2>
-            <div className="mt-8"><TimeLine items={ahead} year={year} /></div>
+            {/* goals whose year has come in the plan: in progress (the label says so), or planned for this year; never
+                "done" or "under way" without a step the person marked */}
+            {now.length > 0 && (
+              <ul className="mt-6 divide-y divide-ink/15 border-b border-ink/15">
+                {now.map((g) => (
+                  <li key={g.label} className="grid grid-cols-[2.5rem_1fr] items-start gap-4 py-3.5">
+                    <span aria-hidden className="sheet flex size-10 items-center justify-center"><GoalMark kind={g.kind} className="size-8" /></span>
+                    <span>
+                      <span className="text-sm text-ink/75">{g.kind === 'college' ? `In progress since ${g.year}` : `Planned for ${g.year}`}</span>
+                      <span className="block font-semibold">{goalLabel(g, data.person.name).label}</span>
+                      {g.amount != null && <span className="block text-[0.9375rem] text-ink/80"><span className="tabular-nums">{usd(g.amount)}</span> {g.of}, in your plan</span>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {ahead.length > 0 && <div className="mt-8"><TimeLine items={ahead} year={year} left={left} me={data.person.name} /></div>}
           </section>
         )}
 
-        {partner && <Together family={family} person={person} me={data.person.name} partner={partner} events={events} moves={moves} done={done} />}
+        {partner && <Together family={family} person={person} me={data.person.name} partner={partner} events={events} moves={moves} done={done} names={names} />}
 
         <AnimatePresence>
           {cheer && <Celebration cheer={cheer} did={did} total={moves.length} left={pending.length} partner={partner} told={told}

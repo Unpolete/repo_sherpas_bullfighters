@@ -5,7 +5,7 @@ import { flag, scoreNow } from './shared.jsx'
 import { storyCards } from './wrapped/plan.js'
 import { KeyFigures } from './KeyFigures.jsx'
 import { Site, GoalPieces, Household } from './Nav.jsx'
-import { usePlan, doneSteps, last, lower, advisorThread } from './person.js'
+import { usePlan, doneSteps, last, lower, namesOf, advisorThread, planGoals, goalLabel, partnerState, sendPartnerStory, whyNow, coachStarters } from './person.js'
 
 const Arrow = ({ className = 'size-5' }) => (
   <svg viewBox="0 0 24 24" className={`flex-none ${className}`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg>
@@ -75,15 +75,40 @@ function Talk({ who, waiting = 0 }) {
 }
 
 // One way in: a cut piece with its own drawing, a heading that names the place, a line that says what is there now.
+// On a phone the piece is a row, the drawing small beside the words, so the four ways fit in about a screen.
 function Way({ to, art, title, children, className = '' }) {
   return (
     <li className={`flex ${className}`}>
-      <Link to={to} className="cut lift group flex w-full flex-col p-5 lg:p-6">
-        <span className="flex h-[96px] items-end">{art}</span>
-        <span className="display mt-4 flex items-center justify-between gap-3 border-t border-ink/15 pt-3 text-[1.7rem] leading-tight">{title}<Arrow className="size-5" /></span>
-        <span className="mt-1.5 flex-1 text-[0.9375rem] leading-relaxed text-ink/80">{children}</span>
+      <Link to={to} className="cut lift group flex w-full items-center gap-4 p-4 sm:flex-col sm:items-stretch sm:gap-0 sm:p-5 lg:p-6">
+        <span className="flex h-14 w-24 flex-none items-end justify-center sm:h-[96px] sm:w-auto sm:justify-start [&_svg]:h-full [&_svg]:w-auto">{art}</span>
+        <span className="min-w-0 flex-1 sm:flex sm:flex-col">
+          <span className="display flex items-center justify-between gap-3 text-[1.35rem] leading-tight sm:mt-4 sm:border-t sm:border-ink/15 sm:pt-3 sm:text-[1.7rem]">{title}<Arrow className="size-5" /></span>
+          <span className="mt-1 block flex-1 text-[0.9375rem] leading-snug text-ink/80 sm:mt-1.5 sm:leading-relaxed">{children}</span>
+        </span>
       </Link>
     </li>
+  )
+}
+
+// A couple's plan: where the partner is, in one line, with the way to send them their story. The same reading as
+// "Together" on the goals page.
+function PartnerLine({ family, person, partner, events, base }) {
+  const state = partnerState(events, person, partner)
+  const [sent, setSent] = useState(state.sent)
+  const [error, setError] = useState(false)
+  const send = async () => { const ok = await sendPartnerStory(family, person, partner); setError(!ok); if (ok) setSent(true) }
+  return (
+    <div className="mt-4 text-[0.9375rem] leading-snug">
+      <p className="flex flex-wrap items-center gap-x-2">
+        {state.worry
+          ? <><span>{partner} has been through the story.</span><Link to={`${base}/goals#together`} className="inline-flex min-h-11 items-center font-semibold underline decoration-ink/40 underline-offset-4">See it together</Link></>
+          : <><span>{partner} hasn't been through the story yet<span aria-hidden> ·</span></span>
+              {sent
+                ? <span role="status" className="inline-flex min-h-11 items-center font-semibold">Sent to {partner}'s phone</span>
+                : <button onClick={send} className="inline-flex min-h-11 items-center font-semibold underline decoration-ink/40 underline-offset-4">Send {partner} the story</button>}</>}
+      </p>
+      {error && <p role="alert" className="text-sm font-semibold text-signal-ink">The message could not be sent. Try again in a minute.</p>}
+    </div>
   )
 }
 
@@ -107,12 +132,18 @@ export default function Home() {
   const hour = new Date().getHours()
   const hello = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
   const said = last(events, person, 'worry')
+  const names = namesOf(f)
   const cards = storyCards(data.person.cards).length
-  const goals = data.person.cards.find((c) => c.type === 'goals')
-  const year = new Date().getFullYear()
-  const ahead = (goals?.items ?? []).filter((g) => g.year > year).sort((a, b) => a.year - b.year)[0]
+  const { ahead: goalsAhead } = planGoals(data)
+  const ahead = goalsAhead[0]
+  const years = data.person.cards.find((c) => c.type === 'years')
+  const why = whyNow(data, current, said)
+  const starter = coachStarters(data, events, person, done)[0]
+  const partner = data.partners?.[0]
   const thread = advisorThread(events, person)
-  const waiting = thread.filter((t) => !t.answer).length, answered = thread.length - waiting
+  const waiting = thread.filter((t) => !t.answer).length
+  const latest = thread.at(-1)
+  const quote = (t) => (t.length > 70 ? `${t.slice(0, 68).replace(/\s+\S*$/, '')}…` : t)
 
   return (
     <Site data={data} events={events}>
@@ -122,6 +153,11 @@ export default function Home() {
           <Household family={f} me={data.person.name} />
           <p className="mt-3 text-[0.9375rem] text-ink/75">The plan for {f.household}{f.kids.length > 0 && <>, with {f.kids.map((k) => k.name).join(' and ')}</>} · {f.city}</p>
           <h1 id="hello" className="display mt-4 text-[2.75rem] lg:text-[4rem]">{hello}, {data.person.name}</h1>
+          {/* where they stand, in the plan's own words: its score and band, and what its projection says */}
+          <p className="mt-3 max-w-[56ch] text-[1.0625rem] leading-relaxed text-ink/85">
+            {score > f.score ? <>Health score {score} of 100, up from {f.score}.</> : <>Health score {f.score} of 100, which your plan calls {f.band}.</>}
+            {years?.said && <> {years.said}</>}
+          </p>
           {intro && (
             <p role="status" className="cut mt-5 flex items-center justify-between gap-3 border-l-[3px] border-l-brass py-1 pl-4 text-[0.9375rem] leading-snug">
               This is your home. Your story, goals, Coach and advisor are one tap away.
@@ -138,9 +174,12 @@ export default function Home() {
                 {current ? `Your next step · ${did} of ${moves.length} done` : `All ${moves.length} steps done`}
               </span>
               <span className="display mt-2 block text-[1.6rem] leading-tight lg:text-[2rem]">{current ? current.plain ?? current.title : 'See what your steps changed'}</span>
+              {/* why this one comes now, from the story's step card or what the step does */}
+              {why && <span className="mt-2 block text-[0.9375rem] leading-snug text-mist/85">{why}</span>}
             </span>
             <span className="flex size-11 flex-none items-center justify-center rounded-full bg-brass text-ink"><Arrow /></span>
           </Link>
+          {partner && <PartnerLine family={family} person={person} partner={partner} events={events} base={base} />}
         </section>
 
         {/* the figures from their plan; on a wide screen, beside everything else */}
@@ -154,12 +193,12 @@ export default function Home() {
           <h2 id="ways" className="display text-[1.75rem]">Where to go from here</h2>
           <ul className="mt-5 grid gap-4 sm:grid-cols-2">
             <Way to={`${base}/story`} art={<Deck n={cards} />} title={said ? 'Watch your story again' : 'Watch your story'}>
-              Your plan as {cards} short cards, about 2 minutes.
-              {said && said.id !== 'other' && <> You told it what worries you most: “{lower(said.label)}”.</>}
+              Your plan as {cards} short cards.
+              {said && said.id !== 'other' && <> You told it what worries you most: “{lower(said.label, names)}”.</>}
             </Way>
             <Way to={`${base}/goals`} art={<Stairs moves={moves.length} did={did} goal={ahead} />} title="Your goals">
               {did} of {moves.length} steps done.
-              {ahead && <> Next in your plan: {lower(ahead.label)}, {ahead.year}.</>}
+              {ahead && <> Coming up: {lower(goalLabel(ahead, data.person.name).label, names)}, {ahead.year}.</>}
             </Way>
           </ul>
           {/* two ways to ask, on one strip: the Coach answers at once, the advisor decides with you */}
@@ -168,7 +207,7 @@ export default function Home() {
               <Talk who="coach" />
               <span className="min-w-0 flex-1">
                 <span className="display flex items-center justify-between gap-2 text-[1.5rem] leading-tight">Talk to your Coach<Arrow className="size-5" /></span>
-                <span className="mt-1.5 block text-[0.9375rem] leading-relaxed text-ink/80">An AI that explains your plan in plain words, in writing or out loud. It does not make decisions.</span>
+                <span className="mt-1.5 block text-[0.9375rem] leading-relaxed text-ink/80">{starter ? <>Ask it: “{starter}”</> : 'It explains your plan in plain words.'}</span>
               </span>
             </Link></li>
             <li className="flex"><Link to={`${base}/advisor`} className="group flex w-full items-start gap-4 p-5 hover:bg-ink/[0.03] sm:flex-col sm:gap-3 lg:p-6">
@@ -176,8 +215,9 @@ export default function Home() {
               <span className="min-w-0 flex-1">
                 <span className="display flex items-center justify-between gap-2 text-[1.5rem] leading-tight">Ask your advisor<Arrow className="size-5" /></span>
                 <span className="mt-1.5 block text-[0.9375rem] leading-relaxed text-ink/80">
-                  {thread.length === 0 ? 'A person at Sherpas who knows your plan. Decisions are theirs to make with you.'
-                    : <>{answered > 0 && `${answered} ${answered === 1 ? 'answer' : 'answers'}`}{answered > 0 && waiting > 0 && ' · '}{waiting > 0 && `${waiting} waiting for an answer`}</>}
+                  {!latest ? 'No questions yet. For a decision about your plan, or to book a call.'
+                    : latest.answer ? <>Answered: “{quote(latest.answer)}”</>
+                    : <>Waiting for an answer to “{quote(latest.q)}”{waiting > 1 && ` and ${waiting - 1} more`}</>}
                 </span>
               </span>
             </Link></li>

@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useSession } from './shared.jsx'
 
-// On a laptop or a projector the story is a phone experience shown on a big screen: the story, its voice mode, the
-// welcome before it and the phone preview open inside a phone frame, scaled up so a room can read them. Everything
+// On a laptop or a projector the story is a phone experience shown on a big screen: the story, its voice mode and
+// the phone preview open inside a phone frame (the welcome before the story is a page of the person's site), scaled up so a room can read them. Everything
 // else (sign in, the person's home, goals, Coach and advisor pages, the advisor's desk) is a web page at full width.
 // The frame is an iframe of this same app, so the phone layout, its tap zones and its full-height cards stay exact.
 export const inFrame = window.self !== window.top
 const WIDE = '(min-width: 1024px) and (min-height: 640px)'
 const PHONE = { w: 390, h: 844 }
 // the screens drawn in the phone frame on a wide screen
-const phoneScreen = (path) => /^\/f\/[^/]+\/[^/]+\/(story|voice|welcome)\/?$/.test(path) || path.startsWith('/phone/')
+const phoneScreen = (path) => /^\/f\/[^/]+\/[^/]+\/(story|voice)\/?$/.test(path) || path.startsWith('/phone/')
 // What the frame draws outside the phone's box: a 10px ring, and a shadow reaching 24px above and 72px below
 // (0 24px 48px). The fit keeps all of it, plus a small margin, inside the window.
 const RING = 10, ABOVE = 24, BELOW = 72, MARGIN = 12
@@ -49,6 +50,9 @@ export function Presentation() {
   const [scale, setScale] = useState(1)
   const [context, setContext] = useState(null)
   const home = pathname.match(/^\/f\/[^/]+\/[^/]+/)?.[0]
+  // a person watching their own story, or an advisor presenting a family's plan to a room
+  const own = useSession().session?.role === 'person'
+  const story = /\/story\/?$/.test(pathname)
   useEffect(() => {
     const fit = () => setScale(Math.min(1.3,
       (innerHeight - ABOVE - BELOW - 2 * MARGIN) / PHONE.h,
@@ -79,16 +83,16 @@ export function Presentation() {
       <div className="max-w-xs">
         <p className="text-lg font-semibold text-brass">Sherpas Wealth</p>
         <h1 className="display mt-3 text-[3.25rem] leading-[1.05]">Your Financial Story</h1>
-        <p className="mt-5 text-lg leading-relaxed text-mist/80">Each family's plan, as it reaches them: on their phone.</p>
-        {/* what the phone shows right now, for the room */}
-        <div className="mt-8 min-h-24 border-l-2 border-brass pl-4" aria-live="polite">
+        <p className="mt-5 text-lg leading-relaxed text-mist/80">{own ? 'Your plan as a short story, made for your phone.' : "Each family's plan, as it reaches them: on their phone."}</p>
+        {/* what the phone shows right now, for the room; the brass rule only once there is something to show */}
+        <div className={`mt-8 min-h-24 pl-4 ${context ? 'border-l-2 border-brass' : ''}`} aria-live="polite">
           {context && <>
             <p className="font-semibold">{context.name}</p>
             <p className="mt-1 text-mist/80">{context.where}</p>
             {context.title && <p className="display mt-1 text-[1.5rem] leading-snug">{context.title}</p>}
           </>}
         </div>
-        <p className="mt-6 text-mist/70">Use the arrow keys to move through the story.</p>
+        {story && <p className="mt-6 text-mist/70">Use the arrow keys to move through the story.</p>}
         {home && <Link to={home} className="mt-6 inline-flex min-h-11 items-center gap-2 font-semibold text-mist underline decoration-mist/50 underline-offset-4">Back to your plan</Link>}
       </div>
       <div className="flex-none overflow-hidden rounded-[2.75rem] shadow-[0_24px_48px_rgba(0,0,0,0.45)] ring-[10px] ring-black"
