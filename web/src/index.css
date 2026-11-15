@@ -50,3 +50,85 @@ body {
   mix-blend-mode: overlay;
   opacity: 0.22;
 }
+
+/* ---- The person's website: the same sheet, laid flat on a desk ----
+   The site is the story's paper in daylight: a mist sheet with the same grain, and on it cut pieces of card
+   (white stock, paper grey, ink) that cast a hard, offset shadow like the pieces on the story cards. No blur,
+   no soft elevation, no large radii: paper has a cut edge. */
+@theme {
+  --color-paper: #d4ddd9; /* the story's second paper tone */
+  --color-stock: #fbfcfb; /* white card stock, a shade off pure white so the grain reads */
+  --color-shade: #06191a; /* the story's cut shadow */
+}
+
+/* the grain is printed into the sheet itself, under every piece and every word, so text keeps its full contrast.
+   A sticky bar cut from the same sheet (the header, a composer) carries the same grain, so it reads as one paper. */
+.sheet {
+  background-color: var(--color-mist);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .06 0 0 0 0 .16 0 0 0 0 .17 0 0 0 .085 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+/* A cut piece of card stock laid on the sheet. */
+.cut {
+  background: var(--color-stock);
+  border: 1px solid rgb(16 42 44 / 0.14);
+  border-radius: 2px;
+  box-shadow: 3px 3px 0 rgb(16 42 44 / 0.13);
+}
+.cut-ink {
+  background: var(--color-ink);
+  color: var(--color-mist);
+  border-radius: 2px;
+  box-shadow: 3px 3px 0 rgb(16 42 44 / 0.28);
+}
+.cut-paper {
+  background: var(--color-paper);
+  border-radius: 2px;
+  box-shadow: 3px 3px 0 rgb(16 42 44 / 0.16);
+}
+/* a piece you can pick up: it lifts a little toward the hand, and presses flat when tapped */
+.lift {
+  transition: transform 160ms ease-out, box-shadow 160ms ease-out;
+}
+.lift:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 rgb(16 42 44 / 0.18);
+}
+.cut-ink.lift:hover {
+  box-shadow: 4px 4px 0 rgb(16 42 44 / 0.34);
+}
+.lift:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 rgb(16 42 44 / 0.2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lift { transition: none; }
+  .lift:hover, .lift:active { transform: none; }
+}
+
+/* buttons on the site: an ink piece for the one thing to do, a pencil outline for the rest */
+.btn-ink {
+  display: flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0 1.25rem;
+  font-weight: 600;
+}
+.btn-line {
+  display: flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0 1.25rem;
+  font-weight: 600;
+  border: 1.5px solid rgb(16 42 44 / 0.55);
+  border-radius: 2px;
+  background: transparent;
+}
+.btn-line:hover { background: rgb(16 42 44 / 0.05); }
+
+/* a ruled line drawn with a pen: slightly heavier than a hairline */
+.rule-ink { border-color: var(--color-ink); border-width: 0 0 1.5px; }

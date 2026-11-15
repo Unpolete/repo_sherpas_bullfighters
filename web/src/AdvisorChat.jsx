@@ -2,7 +2,7 @@
 // each with the advisor's answer from their sheet, or a plain line that it is still waiting.
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Site, PageHead } from './Nav.jsx'
+import { Site, PageHead, Mark } from './Nav.jsx'
 import { usePlan, post, advisorThread, answerCount, answersSeen, day } from './person.js'
 
 // Ready-made openers that fill the box, never send on their own.
@@ -42,20 +42,20 @@ export default function AdvisorChat() {
           <section aria-labelledby="thread" className="mt-8">
             <h2 id="thread" className="sr-only">Your messages</h2>
             {thread.length === 0
-              ? <p className="border-y border-ink/15 py-5 leading-relaxed text-ink/80">No messages yet. Questions you send from your Coach chat or from a step also appear here.</p>
+              ? <p className="border border-dashed border-ink/40 p-5 leading-relaxed text-ink/80">No messages yet. Questions you send from your Coach chat or from a step also appear here.</p>
               : <ol className="space-y-6" aria-live="polite">
                   {thread.map((t, k) => (
                     <li key={k} className="space-y-2">
-                      <div className="ml-10 rounded-xl rounded-br-sm bg-ink px-4 py-3 text-mist sm:ml-24">
+                      <div className="cut-ink ml-10 px-4 py-3 sm:ml-24">
                         <p className="text-sm text-mist/75">You{t.asked && ` · ${day(t.asked)}`}</p>
                         <p className="mt-1 whitespace-pre-line leading-relaxed">{t.q}</p>
                       </div>
                       {t.answer
-                        ? <div className="mr-6 rounded-xl rounded-bl-sm border border-ink/15 bg-white px-4 py-3 sm:mr-16">
-                            <p className="text-sm text-ink/75"><span className="font-semibold text-brass-ink">Your advisor</span>{t.answered && ` · ${day(t.answered)}`}</p>
+                        ? <div className="cut mr-6 px-4 py-3 sm:mr-16">
+                            <p className="flex items-center gap-2 text-sm text-ink/75"><Mark name="advisor" on className="size-4" /><span className="font-semibold text-ink">Your advisor</span>{t.answered && ` · ${day(t.answered)}`}</p>
                             <p className="mt-1 whitespace-pre-line leading-relaxed">{t.answer}</p>
                           </div>
-                        : <p className="mr-6 flex min-h-11 items-center gap-2 rounded-xl border border-dashed border-ink/30 px-4 text-[0.9375rem] text-ink/75 sm:mr-16">
+                        : <p className="mr-6 flex min-h-11 items-center gap-2 border border-dashed border-ink/45 px-4 text-[0.9375rem] text-ink/75 sm:mr-16">
                             <span className="size-2 flex-none rounded-full bg-brass-ink motion-safe:animate-pulse" aria-hidden />
                             Waiting for your advisor's answer
                           </p>}
@@ -64,25 +64,37 @@ export default function AdvisorChat() {
                 </ol>}
           </section>
 
-          <form onSubmit={send} className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] mt-8 bg-mist pb-3 pt-3 lg:bottom-0 lg:pb-6">
+          <form onSubmit={send} className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] sheet mt-8 border-t border-ink/15 pb-3 pt-4 lg:bottom-0 lg:pb-6">
             {thread.length === 0 && <div className="mb-3 flex flex-wrap gap-2">
-              {OPENERS.map((q) => <button key={q} type="button" onClick={() => fill(q)} className="min-h-11 rounded-full border border-ink/30 bg-white px-4 text-left text-sm">{q}</button>)}
+              {OPENERS.map((q) => <button key={q} type="button" onClick={() => fill(q)} className="cut lift min-h-11 px-4 text-left text-sm">{q}</button>)}
             </div>}
             {error && <p role="alert" className="mb-3 font-semibold text-signal-ink">{error}</p>}
             <label htmlFor="to-advisor" className="text-sm font-semibold">Message your advisor</label>
             <div className="mt-1.5 flex items-end gap-2">
               <textarea id="to-advisor" ref={box} value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} rows={2}
-                placeholder="Write your question" className="min-h-12 min-w-0 flex-1 resize-y rounded-md border border-ink/30 bg-white px-4 py-3 leading-snug placeholder:text-ink/60" />
-              <button disabled={busy || !text.trim()} className="min-h-12 rounded-md bg-ink px-5 font-semibold text-mist disabled:opacity-40">Send</button>
+                placeholder="Write your question" className="min-h-12 min-w-0 flex-1 resize-y rounded-sm border-[1.5px] border-ink/50 bg-stock px-4 py-3 leading-snug placeholder:text-ink/65" />
+              <button disabled={busy || !text.trim()} className="cut-ink btn-ink disabled:opacity-40 disabled:shadow-none">Send</button>
             </div>
           </form>
         </div>
 
-        <aside aria-label="About your advisor" className="lg:pt-3">
-          <div className="rounded-lg border border-ink/15 bg-white p-5 text-[0.9375rem] leading-relaxed">
-            <p className="font-semibold">{waiting === 0 ? (thread.length ? 'Every question answered' : 'Nothing waiting') : `${waiting} ${waiting === 1 ? 'question' : 'questions'} waiting for an answer`}</p>
+        <aside aria-label="About your advisor" className="lg:pt-2">
+          <div className="cut p-5 text-[0.9375rem] leading-relaxed lg:p-6">
+            {/* the advisor as a person, with the slip that waits for them or has been answered */}
+            <svg viewBox="0 0 120 64" className="h-16 w-[120px] overflow-visible" aria-hidden>
+              <path d="M8 62V47a13 13 0 0 1 26 0v15Z" fill="rgb(16 42 44 / .2)" transform="translate(1.6 1.6)" />
+              <path d="M8 62V47a13 13 0 0 1 26 0v15Z" fill="var(--color-ink)" />
+              <circle cx="22.6" cy="25.6" r="8" fill="rgb(16 42 44 / .2)" /><circle cx="21" cy="24" r="8" fill="var(--color-ink)" />
+              {!waiting && <path d="M44 6h72v30H64l-10 9v-9H44Z" fill="rgb(16 42 44 / .2)" transform="translate(1.6 1.6)" />}
+              <path d="M44 6h72v30H64l-10 9v-9H44Z" fill={waiting ? 'none' : 'var(--color-stock)'} stroke="var(--color-ink)" strokeWidth="1.2" strokeDasharray={waiting ? '3 3' : undefined} strokeLinejoin="round" />
+              {waiting ? <circle cx="80" cy="21" r="3.5" fill="var(--color-brass-ink)" /> : <><rect x="53" y="14" width="50" height="3" fill="var(--color-ink)" /><rect x="53" y="22" width="36" height="3" fill="var(--color-ink)" opacity=".55" /></>}
+            </svg>
+            <p className="display mt-4 text-[1.45rem] leading-snug">{waiting === 0 ? (thread.length ? 'Every question answered' : 'Nothing waiting') : `${waiting} ${waiting === 1 ? 'question' : 'questions'} waiting for an answer`}</p>
             <p className="mt-2 text-ink/80">Your advisor sees your answers in the story, the steps you mark done and what you ask here.</p>
-            <p className="mt-2 text-ink/80">For how your plan works, your <Link to={`/f/${family}/${person}/coach`} className="font-semibold text-ink underline decoration-ink/40 underline-offset-4">Coach</Link> answers at once.</p>
+            <Link to={`/f/${family}/${person}/coach`} className="mt-4 flex min-h-11 items-center gap-3 border-t border-ink/15 pt-3 text-ink">
+              <Mark name="coach" className="size-5" />
+              <span className="min-w-0 flex-1">For how your plan works, your <span className="font-semibold underline decoration-ink/40 underline-offset-4">Coach</span> answers at once.</span>
+            </Link>
           </div>
         </aside>
       </div>

@@ -14,6 +14,20 @@ function Fig({ label, note, value, tone = '', children, className = '' }) {
     </div>
   )
 }
+// Months of cash as cut squares, one a month (at most 18, as on the story card); a part month is a part square.
+// `upTo`: empty outlines up to that month, for what the plan recommends.
+export function Months({ months, upTo = 0 }) {
+  const full = Math.floor(Math.min(months, 18)), part = months < 18 ? months - full : 0
+  const empty = Math.max(0, Math.ceil(upTo) - full - (part > 0 ? 1 : 0))
+  return (
+    <div className="flex flex-wrap gap-[3px]" aria-hidden>
+      {Array.from({ length: full }, (_, k) => <span key={k} className="block size-2.5 bg-ink" />)}
+      {part > 0 && <span className="relative block size-2.5 border border-ink/60"><span className="absolute inset-y-0 left-0 bg-ink" style={{ width: `${part * 100}%` }} /></span>}
+      {Array.from({ length: empty }, (_, k) => <span key={`e${k}`} className="block size-2.5 border border-dashed border-signal-ink" />)}
+    </div>
+  )
+}
+
 export function KeyFigures({ data, score, advisor = false }) {
   const card = (t) => data.person.cards.find((c) => c.type === t)
   const worth = card('worth'), money = card('money'), goals = card('goals'), years = card('years')
@@ -38,17 +52,19 @@ export function KeyFigures({ data, score, advisor = false }) {
   const cells = [
     moved && { key: 'score', ...scoreCell },
     worth && { key: 'worth', label: "What's yours", value: usd(worth.net_worth), note: `Today: own ${usd(worth.assets)}, owe ${usd(worth.debts)}`,
-      // what they own, as one thin bar: the owed part, then what's yours
-      children: worth.net_worth > 0 && worth.debts > 0 && <div className="flex h-2 gap-[2px]" aria-hidden>
-        <span className="rounded-l-full" style={{ width: `${(worth.debts / worth.assets) * 100}%`, background: C.neutral }} />
-        <span className="flex-1 rounded-r-full" style={{ background: C.yours }} />
+      // what they own, as one strip of cut paper: the owed part hatched, as on the story's first card, then what's yours in brass
+      children: worth.net_worth > 0 && worth.debts > 0 && <div className="flex h-3 shadow-[2px_2px_0_rgb(16_42_44/.2)]" aria-hidden>
+        <span className="border border-ink/70" style={{ width: `${(worth.debts / worth.assets) * 100}%`, background: 'repeating-linear-gradient(45deg, var(--color-stock) 0 2px, rgb(16 42 44 / .55) 2px 3.5px)' }} />
+        <span className="flex-1" style={{ background: C.yours }} />
       </div> },
     money && { key: 'money', label: short ? 'Short each year' : 'Left over each year', value: short ? minus(-money.left) : usd(money.left),
       tone: short ? 'text-signal-ink' : '', note: short ? 'More goes out than comes in' : 'After bills, saving and debts' },
     !moved && { key: 'score', ...scoreCell },
     months != null && { key: 'cushion', label: low ? <>Cash cushion · <span className="font-semibold text-signal-ink">Low</span></> : 'Cash cushion',
       value: `${months} ${months === 1 ? 'month' : 'months'}`, tone: low ? 'text-signal-ink' : '',
-      note: low ? `Of essential spending. Your plan recommends ${target[0]} to ${target[1]} months` : 'Of essential spending, in cash' },
+      note: low ? `Of essential spending. Your plan recommends ${target[0]} to ${target[1]} months` : 'Of essential spending, in cash',
+      // the months as a row of cut squares, as on the story's goals card; when low, the plan's lower bound as empty squares
+      children: <Months months={months} upTo={low ? target[0] : 0} /> },
   ].filter(Boolean)
   // the score first and full width when it has moved, then the plan's own figures under a caption that says so
   const [lead, ...rest] = moved ? cells : [null, ...cells]
