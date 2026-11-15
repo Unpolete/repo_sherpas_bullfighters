@@ -119,15 +119,25 @@ export default function Voice() {
   const [narr, setNarr] = useState('none')
   const [frac, setFrac] = useState(0)
   const tape = useRef(null)
+  // From a card's "Listen" (?about=<card>), its own recording comes first: web/public/audio/<family>/<person>/<card>.mp3
+  // (scripts in assets/narration-cards.md). Without one, the person's recorded minute; without that, the live Coach.
+  const [card, setCard] = useState(false) // true while the tape is the card's own recording
   useEffect(() => {
-    const el = new Audio(`/audio/${family}/${person}.mp3`)
-    el.preload = 'auto'
-    el.addEventListener('canplaythrough', () => setNarr((s) => (s === 'none' ? 'ready' : s)), { once: true })
-    el.addEventListener('timeupdate', () => { if (el.duration) setFrac(el.currentTime / el.duration) })
-    el.addEventListener('ended', () => { setNarr('done'); setState('idle') })
-    tape.current = el
-    return () => { el.pause(); el.removeAttribute('src') }
-  }, [family, person])
+    const tapes = [about && `/audio/${family}/${person}/${encodeURIComponent(about)}.mp3`, `/audio/${family}/${person}.mp3`].filter(Boolean)
+    let el, gone = false
+    const load = (k) => {
+      el = new Audio(tapes[k])
+      el.preload = 'auto'
+      setCard(Boolean(about) && k === 0)
+      el.addEventListener('error', () => { if (!gone && k + 1 < tapes.length) { el.removeAttribute('src'); load(k + 1) } }, { once: true })
+      el.addEventListener('canplaythrough', () => setNarr((s) => (s === 'none' ? 'ready' : s)), { once: true })
+      el.addEventListener('timeupdate', () => { if (el.duration) setFrac(el.currentTime / el.duration) })
+      el.addEventListener('ended', () => { setNarr('done'); setState('idle') })
+      tape.current = el
+    }
+    load(0)
+    return () => { gone = true; el.pause(); el.removeAttribute('src') }
+  }, [family, person, about])
   const playTape = () => {
     if (!tape.current) return
     if (canSpeak) speechSynthesis.cancel()
@@ -211,7 +221,8 @@ export default function Voice() {
 
         {/* captions: what was asked and what the Coach says, so it works with the sound off too */}
         <section aria-live="polite" className="relative mt-5 min-h-0 flex-1 overflow-y-auto">
-          {sheet && <TechSheet data={data} frac={narr === 'done' ? 1 : frac} />}
+          {/* the sheet's timing follows the recorded minute; a card's own recording shows it whole */}
+          {sheet && <TechSheet data={data} frac={narr === 'done' || card ? 1 : frac} />}
           <AnimatePresence mode="wait">
             {sheet
               ? null
