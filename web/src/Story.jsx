@@ -42,11 +42,13 @@ export default function Story() {
   const swiped = useRef(false)
   const navigate = useNavigate()
   // Listen, from Go deeper: the card's own recording plays over the card itself (web/public/audio/<family>/<person>/<card>.mp3,
-  // scripts in assets/narration-cards.md). Moving to another card, Stop or leaving the story ends it; nothing plays by itself.
+  // scripts in assets/narration-cards.md). Pause holds it where it is and Play goes on from there; moving to another card or leaving the story ends it.
+  // Nothing plays by itself.
   const tape = useRef(null)
   const [playing, setPlaying] = useState(null) // the card type being explained, while its audio plays
   const [heard, setHeard] = useState(0) // 0..1, how far through it is
-  const hush = () => { if (tape.current) { tape.current.pause(); tape.current.removeAttribute('src'); tape.current = null } setPlaying(null); setHeard(0) }
+  const [paused, setPaused] = useState(false)
+  const hush = () => { if (tape.current) { tape.current.pause(); tape.current.removeAttribute('src'); tape.current = null } setPlaying(null); setHeard(0); setPaused(false) }
   useEffect(() => hush, [i]) // another card, or leaving the story: stop
   const keys = useRef(null) // the latest key handler, so the listener below is added once
   // On a computer: right arrow (or space) for the next card, left arrow for the previous one, Escape closes Go deeper.
@@ -90,8 +92,14 @@ export default function Story() {
     el.addEventListener('timeupdate', () => { if (el.duration) setHeard(el.currentTime / el.duration) })
     el.addEventListener('ended', () => { if (tape.current === el) { tape.current = null; setPlaying(null); setHeard(0) } })
     tape.current = el
-    setSheet(false); setPlaying(type); setHeard(0)
+    setSheet(false); setPlaying(type); setHeard(0); setPaused(false)
     el.play().catch((err) => { if (err?.name !== 'AbortError') elsewhere() })
+  }
+  // pause keeps the place; play carries on from it
+  const toggle = () => {
+    const el = tape.current
+    if (!el) return
+    if (el.paused) { el.play().then(() => setPaused(false)).catch(() => {}) } else { el.pause(); setPaused(true) }
   }
   keys.current = (e) => {
     if (e.key === 'Escape' && playing) return hush()
@@ -136,15 +144,19 @@ export default function Story() {
           <button aria-label="Next card" onClick={() => go(1)} className="absolute inset-y-0 right-0 w-2/3" />
         </>}
 
-        {/* while the card is being explained aloud: what is playing, how far, and a way to stop */}
+        {/* while the card is being explained aloud: what is playing, how far, and pause / play */}
         {playing && (
-          <div role="status" className="relative z-10 mt-5 flex min-h-12 items-center gap-3 rounded-md border border-brass bg-brass/15 pl-3">
+          <div className="relative z-10 mt-5 flex min-h-12 items-center gap-3 rounded-md border border-brass bg-brass/15 pl-3">
             <svg {...mark} className="size-5 flex-none"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2" /></svg>
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold">Explaining this card</span>
+              <span role="status" className="block text-sm font-semibold">{paused ? 'Paused' : 'Explaining this card'}</span>
               <span aria-hidden className="mt-1 block h-0.5 w-full bg-current/20"><span className="block h-full bg-current" style={{ width: `${Math.round(heard * 100)}%` }} /></span>
             </span>
-            <button onClick={hush} className="min-h-12 flex-none px-4 text-sm font-semibold underline underline-offset-4">Stop</button>
+            <button onClick={toggle} aria-label={paused ? 'Play the explanation' : 'Pause the explanation'}
+              className="flex min-h-12 flex-none items-center gap-2 px-4 text-sm font-semibold">
+              <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden>{paused ? <path d="M8 5v14l11-7z" /> : <path d="M7 5h4v14H7zM13 5h4v14h-4z" />}</svg>
+              {paused ? 'Play' : 'Pause'}
+            </button>
           </div>
         )}
 
