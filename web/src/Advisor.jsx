@@ -152,6 +152,34 @@ function LastReminder({ events, p }) {
   )
 }
 
+// A person's question to the advisor, with the advisor's answer: written here, shown on the person's "Your advisor" page.
+function Reply({ family, p, q, events, onSent }) {
+  const answered = events.filter((e) => e.person === p.id && e.type === 'advisor_reply' && e.payload?.to === q).at(-1)?.payload?.label
+  const [text, setText] = useState('')
+  const [busy, setBusy] = useState(false)
+  const send = async (e) => {
+    e.preventDefault()
+    if (!text.trim()) return
+    setBusy(true)
+    const r = await post({ family, person: p.id, type: 'advisor_reply', payload: { label: text.trim(), to: q } }, '/api/event')
+    setBusy(false)
+    if (!r.error) { setText(''); onSent() }
+  }
+  return (
+    <dd>
+      <p>“{q}”</p>
+      {answered
+        ? <p className="mt-1 text-sm text-ink/80"><span className="font-semibold">You answered:</span> {answered}</p>
+        : <form onSubmit={send} className="mt-1.5 flex gap-2">
+            <label className="sr-only" htmlFor={`reply-${p.id}-${q}`}>Answer {p.name}</label>
+            <input id={`reply-${p.id}-${q}`} value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} placeholder={`Answer ${p.name}`}
+              className="min-h-11 min-w-0 flex-1 rounded-md border border-ink/30 bg-mist px-3 text-sm" />
+            <button disabled={busy || !text.trim()} className="min-h-11 rounded-md bg-ink px-3 text-sm font-semibold text-mist disabled:opacity-40">Send</button>
+          </form>}
+    </dd>
+  )
+}
+
 // One person's part of the advisor's sheet, with the reminders that bring them back to their plan.
 function Person({ family, p, events, open, onSent }) {
   const [at, setAt] = useState('')
@@ -175,7 +203,8 @@ function Person({ family, p, events, open, onSent }) {
       <dl className="mt-2 divide-y divide-ink/15 border-y border-ink/15 text-[0.9375rem]">
         <div className="grid grid-cols-[7.5rem_1fr] gap-3 py-2.5"><dt className="text-ink/70">Worries most about</dt><dd>{worry ?? '—'}</dd></div>
         <div className="grid grid-cols-[7.5rem_1fr] gap-3 py-2.5"><dt className="text-ink/70">Would fund first</dt><dd>{choice ?? '—'}</dd></div>
-        {forYou.length > 0 && <div className="grid grid-cols-[7.5rem_1fr] gap-3 border-l-2 border-l-brass bg-white py-2.5 pl-2.5"><dt className="font-semibold">Wants to ask you</dt><div>{forYou.map((q) => <dd key={q}>“{q}”</dd>)}</div></div>}
+        {forYou.length > 0 && <div className="grid grid-cols-[7.5rem_1fr] gap-3 border-l-2 border-l-brass bg-white py-2.5 pl-2.5"><dt className="font-semibold">Wants to ask you</dt>
+          <div className="space-y-3 pr-2.5">{forYou.map((q) => <Reply key={q} family={family} p={p} q={q} events={events} onSent={onSent} />)}</div></div>}
         {asked.length > 0 && <div className="grid grid-cols-[7.5rem_1fr] gap-3 py-2.5"><dt className="text-ink/70">Asked the Coach</dt><div className="space-y-1">{asked.map((q) => <dd key={q}>“{q}”</dd>)}</div></div>}
       </dl>
 

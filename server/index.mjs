@@ -21,7 +21,9 @@ db.exec(`CREATE TABLE IF NOT EXISTS events (
   id INTEGER PRIMARY KEY, family TEXT NOT NULL, person TEXT NOT NULL,
   type TEXT NOT NULL, payload TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)`);
 // what the web app may log itself; chat and nudge rows are written by the server only
-const TYPES = new Set(["worry", "choice", "step_done", "advisor_request"]);
+// advisor_request: a person's message to their advisor; advisor_reply: the advisor's answer, logged under that person
+// (payload {label, to: the question answered}). No login (synthetic data), so these are trusted as sent.
+const TYPES = new Set(["worry", "choice", "step_done", "advisor_request", "advisor_reply"]);
 const addEvent = db.prepare("INSERT INTO events (family, person, type, payload) VALUES (?, ?, ?, ?)");
 const familyEvents = (family) =>
   db.prepare("SELECT person, type, payload, created_at FROM events WHERE family = ? ORDER BY id").all(family)
