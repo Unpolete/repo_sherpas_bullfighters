@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { motion, AnimatePresence, MotionConfig } from 'motion/react' // eslint-disable-line no-unused-vars -- used as <motion.main>, which this lint setup does not see
 import { useApi, logEvent } from './shared.jsx'
 import { tellFrame } from './Presentation.jsx'
@@ -40,6 +40,14 @@ export default function Story() {
   const [path, setPath] = useState(null)
   const [sheet, setSheet] = useState(false)
   const swiped = useRef(false)
+  const navigate = useNavigate()
+  // Listen, from Go deeper: the card's own recording plays over the card itself (web/public/audio/<family>/<person>/<card>.mp3,
+  // scripts in assets/narration-cards.md). Moving to another card, Stop or leaving the story ends it; nothing plays by itself.
+  const tape = useRef(null)
+  const [playing, setPlaying] = useState(null) // the card type being explained, while its audio plays
+  const [heard, setHeard] = useState(0) // 0..1, how far through it is
+  const hush = () => { if (tape.current) { tape.current.pause(); tape.current.removeAttribute('src'); tape.current = null } setPlaying(null); setHeard(0) }
+  useEffect(() => hush, [i]) // another card, or leaving the story: stop
   const keys = useRef(null) // the latest key handler, so the listener below is added once
   // On a computer: right arrow (or space) for the next card, left arrow for the previous one, Escape closes Go deeper.
   // Ignored while typing in a field, so the arrows still move the cursor there.
@@ -72,7 +80,21 @@ export default function Story() {
     if (swiped.current) return void (swiped.current = false) // a swipe ends in a click on the tap zone: ignore it
     setI((n) => Math.min(cards.length - 1, Math.max(0, n + d)))
   }
+  const listen = () => {
+    hush()
+    const type = card.type
+    const el = new Audio(`/audio/${family}/${person}/${type}.mp3`)
+    // no recording for this card: the listening page explains it instead, as before
+    const elsewhere = () => { if (tape.current === el) { hush(); navigate(`/f/${family}/${person}/voice?about=${type}`) } }
+    el.addEventListener('error', elsewhere, { once: true })
+    el.addEventListener('timeupdate', () => { if (el.duration) setHeard(el.currentTime / el.duration) })
+    el.addEventListener('ended', () => { if (tape.current === el) { tape.current = null; setPlaying(null); setHeard(0) } })
+    tape.current = el
+    setSheet(false); setPlaying(type); setHeard(0)
+    el.play().catch((err) => { if (err?.name !== 'AbortError') elsewhere() })
+  }
   keys.current = (e) => {
+    if (e.key === 'Escape' && playing) return hush()
     if (e.key === 'Escape' && sheet) return setSheet(false)
     if (sheet) return
     // the question card needs an answer before moving on; going back is always fine
@@ -114,7 +136,19 @@ export default function Story() {
           <button aria-label="Next card" onClick={() => go(1)} className="absolute inset-y-0 right-0 w-2/3" />
         </>}
 
-        <div className="relative z-10 mt-5 flex gap-3 empty:hidden">
+        {/* while the card is being explained aloud: what is playing, how far, and a way to stop */}
+        {playing && (
+          <div role="status" className="relative z-10 mt-5 flex min-h-12 items-center gap-3 rounded-md border border-brass bg-brass/15 pl-3">
+            <svg {...mark} className="size-5 flex-none"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2" /></svg>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold">Explaining this card</span>
+              <span aria-hidden className="mt-1 block h-0.5 w-full bg-current/20"><span className="block h-full bg-current" style={{ width: `${Math.round(heard * 100)}%` }} /></span>
+            </span>
+            <button onClick={hush} className="min-h-12 flex-none px-4 text-sm font-semibold underline underline-offset-4">Stop</button>
+          </div>
+        )}
+
+        <div className={`relative z-10 mt-5 flex gap-3 empty:hidden ${playing ? 'hidden' : ''}`}>
           {deeper && <button onClick={() => setSheet(true)} className={`${button} border border-current/40 ${i === cards.length - 1 ? 'flex-none' : ''}`}>Go deeper</button>}
           {i === cards.length - 1 && <Link to={`/f/${family}/${person}`} className={`${button} ${sky.dark ? 'bg-brass text-ink' : 'bg-ink text-mist'}`}>Start with this step</Link>}
         </div>
@@ -131,7 +165,7 @@ export default function Story() {
                 {data.family.report
                   ? <a href={`/api/report/${family}`} target="_blank" rel="noreferrer" className={tab}><Doc />Full plan<span className="text-xs font-normal text-ink/70">PDF</span></a>
                   : <span className={`${tab} opacity-50`} aria-disabled="true"><Doc />Full plan<span className="text-xs font-normal text-ink/70">Not available</span></span>}
-                <Link to={`/f/${family}/${person}/voice?about=${card.type}`} className={`${tab} border-brass bg-brass/15`}><Wave />Listen<span className="text-xs font-normal text-ink/70">Explained aloud</span></Link>
+                <button onClick={listen} className={`${tab} border-brass bg-brass/15`}><Wave />Listen<span className="text-xs font-normal text-ink/70">Explained aloud</span></button>
                 <Link to={`/f/${family}/${person}?about=${card.type}`} className={tab}><Bubble />Chat<span className="text-xs font-normal text-ink/70">Ask in writing</span></Link>
               </nav>
               {detail && <>
