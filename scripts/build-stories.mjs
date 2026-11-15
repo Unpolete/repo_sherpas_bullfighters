@@ -400,7 +400,7 @@ export function template(worryList, f, ctx) {
     cash_vs_card: {
       home: "Your cash could pay down the {{card_rate}} card or wait for the {{home_year}} move. The card costs far more in interest than the cash earns in the bank.",
       college: "The cash above your reserve could pay down the card, start college savings, or both. Today it earns very little, while the card charges {{card_rate}}.",
-      retirement: "With retirement covered, the real choice is about today: keep {{spare_cash}} of spare cash in the bank, or put some of it on the {{card_rate}} card.",
+      retirement: "With retirement nearly covered, the real choice is about today: keep {{spare_cash}} of spare cash in the bank, or put some of it on the {{card_rate}} card.",
       debt: "You pay {{card_rate}} on the card while your cash earns almost nothing. Putting some of the cash above your reserve on the card means less interest every month.",
       protection: "The same spare cash could pay down the card or pay for more cover. Your plan puts the card first and more life insurance right after it.",
       other: "You hold {{cash}} in ready cash and owe {{card_balance}} on the card. The cash could all stay in the bank, yet the card costs far more than the cash earns.",
@@ -445,7 +445,7 @@ export function template(worryList, f, ctx) {
     "Pay down revolving card": {
       home: "It lowers what the card costs you each month, using cash above your reserve, so more is left for the {{home_year}} move.",
       college: "Every month of card interest is money that could go to college for {{kids}}. Paying the card down frees some of it.",
-      retirement: "It puts idle cash to work on a card charging {{card_rate}}. Your retirement is already covered in the plan, so this can come first.",
+      retirement: "It puts idle cash to work on a card charging {{card_rate}}. Your retirement is nearly covered in the plan, so this can come first.",
       debt: "This goes straight at your worry: {{first_step_amount}} of the {{card_balance}} you owe, paid from cash you already hold.",
       protection: "It clears the way for your cover: the card is one of two things holding your plan back, and more life insurance comes right after.",
       other: "It uses cash you already have, and it lifts your score from {{score_before}} to {{score_after}} by removing one of the limits holding it down.",

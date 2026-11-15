@@ -9,7 +9,7 @@ const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1)
 
 const gainText = (m) => m.score_after > m.score_before
   ? `Takes your health score from ${m.score_before} to ${m.score_after}.`
-  : 'No change to your score on its own. It counts together with your other steps.'
+  : 'Protection: your plan counts it together with your other steps.'
 
 // Questions to start from, so nobody faces an empty chat. The first depends on the card they came from.
 const STARTERS = {
@@ -102,7 +102,7 @@ function Fig({ label, note, value, tone = '', children, className = '' }) {
     </div>
   )
 }
-function KeyFigures({ data, score }) {
+export function KeyFigures({ data, score, advisor = false }) {
   const card = (t) => data.person.cards.find((c) => c.type === t)
   const worth = card('worth'), money = card('money'), goals = card('goals'), years = card('years')
   const short = money && money.left < 0
@@ -122,7 +122,7 @@ function KeyFigures({ data, score }) {
       tone: short ? 'text-signal-ink' : '', note: short ? 'More goes out than comes in' : 'After bills, saving and debts' },
     { key: 'score', label: 'Health score', value: <>{score} <span className="text-base text-ink/70">of 100</span></>,
       // once a done step moves it, show where it started; the plan scores steps one by one, so "at least"
-      note: score > data.family.score ? `Was ${data.family.score}. At least ${score} with your steps done, as the plan scores them` : undefined,
+      note: score > data.family.score ? `Was ${data.family.score}. At least ${score} with ${advisor ? 'the' : 'your'} steps done, as the plan scores them` : undefined,
       children: <Scale value={score} from={score > data.family.score ? data.family.score : undefined} /> },
     months != null && { key: 'cushion', label: 'Cash cushion', value: `${months} ${months === 1 ? 'month' : 'months'}`, note: 'Of essential spending, in cash' },
   ].filter(Boolean)

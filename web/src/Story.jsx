@@ -148,7 +148,7 @@ export default function Story() {
                   <li key={m.title} className="grid grid-cols-[1.5rem_1fr_auto] items-baseline gap-3 py-3 text-[0.9375rem]">
                     <span className="tabular-nums text-ink/70">{k + 1}</span>
                     <span>{m.plain ?? m.title}</span>
-                    <span className="tabular-nums">{m.score_after > m.score_before ? `${m.score_before} to ${m.score_after}` : <span className="text-ink/70">No change alone</span>}</span>
+                    <span className="tabular-nums">{m.score_after > m.score_before ? `${m.score_before} to ${m.score_after}` : <span className="text-ink/70">Protection</span>}</span>
                   </li>
                 ))}</ol>
                 : <ul className="mt-4 space-y-3 text-[0.9375rem] leading-relaxed">{detail.map((d) => <li key={d} className="border-l-2 border-ink/15 pl-3">{d}</li>)}</ul>}

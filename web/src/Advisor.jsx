@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useApi, Scale, useSession, scoreNow, userOf, DEMO_CODE, ADVISOR_USER } from './shared.jsx'
+import { KeyFigures } from './Coach.jsx'
+import { usd } from './charts.jsx'
 
 const lastEvent = (events, who, type) => events.filter((e) => e.person === who && e.type === type).at(-1)
 const last = (events, who, type) => lastEvent(events, who, type)?.payload?.label
@@ -33,7 +35,7 @@ function readings({ people, events, tension, first, done, moves, doneSet }) {
     else if (side && choice.id !== side)
       out.push({ who: p, kind: 'against', text: `${p.name} worries most about “${lower(worry)}”, and would fund “${lower(choice.label)}” first. That goes against step 1, ${step}: explain why the plan starts there.` })
     else if (side)
-      out.push({ who: p, text: `${p.name} worries most about “${lower(worry)}”, and their choice, “${lower(choice.label)}”, agrees with step 1. A good moment to confirm it.` })
+      out.push({ who: p, text: `${p.name} worries most about “${lower(worry)}” and would fund “${lower(choice.label)}” first, which agrees with step 1. A good moment to confirm it.` })
     else
       out.push({ who: p, text: `${p.name} worries most about “${lower(worry)}” and would fund “${lower(choice.label)}” first. The plan's first step, ${step}, does not settle that choice: it is the conversation to have.` })
   }
@@ -80,8 +82,13 @@ export function Clients() {
     Promise.all(families.map(async (f) => {
       const [events, story] = await Promise.all([get(`/api/events/${f.id}`), get(`/api/story/${f.id}/${f.people[0].id}`)])
       const r = read(f, events, story)
-      return { f, ...r, need: needsYou(f, events, r.notes) }
-    })).then((x) => setRows(x.sort((a, b) => a.need.rank - b.need.rank || a.score - b.score))).catch(() => setRows([]))
+      // the plan's money signal: a yearly shortfall or savings that run out come before engagement
+      const card = (t) => story.person.cards.find((c) => c.type === t)
+      const left = card('money')?.left, runs = card('years')?.runs_out_year
+      const risk = (left != null && left < 0) || Boolean(runs)
+      const money = [left != null && (left < 0 ? `Short ${usd(-left)} a year` : `${usd(left)} left over a year`), runs && `savings run out ${runs}`].filter(Boolean).join(' · ')
+      return { f, ...r, need: needsYou(f, events, r.notes), risk, money }
+    })).then((x) => setRows(x.sort((a, b) => b.risk - a.risk || a.need.rank - b.need.rank || a.score - b.score))).catch(() => setRows([]))
   }, [families])
   return (
     <main className="min-h-dvh bg-mist text-ink">
@@ -91,10 +98,10 @@ export function Clients() {
           <button onClick={() => { signOut(); go('/') }} className="min-h-11 text-sm underline decoration-ink/40 underline-offset-4">Sign out</button>
         </div>
         <h1 className="display mt-6 text-[2.6rem]">Your clients</h1>
-        <p className="mt-2 text-ink/75">Signed in as {ADVISOR_USER}. The households that need you come first.</p>
+        <p className="mt-2 text-ink/75">Signed in as {ADVISOR_USER}. Money at risk comes first, then what needs you before the next meeting.</p>
         {!rows ? <p className="mt-8 text-ink/70">Reading your clients' plans</p> : (
           <ul className="mt-6 divide-y divide-ink/15 border-y border-ink">
-            {rows.map(({ f, done, moves, score, need }) => (
+            {rows.map(({ f, done, moves, score, need, risk, money }) => (
               <li key={f.id}>
                 <Link to={`/advisor/${f.id}`} className="block py-4">
                   <div className="flex items-baseline justify-between gap-4">
@@ -102,6 +109,7 @@ export function Clients() {
                     <span className="flex-none text-sm text-ink/75">Health score <span className="display text-[1.5rem] tabular-nums text-ink">{score}</span></span>
                   </div>
                   <p className="text-sm text-ink/75">{f.city}, {[...done].filter((t) => moves.some((m) => m.title === t)).length} of {moves.length} steps done</p>
+                  {money && <p className={`mt-1 text-sm font-semibold tabular-nums ${risk ? 'text-signal-ink' : 'text-ink/80'}`}>{money}</p>}
                   <p className={`mt-2 text-[0.9375rem] leading-relaxed ${need.rank < URGENT.length ? 'border-l-2 border-brass pl-3' : 'text-ink/75'}`}>{need.text}</p>
                 </Link>
               </li>
@@ -161,9 +169,9 @@ function Person({ family, p, events, open, onSent }) {
               <button onClick={() => nudge('date')} className="min-h-11 rounded-md bg-ink px-3 text-sm font-semibold text-mist">Remind of the next goal</button>
               <button onClick={() => nudge('idle')} className="min-h-11 rounded-md border border-ink/40 px-3 text-sm font-semibold">Remind of the open step</button>
             </div>
-            <label className="mt-3 grid grid-cols-[7.5rem_1fr] items-center gap-3 text-sm text-ink/70">Send as if today were
+            {new URLSearchParams(location.search).has('demo') && <label className="mt-3 grid grid-cols-[7.5rem_1fr] items-center gap-3 text-sm text-ink/70">Send as if today were
               <input type="month" value={at} onChange={(e) => setAt(e.target.value)} className="min-h-11 min-w-0 rounded-md border border-ink/30 bg-white px-2 text-ink" />
-            </label>
+            </label>}
           </>
         : <p className="mt-2 text-sm text-ink/80">Every step is done: nothing to remind {p.name} of.</p>}
       {error && <p className="mt-3 text-sm font-semibold text-signal-ink" role="alert">The reminder could not be sent. Try again in a minute.</p>}
@@ -204,11 +212,9 @@ export default function Advisor() {
           <h1 className="display text-[2.25rem]">{f.household}</h1>
           <p className="mt-1 text-sm text-ink/70">{f.city}{story.family.kids.length > 0 && `, children ${story.family.kids.map((k) => `${k.name} (${k.age})`).join(' and ')}`}</p>
         </div>
-        <div className="w-40">
-          <p className="flex items-baseline justify-between text-sm"><span className="text-ink/70">Health score</span><span className="display text-[1.75rem] tabular-nums">{after ?? f.score}</span></p>
-          {after ? <><Scale value={after} from={f.score} /><p className="text-xs text-ink/70">{f.score} before, at least {after} with the steps done</p></> : <Scale value={f.score} />}
-        </div>
       </header>
+      {/* the same key figures the client sees on their home, so both look at one set of numbers in the meeting */}
+      <div className="max-w-xl"><KeyFigures data={story} score={after ?? f.score} advisor /></div>
 
       <section className="mt-6" aria-label="What their answers suggest">
         <h2 className="display text-[1.6rem]">Before you meet</h2>
@@ -238,7 +244,7 @@ export default function Advisor() {
             <tr key={m.title}>
               <td className="w-6 py-2.5 align-baseline tabular-nums text-ink/70">{k + 1}</td>
               <td className="py-2.5 pr-3 align-baseline">{m.plain ?? m.title}</td>
-              <td className="whitespace-nowrap py-2.5 pr-3 text-right align-baseline tabular-nums text-ink/70">{m.score_after > m.score_before ? `${m.score_before} to ${m.score_after}` : 'No change'}</td>
+              <td className="whitespace-nowrap py-2.5 pr-3 text-right align-baseline tabular-nums text-ink/70">{m.score_after > m.score_before ? `${m.score_before} to ${m.score_after}` : 'Protection'}</td>
               <td className={`w-12 py-2.5 text-right align-baseline text-sm ${done.has(m.title) ? 'font-semibold text-brass-ink' : 'text-ink/70'}`}>{done.has(m.title) ? 'Done' : 'Open'}</td>
             </tr>
           ))}

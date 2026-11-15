@@ -216,7 +216,7 @@ function Moves({ moves, first, worth }) {
                   <motion.div className="absolute inset-y-0 origin-left rounded-r-[2px]" style={{ left: `calc(${m.score_before}% + 2px)`, width: `calc(${g}% - 2px)`, background: lead ? C.yours : C.own }}
                     initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={tween(n * 0.05, 0.45)} />
                 </div>
-              : !m.impact && <p className="mt-1 text-sm text-ink/70">No change to the score on its own; the plan counts it with your other steps.</p>}
+              : !m.impact && <p className="mt-1 text-sm text-ink/70">Protection: the plan counts it with your other steps.</p>}
             {/* the first step's worth already leads the card: not said twice */}
             {m.impact && !(lead && worth) && <p className="mt-1 text-sm text-ink/75"><span className="font-semibold tabular-nums text-ink">{m.impact.amount}</span> {m.impact.text}</p>}
             {(lead || (m === big && g > 0)) && (
