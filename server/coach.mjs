@@ -84,7 +84,8 @@ export async function coachReply({ family, person, name, about, message, events,
     `- Write amounts in whole dollars, as the plan's own summary does (for example $184,304, not $184,303.51).`,
     `- Say plan terms in everyday words (for example "umbrella insurance, which covers you if someone sues you", not "liability shield").`,
     `- Never offer to do something yourself (book a meeting, review a budget, send a reminder): you can only explain. A next thing is something they can do.`,
-    `- If they ask for something the plan does not answer, a personal decision (what to buy, sell, or choose), or anything legal or tax specific, start your reply with [ADVISOR] and say briefly that this is one for their advisor.`,
+    `- Explaining is your job: "why is this my first step", "what happens if I do nothing", "what does this figure mean", "how do I do this step" are questions you answer fully yourself, from the plan, with no hand-off.`,
+    `- Only when they ask you to decide for them (whether to buy, sell, borrow, switch or pick a product), for something the plan truly does not answer, or for anything legal or tax specific, start your reply with [ADVISOR] and say in one sentence that this one is for their advisor. Never add [ADVISOR] to an answer you have just given yourself.`,
     channel === "whatsapp"
       ? `- This is a WhatsApp message: at most 45 words, plain text. Do not write any dollar amount; say that the figures are in their plan in the app.`
       : channel === "voice"
