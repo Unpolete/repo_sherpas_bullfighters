@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Link, Navigate, useLocation, useParams } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Link, Navigate, useParams } from 'react-router-dom'
 import { useSession } from './shared.jsx'
 import { storyCards } from './wrapped/plan.js'
 import SignIn from './SignIn.jsx'
@@ -10,7 +10,7 @@ import AdvisorChat from './AdvisorChat.jsx'
 import Advisor, { Clients } from './Advisor.jsx'
 import Phone from './Phone.jsx'
 import Voice from './Voice.jsx'
-import { Presentation, FrameBridge, useWide, framed } from './Presentation.jsx'
+import { FrameBridge, useWide } from './Presentation.jsx'
 import { Site, Household } from './Nav.jsx'
 import { usePlan } from './person.js'
 
@@ -25,7 +25,7 @@ function Guard({ advisor, phone, children }) {
 
 // The first screen after signing in for the first time: what is about to happen, before any figure.
 // On a phone it is a full screen before the story; on a desk it is a page of the person's site, and the story then
-// opens in the phone frame.
+// opens as a page of its own.
 function Welcome() {
   const { family, person } = useParams()
   const wide = useWide()
@@ -68,12 +68,9 @@ function Welcome() {
   )
 }
 
-// On a wide screen the story screens open in the phone frame; every other screen is a web page.
-// The frame is drawn again whenever the address changes from outside it (a link on a web page, the back button).
+// Every screen opens as itself, on a computer as on a phone: no phone frame around the story on a wide screen.
+// (Presentation.jsx still holds that frame, unused, in case a demo on a projector wants it back.)
 function Shell() {
-  const wide = useWide()
-  const { pathname } = useLocation()
-  if (framed(wide, pathname)) return <Presentation key={pathname} />
   return (
     <>
       <FrameBridge />

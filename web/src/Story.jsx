@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { motion, AnimatePresence, MotionConfig } from 'motion/react' // eslint-disable-line no-unused-vars -- used as <motion.main>, which this lint setup does not see
 import { useApi, logEvent } from './shared.jsx'
@@ -31,6 +31,39 @@ const Doc = () => <svg {...mark}><path d="M7 3h7l4 4v14H7z" /><path d="M14 3v4h4
 const Wave = () => <svg {...mark}><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2" /></svg>
 const Bubble = () => <svg {...mark}><path d="M4 5h16v11H9l-5 4z" /></svg>
 
+// A card always fits above its buttons, whatever the phone and the browser's bars leave of the screen:
+// laid out at its real height, as designed (charts that can shrink do), and if it still runs past it, scaled down
+// just enough to fit, never below MIN so the text stays readable. Measured again when the card, its answers or the
+// screen change, and shortly after, once fonts and data have arrived. No scrolling: on a phone a vertical swipe on
+// a card opens Go deeper.
+const MIN = 0.6
+function Fit({ children, again }) {
+  const outer = useRef(null), inner = useRef(null)
+  useLayoutEffect(() => {
+    const o = outer.current, n = inner.current
+    const set = (W, H, k) => { n.style.width = `${W / k}px`; n.style.height = `${H / k}px`; n.style.transform = k < 1 ? `scale(${k})` : '' }
+    const measure = () => {
+      const W = o.clientWidth, H = o.clientHeight
+      if (!W || !H) return
+      set(W, H, 1)
+      // scaling widens the lines, so text wraps less, but a chart drawn to the width stays as tall: settle in a few passes
+      let k = 1
+      for (let pass = 0; pass < 8 && k > MIN && n.scrollHeight * k > H + 1; pass++) { k = Math.max(MIN, H / n.scrollHeight); set(W, H, k) }
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(o)
+    const late = [setTimeout(measure, 400), setTimeout(measure, 1200)]
+    document.fonts?.ready.then(measure)
+    return () => { ro.disconnect(); late.forEach(clearTimeout) }
+  }, [again])
+  return (
+    <div ref={outer} className="relative min-h-0 flex-1 overflow-x-visible overflow-y-clip">
+      <div ref={inner} className="flex origin-top-left flex-col pt-9">{children}</div>
+    </div>
+  )
+}
+
 // Part 1: the Wrapped. Tap the right side for the next card, the left side to go back, swipe up for more detail.
 export default function Story() {
   const { family, person } = useParams()
@@ -40,6 +73,7 @@ export default function Story() {
   const [path, setPath] = useState(null)
   const [sheet, setSheet] = useState(false)
   const swiped = useRef(false)
+  const pull = useRef(null) // a pull-down starting on the open sheet
   const navigate = useNavigate()
   // Listen, from Go deeper: the card's own recording plays over the card itself (web/public/audio/<family>/<person>/<card>.mp3,
   // scripts in assets/narration-cards.md). Pause holds it where it is and Play goes on from there; moving to another card or leaving the story ends it.
@@ -115,6 +149,16 @@ export default function Story() {
     setTimeout(() => (swiped.current = false), 300)
     if (deeper) setSheet(info.offset.y < 0)
   }
+  // The open sheet scrolls its detail, so the browser keeps vertical moves that start on it and the pan above never
+  // ends: pulling it down closes it, but only from its top, so a long detail still scrolls back up first.
+  const sheetTouch = {
+    onTouchStart: (e) => { pull.current = { y: e.touches[0].clientY, x: e.touches[0].clientX, top: e.currentTarget.scrollTop <= 0 } },
+    onTouchEnd: (e) => {
+      const p = pull.current, t = e.changedTouches[0]
+      pull.current = null
+      if (p?.top && t.clientY - p.y > 70 && t.clientY - p.y > Math.abs(t.clientX - p.x)) setSheet(false)
+    },
+  }
 
   return (
     <MotionConfig reducedMotion="user">
@@ -132,10 +176,12 @@ export default function Story() {
 
         <AnimatePresence mode="wait">
           <motion.div key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}
-            className="relative flex min-h-0 flex-1 flex-col pt-9">
-            <Card card={card} data={data} family={family} person={person} worry={worry} path={path}
-              onWorry={(o) => { logEvent(family, person, 'worry', o); setWorry(o); go(1) }}
-              onPath={(p) => { logEvent(family, person, 'choice', p); setPath(p.id) }} />
+            className="relative flex min-h-0 flex-1 flex-col">
+            <Fit again={`${i}|${worry.id}|${path}`}>
+              <Card card={card} data={data} family={family} person={person} worry={worry} path={path}
+                onWorry={(o) => { logEvent(family, person, 'worry', o); setWorry(o); go(1) }}
+                onPath={(p) => { logEvent(family, person, 'choice', p); setPath(p.id) }} />
+            </Fit>
           </motion.div>
         </AnimatePresence>
 
@@ -161,7 +207,8 @@ export default function Story() {
         )}
 
         <div className={`relative z-10 mt-5 flex gap-3 empty:hidden ${playing ? 'hidden' : ''}`}>
-          {deeper && <button onClick={() => setSheet(true)} className={`${button} border border-current/40 ${i === cards.length - 1 ? 'flex-none' : ''}`}>Go deeper</button>}
+          {deeper && <button onClick={() => setSheet(true)} aria-label="Go deeper (or swipe up)" className={`${button} gap-2 border border-current/40 ${i === cards.length - 1 ? 'flex-none' : ''}`}>
+            <svg viewBox="0 0 24 24" className="size-4 flex-none" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6 15l6-6 6 6" /></svg>Go deeper</button>}
           {i === cards.length - 1 && <Link to={`/f/${family}/${person}/goals#next`} className={`${button} ${sky.dark ? 'bg-brass text-ink' : 'bg-ink text-mist'}`}>Start with this step</Link>}
         </div>
 
@@ -169,8 +216,8 @@ export default function Story() {
           {sheet && deeper && <>
             <motion.button key="scrim" aria-label="Close the detail" onClick={() => setSheet(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               className="absolute inset-0 z-20 bg-ink/55" />
-            <motion.div key="sheet" role="dialog" aria-label="Detail from your plan" initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'tween', duration: 0.3 }}
-              className="absolute inset-x-0 bottom-0 z-20 max-h-[80%] overflow-y-auto rounded-t-xl bg-white px-6 pb-8 pt-3 text-ink">
+            <motion.div key="sheet" role="dialog" aria-label="Detail from your plan" {...sheetTouch} initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'tween', duration: 0.3 }}
+              className="absolute inset-x-0 bottom-0 z-20 max-h-[80%] touch-pan-y overflow-y-auto overscroll-contain rounded-t-xl bg-white px-6 pb-8 pt-3 text-ink">
               <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-ink/20" aria-hidden />
               {/* the three ways to go deeper, as tabs that open each mode */}
               <nav aria-label="Go deeper" className="grid grid-cols-3 gap-2">
