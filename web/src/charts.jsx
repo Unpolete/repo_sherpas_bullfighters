@@ -15,13 +15,13 @@ export const minus = (v) => `−${usd(v)}` // money going out, with a true minus
 // Colour roles, the same on both card backgrounds. Text never wears a data colour except the shortfall,
 // which always comes with a word ("short", "runs out") so colour is never the only signal.
 // Checked with the dataviz validator and WCAG contrast (ratios against the card background):
-//   dark (#102a2c): mist 13.6, mist/70 text 7.4, brass 6.5, signal 5.7, neutral mark mist/60 5.8 (the cost bars)
-//   light (#f1f3f2): ink 13.6, ink/70 text 5.4, brass-ink 5.2, signal-ink 5.3. Brass as a mark on light is 2.1: use brass-ink.
+//   dark (navy #0b0f2e): white 18.7, white/70 text ~9, lavender 9.5, signal 7.0, neutral mark white/60 ~7 (the cost bars)
+//   light (white): navy 18.7, navy/70 text ~7, brass-ink 5.3, signal-ink 5.9. The lavender as a mark on white is 2.0: use brass-ink.
 // Brass and signal fail the colour-blind check as a pair (deutan ΔE 2.6), so they are never neighbours in one chart
 // without a label and a different shape: left over and short never appear together; "runs out" is a labelled dot on the zero line.
 export const ROLE = {
-  dark: { own: '#f1f3f2', yours: 'var(--color-brass)', short: 'var(--color-signal)', neutral: 'rgb(241 243 242 / .6)', track: 'rgb(241 243 242 / .14)' },
-  light: { own: '#102a2c', yours: 'var(--color-brass-ink)', short: 'var(--color-signal-ink)', neutral: 'rgb(16 42 44 / .5)', track: 'rgb(16 42 44 / .1)' },
+  dark: { own: 'var(--color-mist)', yours: 'var(--color-brass)', short: 'var(--color-signal)', neutral: 'rgb(var(--mist-rgb) / .6)', track: 'rgb(var(--mist-rgb) / .14)' },
+  light: { own: 'var(--color-ink)', yours: 'var(--color-brass-ink)', short: 'var(--color-signal-ink)', neutral: 'rgb(var(--ink-rgb) / .5)', track: 'rgb(var(--ink-rgb) / .1)' },
 }
 
 // Axis and label text: 12px, the current text colour at 70% (7.4:1 on dark, 5.4:1 on light). Gridlines are 1px hairlines.

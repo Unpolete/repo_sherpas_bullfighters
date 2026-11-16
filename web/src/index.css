@@ -1,14 +1,16 @@
 @import "tailwindcss";
 
-/* One palette for the whole app: a deep spruce and a cool light base, brass for the one accent,
-   and a warm red only where the plan shows a gap. Newsreader sets what is said, Public Sans what is read and counted. */
+/* One palette for the whole app, Sherpas' own: their navy (#0b0f2e), their white (#ffffff) and their lavender
+   (#aab6f0) as the one accent, sampled from the banner Sherpas gave for the challenge (assets/banner.png); a warm red
+   only where the plan shows a gap. The token names (ink, mist, brass) are kept so no screen changes its layout.
+   Newsreader sets what is said, Public Sans what is read and counted. */
 @theme {
   --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Newsreader", Georgia, serif;
-  --color-ink: #102a2c;
-  --color-mist: #f1f3f2;
-  --color-brass: #c8a55f;
-  --color-brass-ink: #7d6127; /* brass as text on the light base */
+  --color-ink: #0b0f2e; /* Sherpas navy */
+  --color-mist: #ffffff; /* Sherpas white */
+  --color-brass: #aab6f0; /* Sherpas lavender: 9.5:1 on navy */
+  --color-brass-ink: #5365bb; /* the lavender deepened for text on white (5.3:1); the brand lavender is 2:1 there */
   --color-signal: #e8836a; /* a gap, on the deep base */
   --color-signal-ink: #a9442c; /* a gap, on the light base */
 }
@@ -56,35 +58,37 @@ body {
    (white stock, paper grey, ink) that cast a hard, offset shadow like the pieces on the story cards. No blur,
    no soft elevation, no large radii: paper has a cut edge. */
 @theme {
-  --color-paper: #d4ddd9; /* the story's second paper tone */
-  --color-stock: #fbfcfb; /* white card stock, a shade off pure white so the grain reads */
-  --color-shade: #06191a; /* the story's cut shadow */
+  --color-paper: #dbe0f9; /* the story's second paper tone: white with 42% of the lavender */
+  --color-stock: #ffffff; /* white card stock */
+  --color-shade: #060819; /* the story's cut shadow: the navy, deeper */
 }
+/* the same colours as r g b, for tints written by hand (shadows, stripes, chart tracks) */
+:root { --ink-rgb: 11 15 46; --mist-rgb: 255 255 255; --cast-rgb: 11 15 46; }
 
 /* the grain is printed into the sheet itself, under every piece and every word, so text keeps its full contrast.
    A sticky bar cut from the same sheet (the header, a composer) carries the same grain, so it reads as one paper. */
 .sheet {
   background-color: var(--color-mist);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .06 0 0 0 0 .16 0 0 0 0 .17 0 0 0 .085 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .043 0 0 0 0 .059 0 0 0 0 .18 0 0 0 .085 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 
 /* A cut piece of card stock laid on the sheet. */
 .cut {
   background: var(--color-stock);
-  border: 1px solid rgb(16 42 44 / 0.14);
+  border: 1px solid rgb(var(--ink-rgb) / 0.14);
   border-radius: 2px;
-  box-shadow: 3px 3px 0 rgb(16 42 44 / 0.13);
+  box-shadow: 3px 3px 0 rgb(var(--cast-rgb) / 0.13);
 }
 .cut-ink {
   background: var(--color-ink);
   color: var(--color-mist);
   border-radius: 2px;
-  box-shadow: 3px 3px 0 rgb(16 42 44 / 0.28);
+  box-shadow: 3px 3px 0 rgb(var(--cast-rgb) / 0.28);
 }
 .cut-paper {
   background: var(--color-paper);
   border-radius: 2px;
-  box-shadow: 3px 3px 0 rgb(16 42 44 / 0.16);
+  box-shadow: 3px 3px 0 rgb(var(--cast-rgb) / 0.16);
 }
 /* a piece you can pick up: it lifts a little toward the hand, and presses flat when tapped */
 .lift {
@@ -92,14 +96,14 @@ body {
 }
 .lift:hover {
   transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0 rgb(16 42 44 / 0.18);
+  box-shadow: 4px 4px 0 rgb(var(--cast-rgb) / 0.18);
 }
 .cut-ink.lift:hover {
-  box-shadow: 4px 4px 0 rgb(16 42 44 / 0.34);
+  box-shadow: 4px 4px 0 rgb(var(--cast-rgb) / 0.34);
 }
 .lift:active {
   transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 rgb(16 42 44 / 0.2);
+  box-shadow: 1px 1px 0 rgb(var(--cast-rgb) / 0.2);
 }
 @media (prefers-reduced-motion: reduce) {
   .lift { transition: none; }
@@ -124,11 +128,48 @@ body {
   gap: 0.5rem;
   padding: 0 1.25rem;
   font-weight: 600;
-  border: 1.5px solid rgb(16 42 44 / 0.55);
+  border: 1.5px solid rgb(var(--ink-rgb) / 0.55);
   border-radius: 2px;
   background: transparent;
 }
-.btn-line:hover { background: rgb(16 42 44 / 0.05); }
+.btn-line:hover { background: rgb(var(--ink-rgb) / 0.05); }
 
 /* a ruled line drawn with a pen: slightly heavier than a hairline */
 .rule-ink { border-color: var(--color-ink); border-width: 0 0 1.5px; }
+
+/* ---- Light and dark ----
+   By default every screen looks as designed: the story's deep cards and the site's white sheet. Choosing a mode
+   (the sun / moon button, saved in this browser) turns every surface to it: a deep surface ([data-sky="dark"]) in
+   light mode, or a white one ([data-sky="light"]) in dark mode, swaps its colours; a surface nested in it that
+   already matches the mode keeps the brand's own values. Only colours change, never the layout. */
+html[data-theme="light"] body, html[data-theme="light"] { background: #ffffff; color: #0b0f2e; }
+html[data-theme="light"] [data-sky="dark"] {
+  --color-ink: #ffffff; --color-mist: #0b0f2e;
+  --color-brass: #5365bb; --color-signal: #a9442c;
+  --color-paper: #3b4168; --color-shade: #ccd3f6;
+  --ink-rgb: 255 255 255; --mist-rgb: 11 15 46; --cast-rgb: 170 182 240;
+}
+html[data-theme="dark"] [data-sky="light"] {
+  --color-ink: #ffffff; --color-mist: #0b0f2e; --color-stock: #161b45;
+  --color-paper: #2a3168; --color-shade: #03040f;
+  --color-brass-ink: #aab6f0; --color-signal-ink: #e8836a;
+  --ink-rgb: 255 255 255; --mist-rgb: 11 15 46; --cast-rgb: 0 0 0;
+}
+html[data-theme="light"] [data-sky="dark"] [data-sky="light"],
+html[data-theme="dark"] [data-sky="light"] [data-sky="dark"] {
+  --color-ink: #0b0f2e; --color-mist: #ffffff; --color-stock: #ffffff;
+  --color-brass: #aab6f0; --color-brass-ink: #5365bb; --color-signal: #e8836a; --color-signal-ink: #a9442c;
+  --color-paper: #dbe0f9; --color-shade: #060819;
+  --ink-rgb: 11 15 46; --mist-rgb: 255 255 255; --cast-rgb: 11 15 46;
+}
+html[data-theme="dark"] [data-sky="light"] .bg-white { background-color: var(--color-stock); }
+/* fields on a deep surface turned light: white with a navy line, not navy boxes */
+html[data-theme="light"] [data-sky="dark"] input {
+  background-color: #ffffff; color: #0b0f2e; border-color: rgb(11 15 46 / 0.35);
+}
+html[data-theme="light"] [data-sky="dark"] input::placeholder { color: rgb(11 15 46 / 0.55); }
+/* the site's navy piece (the one thing to do) stays a navy piece in dark mode, a step lighter than the sheet */
+html[data-theme="dark"] [data-sky="light"] .cut-ink {
+  --color-ink: #0b0f2e; --color-mist: #ffffff; --color-brass-ink: #aab6f0; --ink-rgb: 11 15 46; --mist-rgb: 255 255 255;
+  background: #2e3459; color: #ffffff;
+}

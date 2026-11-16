@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { useApi, Scale, useSession, scoreNow, userOf, DEMO_CODE, ADVISOR_USER } from './shared.jsx'
+import { useApi, Scale, useSession, scoreNow, userOf, DEMO_CODE, ADVISOR_USER, ThemeToggle } from './shared.jsx'
 import { KeyFigures } from './KeyFigures.jsx'
 import { usd } from './charts.jsx'
 import { pathsFor } from './wrapped/plan.js'
@@ -103,11 +103,11 @@ export function Clients() {
     })).then((x) => setRows(x.sort((a, b) => b.risk - a.risk || a.need.rank - b.need.rank || a.score - b.score))).catch(() => setRows([]))
   }, [families])
   return (
-    <main className="min-h-dvh bg-mist text-ink">
+    <main data-sky="light" className="min-h-dvh bg-mist text-ink">
       <div className="mx-auto max-w-2xl px-5 pb-12 pt-6">
         <div className="flex items-center justify-between gap-4">
           <p className="text-sm font-semibold">Sherpas · Advisor</p>
-          <button onClick={() => { signOut(); go('/') }} className="min-h-11 text-sm underline decoration-ink/40 underline-offset-4">Sign out</button>
+          <span className="flex items-center gap-2"><ThemeToggle /><button onClick={() => { signOut(); go('/') }} className="min-h-11 text-sm underline decoration-ink/40 underline-offset-4">Sign out</button></span>
         </div>
         <h1 className="display mt-6 text-[2.6rem]">Your clients</h1>
         <p className="mt-2 text-ink/75">Signed in as {ADVISOR_USER}. Money at risk comes first, then what needs you before the next meeting.</p>
@@ -252,9 +252,9 @@ export default function Advisor() {
   const after = score !== f.score ? score : null
   const act = async (key, body, path) => { setBusy(key); await post(body, path); setBusy(null); setTick((t) => t + 1) }
   return (
-    <main className="min-h-dvh bg-mist text-ink">
+    <main data-sky="light" className="min-h-dvh bg-mist text-ink">
       <div className="mx-auto max-w-4xl px-5 pb-12 pt-8">
-      <Link to="/advisor" className="-mt-2 mb-3 inline-flex min-h-11 items-center text-sm underline decoration-ink/40 underline-offset-4">Clients</Link>
+      <div className="-mt-2 mb-3 flex items-center justify-between"><Link to="/advisor" className="inline-flex min-h-11 items-center text-sm underline decoration-ink/40 underline-offset-4">Clients</Link><ThemeToggle className="-mr-3" /></div>
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-ink pb-4">
         <div>
           <h1 className="display text-[2.25rem]">{f.household}</h1>

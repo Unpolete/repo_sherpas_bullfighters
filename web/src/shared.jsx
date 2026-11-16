@@ -1,6 +1,32 @@
 // Shared by every screen: API access, event logging, the score count-up and the score scale.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { animate, motion, useReducedMotion } from 'motion/react' // eslint-disable-line no-unused-vars -- motion is used as <motion.div>, which this lint setup does not see
+
+// Light or dark, chosen with the sun / moon button and kept in this browser. With no choice every screen looks as
+// designed (deep story cards, white site); a choice turns every surface to it (see "Light and dark" in index.css).
+const THEME = 'yfs.theme'
+export const savedTheme = () => { try { const t = localStorage.getItem(THEME); return t === 'light' || t === 'dark' ? t : null } catch { return null } }
+export const applyTheme = (t) => { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme }
+// The button offers the other mode from the one this screen shows now: the choice, or the surface's own design.
+export function ThemeToggle({ className = '' }) {
+  const ref = useRef(null)
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || null)
+  const [own, setOwn] = useState('dark')
+  // after every render on purpose: the surface under the button (a story card) changes; it only sets state when it differs
+  useLayoutEffect(() => { const s = ref.current?.closest('[data-sky]')?.dataset.sky === 'light' ? 'light' : 'dark'; if (s !== own) setOwn(s) }) // eslint-disable-line react-hooks/exhaustive-deps
+  const shown = theme ?? own, next = shown === 'dark' ? 'light' : 'dark'
+  const pick = () => { applyTheme(next); try { localStorage.setItem(THEME, next) } catch { /* storage blocked: it lasts until a reload */ } setTheme(next) }
+  return (
+    <button ref={ref} type="button" onClick={pick} aria-label={next === 'light' ? 'Switch to light mode' : 'Switch to dark mode'} title={next === 'light' ? 'Light mode' : 'Dark mode'}
+      className={`relative z-10 flex size-11 flex-none items-center justify-center rounded-full ${className}`}>
+      <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        {next === 'light'
+          ? <><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" /></>
+          : <path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6Z" />}
+      </svg>
+    </button>
+  )
+}
 
 // A null path fetches nothing. A response that arrives after the path changed is dropped,
 // so a slow earlier request can never overwrite the data of the current one.

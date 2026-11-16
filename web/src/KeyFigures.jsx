@@ -57,8 +57,8 @@ export function KeyFigures({ data, score, advisor = false }) {
     moved && { key: 'score', ...scoreCell },
     worth && { key: 'worth', label: "What's yours", value: usd(worth.net_worth), note: `Today: own ${usd(worth.assets)}, owe ${usd(worth.debts)}`,
       // what they own, as one strip of cut paper: the owed part hatched, as on the story's first card, then what's yours in brass
-      children: worth.net_worth > 0 && worth.debts > 0 && <div className="flex h-3 shadow-[2px_2px_0_rgb(16_42_44/.2)]" aria-hidden>
-        <span className="border border-ink/70" style={{ width: `${(worth.debts / worth.assets) * 100}%`, background: 'repeating-linear-gradient(45deg, var(--color-stock) 0 2px, rgb(16 42 44 / .55) 2px 3.5px)' }} />
+      children: worth.net_worth > 0 && worth.debts > 0 && <div className="flex h-3 shadow-[2px_2px_0_rgb(var(--cast-rgb)/.2)]" aria-hidden>
+        <span className="border border-ink/70" style={{ width: `${(worth.debts / worth.assets) * 100}%`, background: 'repeating-linear-gradient(45deg, var(--color-stock) 0 2px, rgb(var(--ink-rgb) / .55) 2px 3.5px)' }} />
         <span className="flex-1" style={{ background: C.yours }} />
       </div> },
     money && { key: 'money', label: short ? 'Short each year' : 'Left over each year', value: short ? minus(-money.left) : usd(money.left),

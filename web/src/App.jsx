@@ -48,11 +48,11 @@ function Welcome() {
       </Site>
     )
   }
-  if (!data?.person) return <main className="min-h-dvh bg-ink" />
+  if (!data?.person) return <main data-sky="dark" className="min-h-dvh bg-ink" />
   const partner = data.partners?.[0]
   const f = data.family
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col bg-ink px-6 pb-8 pt-12 text-mist">
+    <main data-sky="dark" className="mx-auto flex min-h-dvh max-w-md flex-col bg-ink px-6 pb-8 pt-12 text-mist">
       <p className="text-sm font-semibold text-brass">Sherpas Wealth</p>
       {/* who the plan is for, from the story: names and city, no figures */}
       <p className="mt-6 border-t border-mist/20 pt-4 leading-relaxed text-mist/80">

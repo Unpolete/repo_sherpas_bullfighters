@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { motion, AnimatePresence, MotionConfig } from 'motion/react' // eslint-disable-line no-unused-vars -- used as <motion.div>, which this lint setup does not see
-import { useApi, useSession, DEMO_CODE, ADVISOR_USER, userOf, lastName } from './shared.jsx'
+import { useApi, useSession, DEMO_CODE, ADVISOR_USER, userOf, lastName, ThemeToggle } from './shared.jsx'
 
 const field = 'mt-1.5 min-h-12 w-full rounded-md border border-mist/35 bg-mist px-4 text-ink placeholder:text-ink/55'
 
@@ -20,7 +20,7 @@ export default function SignIn() {
   const [error, setError] = useState(null)
   const [sheet, setSheet] = useState(false)
   const [busy, setBusy] = useState(false)
-  if (!families) return <main className="min-h-dvh bg-ink" />
+  if (!families) return <main data-sky="dark" className="min-h-dvh bg-ink" />
 
   const accounts = families.flatMap((f) => f.people.map((p) => ({ f, p, user: userOf(f.id, p.id) })))
   const pickRole = (r) => { setRole(r); setError(null); setUser(r === 'advisor' ? ADVISOR_USER : '') }
@@ -46,8 +46,11 @@ export default function SignIn() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <main className="relative mx-auto flex min-h-dvh max-w-md flex-col bg-ink px-6 pb-8 pt-12 text-mist">
-        <p className="text-sm font-semibold text-brass">Sherpas Wealth</p>
+      <main data-sky="dark" className="relative mx-auto flex min-h-dvh max-w-md flex-col bg-ink px-6 pb-8 pt-12 text-mist">
+        <div className="-mt-3 flex items-center justify-between gap-4">
+          <p className="text-sm font-semibold text-brass">Sherpas Wealth</p>
+          <ThemeToggle className="-mr-3" />
+        </div>
         <h1 className="display mt-3 text-[2.9rem]">Your Financial Story</h1>
         <p className="mt-3 max-w-[30ch] leading-relaxed text-mist/80">Your financial plan as a short story, with your next step and your advisor close by.</p>
 

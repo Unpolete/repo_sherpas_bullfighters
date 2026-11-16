@@ -1,12 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { motion, AnimatePresence, MotionConfig } from 'motion/react' // eslint-disable-line no-unused-vars -- used as <motion.main>, which this lint setup does not see
-import { useApi, logEvent } from './shared.jsx'
+import { useApi, logEvent, ThemeToggle } from './shared.jsx'
 import { tellFrame } from './Presentation.jsx'
 import { Worth, Money, Worry, How, Years, Tension, Step, Gain, Couple, End } from './wrapped/cards.jsx'
 import { usd, storyCards } from './wrapped/plan.js'
 
-const INK = '#102a2c', MIST = '#f1f3f2'
+const INK = 'var(--color-ink)', MIST = 'var(--color-mist)' // Sherpas navy and white, through the theme tokens
 // Two settings, not one colour per card: the deep base while the story is about where you stand,
 // the light base once it turns to what you do about it. The cards themselves are in wrapped/cards.jsx.
 const DARK = { bg: INK, fg: MIST, dark: true }, LIGHT = { bg: MIST, fg: INK, dark: false }
@@ -168,6 +168,7 @@ export default function Story() {
           <div className="flex flex-1 gap-1.5" role="progressbar" aria-valuemin={1} aria-valuemax={cards.length} aria-valuenow={i + 1} aria-label="Story progress">
             {cards.map((_, k) => <div key={k} className={`h-0.5 flex-1 bg-current ${k <= i ? '' : 'opacity-25'}`} />)}
           </div>
+          <ThemeToggle className="-my-4" />
           {/* out of the story, back to the person's plan */}
           <Link to={`/f/${family}/${person}`} aria-label="Close the story and go to your plan" className="-mr-3 -my-4 flex size-11 flex-none items-center justify-center">
             <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg>
@@ -215,8 +216,8 @@ export default function Story() {
         <AnimatePresence>
           {sheet && deeper && <>
             <motion.button key="scrim" aria-label="Close the detail" onClick={() => setSheet(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              className="absolute inset-0 z-20 bg-ink/55" />
-            <motion.div key="sheet" role="dialog" aria-label="Detail from your plan" {...sheetTouch} initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'tween', duration: 0.3 }}
+              className="absolute inset-0 z-20 bg-[rgb(11_15_46/.55)]" />
+            <motion.div key="sheet" data-sky="light" role="dialog" aria-label="Detail from your plan" {...sheetTouch} initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'tween', duration: 0.3 }}
               className="absolute inset-x-0 bottom-0 z-20 max-h-[80%] touch-pan-y overflow-y-auto overscroll-contain rounded-t-xl bg-white px-6 pb-8 pt-3 text-ink">
               <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-ink/20" aria-hidden />
               {/* the three ways to go deeper, as tabs that open each mode */}

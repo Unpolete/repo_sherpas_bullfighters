@@ -4,7 +4,8 @@ import { motion, useReducedMotion } from 'motion/react' // eslint-disable-line n
 
 import { usd, minus, ROLE, NUM, useTween } from '../charts.jsx'
 
-const MIST = '#f1f3f2', PAPER = '#d4ddd9', INK = '#102a2c', SHADE = '#06191a'
+// the brand's colours through the theme tokens, so the drawings follow light and dark
+const MIST = 'var(--color-mist)', PAPER = 'var(--color-paper)', INK = 'var(--color-ink)', SHADE = 'var(--color-shade)'
 
 // Labels beside a column want to sit at the middle of their piece; push them apart so none overlap, inside [min, max].
 function spread(items, gap, min, max) {

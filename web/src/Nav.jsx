@@ -3,7 +3,7 @@
 // phone-style experience of its own.
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useNavigate, useParams } from 'react-router-dom'
-import { useSession, userOf } from './shared.jsx'
+import { useSession, userOf, ThemeToggle } from './shared.jsx'
 import { answerCount, answersSeen } from './person.js'
 
 // Marks, not icons: each place is a small cut-paper piece in the story's own vocabulary (the house, the stack of
@@ -55,7 +55,7 @@ export function GoalPieces({ kind, dark = false }) {
   const paths = GOAL[kind] ?? ['M4 4h14v14H4Z']
   const face = kind === 'retire' ? 'var(--color-brass)' : dark ? 'var(--color-mist)' : 'var(--color-stock)'
   return <>
-    {paths.map((d, k) => <path key={`s${k}`} d={d} fill={dark ? 'var(--color-shade)' : 'rgb(16 42 44 / .22)'} transform="translate(1.4 1.4)" fillRule="evenodd" />)}
+    {paths.map((d, k) => <path key={`s${k}`} d={d} fill={dark ? 'var(--color-shade)' : 'rgb(var(--cast-rgb) / .22)'} transform="translate(1.4 1.4)" fillRule="evenodd" />)}
     {paths.map((d, k) => <path key={k} d={d} fill={face} stroke={dark ? 'none' : 'var(--color-ink)'} strokeWidth="1.3" strokeLinejoin="round" fillRule="evenodd" />)}
   </>
 }
@@ -77,8 +77,8 @@ export function Household({ family, me, className = '' }) {
         const shape = `M${cx - bw} ${base} V${top + bw} A${bw} ${bw} 0 0 1 ${cx + bw} ${top + bw} V${base} Z`
         return (
           <g key={p.name}>
-            <path d={shape} fill="rgb(16 42 44 / .22)" transform="translate(1.6 1.6)" />
-            <circle cx={cx + 1.6} cy={top - r - 1.4} r={r} fill="rgb(16 42 44 / .22)" />
+            <path d={shape} fill="rgb(var(--cast-rgb) / .22)" transform="translate(1.6 1.6)" />
+            <circle cx={cx + 1.6} cy={top - r - 1.4} r={r} fill="rgb(var(--cast-rgb) / .22)" />
             <path d={shape} fill={you ? 'var(--color-brass)' : 'var(--color-paper)'} stroke="var(--color-ink)" strokeWidth={you ? 0 : 1} />
             <circle cx={cx} cy={top - r - 3} r={r} fill={you ? 'var(--color-brass)' : 'var(--color-paper)'} stroke="var(--color-ink)" strokeWidth={you ? 0 : 1} />
             <text x={cx} y={base + 16} textAnchor="middle" fontSize="12" fill="var(--color-ink)" fillOpacity={you ? 1 : 0.78} fontWeight={you ? 600 : 400}>{p.name}</text>
@@ -158,7 +158,7 @@ export function Site({ data, events, children }) {
               ))}
             </ul>
           </nav>
-          <div className="ml-auto lg:ml-2">{data?.person && <Me family={family} person={person} name={data.person.name} />}</div>
+          <div className="ml-auto flex items-center gap-1 lg:ml-2"><ThemeToggle />{data?.person && <Me family={family} person={person} name={data.person.name} />}</div>
         </div>
       </header>
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence, MotionConfig, useReducedMotion } from 'motion/react' // eslint-disable-line no-unused-vars -- used as <motion.div>, which this lint setup does not see
-import { useApi, logEvent } from './shared.jsx'
+import { useApi, logEvent, ThemeToggle } from './shared.jsx'
 import { usd } from './wrapped/plan.js'
 
 // What the Coach is first asked to say aloud, by the card the person swiped up on.
@@ -38,10 +38,10 @@ function Backdrop({ family }) {
         ? <img src={photos[src]} alt="" onError={() => setSrc((n) => n + 1)} className="h-full w-full object-cover" />
         : (
           <svg viewBox="0 0 375 812" preserveAspectRatio="xMidYMid slice" className="h-full w-full">
-            <rect width="375" height="812" fill="#102a2c" />
-            <path d="M0 520 C90 470 170 500 240 470 S340 430 375 450 V812 H0Z" fill="#1d3b3d" />
-            <path d="M0 600 C110 560 200 610 290 570 S360 548 375 556 V812 H0Z" fill="#d4ddd9" opacity=".18" />
-            <path d="M0 680 C120 650 230 700 375 660 V812 H0Z" fill="#06191a" />
+            <rect width="375" height="812" fill="var(--color-ink)" />
+            <path d="M0 520 C90 470 170 500 240 470 S340 430 375 450 V812 H0Z" style={{ fill: 'color-mix(in srgb, var(--color-ink) 88%, var(--color-brass))' }} />
+            <path d="M0 600 C110 560 200 610 290 570 S360 548 375 556 V812 H0Z" fill="var(--color-paper)" opacity=".18" />
+            <path d="M0 680 C120 650 230 700 375 660 V812 H0Z" fill="var(--color-shade)" />
           </svg>
         )}
       {/* the scrim keeps every caption at 4.5:1 or better over any photo */}
@@ -207,10 +207,11 @@ export default function Voice() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <main className="relative mx-auto flex h-dvh max-w-md flex-col overflow-hidden px-6 pb-6 pt-5 text-mist">
+      <main data-sky="dark" className="relative mx-auto flex h-dvh max-w-md flex-col overflow-hidden px-6 pb-6 pt-5 text-mist">
         <Backdrop family={family} />
         <header className="relative flex items-center justify-between gap-4">
           <Link to={`/f/${family}/${person}`} className="inline-flex min-h-11 items-center text-sm underline decoration-mist/50 underline-offset-4">Back to your plan</Link>
+          <ThemeToggle className="ml-auto" />
           {state !== 'idle' && <button onClick={stop} className="min-h-11 rounded-md border border-mist/50 px-4 text-sm font-semibold">Stop</button>}
         </header>
 

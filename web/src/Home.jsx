@@ -20,7 +20,7 @@ function Deck({ n }) {
       {Array.from({ length: k }, (_, i) => {
         const t = k - 1 - i, x = 2 + t * 4.6, rot = t * 2.2
         return <g key={i} transform={`rotate(${rot} ${x + 20} 90)`}>
-          <rect x={x + 1.6} y={8 + 1.6} width="44" height="76" fill="rgb(16 42 44 / .2)" />
+          <rect x={x + 1.6} y={8 + 1.6} width="44" height="76" fill="rgb(var(--cast-rgb) / .2)" />
           <rect x={x} y="8" width="44" height="76" fill={t === 0 ? 'var(--color-ink)' : t % 2 ? 'var(--color-paper)' : 'var(--color-stock)'} stroke="var(--color-ink)" strokeWidth={t === 0 ? 0 : 1} />
         </g>
       })}
@@ -40,7 +40,7 @@ function Stairs({ moves, did, goal }) {
       {Array.from({ length: moves }, (_, i) => {
         const h = 18 + i * 16, x = 2 + i * (w + 2)
         return <g key={i}>
-          <rect x={x + 1.6} y={80 - h + 1.6} width={w} height={h} fill="rgb(16 42 44 / .2)" />
+          <rect x={x + 1.6} y={80 - h + 1.6} width={w} height={h} fill="rgb(var(--cast-rgb) / .2)" />
           <rect x={x} y={80 - h} width={w} height={h} fill={i < did ? 'var(--color-brass)' : 'var(--color-stock)'} stroke="var(--color-ink)" strokeWidth={i < did ? 0 : 1} />
         </g>
       })}
@@ -58,15 +58,15 @@ function Talk({ who, waiting = 0 }) {
     <svg viewBox="0 0 92 64" className="h-12 w-[69px] flex-none overflow-visible sm:h-16 sm:w-[92px]" aria-hidden>
       {who === 'coach'
         ? <>
-            <path d="M4 6h66v36H34l-12 12V42H4Z" fill="rgb(16 42 44 / .2)" transform="translate(1.6 1.6)" />
+            <path d="M4 6h66v36H34l-12 12V42H4Z" fill="rgb(var(--cast-rgb) / .2)" transform="translate(1.6 1.6)" />
             <path d="M4 6h66v36H34l-12 12V42H4Z" fill="var(--color-stock)" stroke="var(--color-ink)" strokeWidth="1.2" strokeLinejoin="round" />
             <rect x="13" y="15" width="46" height="3" fill="var(--color-ink)" /><rect x="13" y="22" width="38" height="3" fill="var(--color-ink)" opacity=".55" /><rect x="13" y="29" width="42" height="3" fill="var(--color-ink)" opacity=".55" />
           </>
         : <>
-            <path d="M8 62V49a12 12 0 0 1 24 0v13Z" fill="rgb(16 42 44 / .2)" transform="translate(1.6 1.6)" />
+            <path d="M8 62V49a12 12 0 0 1 24 0v13Z" fill="rgb(var(--cast-rgb) / .2)" transform="translate(1.6 1.6)" />
             <path d="M8 62V49a12 12 0 0 1 24 0v13Z" fill="var(--color-ink)" />
-            <circle cx="21.6" cy="28.6" r="7.5" fill="rgb(16 42 44 / .2)" /><circle cx="20" cy="27" r="7.5" fill="var(--color-ink)" />
-            {!waiting && <path d="M40 4h48v28H56l-9 9v-9h-7Z" fill="rgb(16 42 44 / .2)" transform="translate(1.6 1.6)" />}
+            <circle cx="21.6" cy="28.6" r="7.5" fill="rgb(var(--cast-rgb) / .2)" /><circle cx="20" cy="27" r="7.5" fill="var(--color-ink)" />
+            {!waiting && <path d="M40 4h48v28H56l-9 9v-9h-7Z" fill="rgb(var(--cast-rgb) / .2)" transform="translate(1.6 1.6)" />}
             <path d="M40 4h48v28H56l-9 9v-9h-7Z" fill={waiting ? 'none' : 'var(--color-stock)'} stroke="var(--color-ink)" strokeWidth="1.2" strokeDasharray={waiting ? '3 3' : undefined} strokeLinejoin="round" />
             {waiting ? <circle cx="64" cy="18" r="3" fill="var(--color-brass-ink)" /> : <><rect x="48" y="12" width="32" height="3" fill="var(--color-ink)" /><rect x="48" y="19" width="24" height="3" fill="var(--color-ink)" opacity=".55" /></>}
           </>}

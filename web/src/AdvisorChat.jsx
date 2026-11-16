@@ -91,10 +91,10 @@ export default function AdvisorChat() {
           <div className="cut grid grid-cols-[auto_1fr] items-center gap-x-4 p-4 text-[0.9375rem] leading-relaxed lg:block lg:p-6">
             {/* the advisor as a person, with the slip that waits for them or has been answered */}
             <svg viewBox="0 0 120 64" className="row-span-2 h-12 w-[90px] overflow-visible lg:h-16 lg:w-[120px]" aria-hidden>
-              <path d="M8 62V47a13 13 0 0 1 26 0v15Z" fill="rgb(16 42 44 / .2)" transform="translate(1.6 1.6)" />
+              <path d="M8 62V47a13 13 0 0 1 26 0v15Z" fill="rgb(var(--cast-rgb) / .2)" transform="translate(1.6 1.6)" />
               <path d="M8 62V47a13 13 0 0 1 26 0v15Z" fill="var(--color-ink)" />
-              <circle cx="22.6" cy="25.6" r="8" fill="rgb(16 42 44 / .2)" /><circle cx="21" cy="24" r="8" fill="var(--color-ink)" />
-              {!waiting && <path d="M44 6h72v30H64l-10 9v-9H44Z" fill="rgb(16 42 44 / .2)" transform="translate(1.6 1.6)" />}
+              <circle cx="22.6" cy="25.6" r="8" fill="rgb(var(--cast-rgb) / .2)" /><circle cx="21" cy="24" r="8" fill="var(--color-ink)" />
+              {!waiting && <path d="M44 6h72v30H64l-10 9v-9H44Z" fill="rgb(var(--cast-rgb) / .2)" transform="translate(1.6 1.6)" />}
               <path d="M44 6h72v30H64l-10 9v-9H44Z" fill={waiting ? 'none' : 'var(--color-stock)'} stroke="var(--color-ink)" strokeWidth="1.2" strokeDasharray={waiting ? '3 3' : undefined} strokeLinejoin="round" />
               {waiting ? <circle cx="80" cy="21" r="3.5" fill="var(--color-brass-ink)" /> : <><rect x="53" y="14" width="50" height="3" fill="var(--color-ink)" /><rect x="53" y="22" width="36" height="3" fill="var(--color-ink)" opacity=".55" /></>}
             </svg>

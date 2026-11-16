@@ -28,7 +28,7 @@ const quiet = 'inline-flex min-h-11 items-center text-left font-semibold underli
 
 // A step done is a brass piece with the check cut into it; a step to come is an empty outline.
 const DonePiece = ({ className = 'size-6' }) => (
-  <span className={`relative flex flex-none items-center justify-center bg-brass text-ink shadow-[2px_2px_0_rgb(16_42_44/.25)] ${className}`}>
+  <span className={`relative flex flex-none items-center justify-center bg-brass text-ink shadow-[2px_2px_0_rgb(var(--cast-rgb)/.25)] ${className}`}>
     <Check ring={false} className="size-[80%]" />
   </span>
 )
@@ -41,7 +41,7 @@ function Stairs({ total, did }) {
       {Array.from({ length: total }, (_, i) => {
         const h = 22 + i * 14, x = i * (w + 3)
         return <g key={i}>
-          <rect x={x + 2} y={H - h + 2} width={w} height={h} fill="rgb(16 42 44 / .2)" />
+          <rect x={x + 2} y={H - h + 2} width={w} height={h} fill="rgb(var(--cast-rgb) / .2)" />
           <rect x={x} y={H - h} width={w} height={h} fill={i < did ? 'var(--color-brass)' : 'var(--color-stock)'} stroke="var(--color-ink)"
             strokeWidth={i < did ? 0 : i === did ? 1.6 : 1} strokeDasharray={i > did ? '3 3' : undefined} />
         </g>

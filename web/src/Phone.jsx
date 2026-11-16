@@ -34,7 +34,7 @@ export default function Phone() {
 
   if (!data?.thread) return null
   return (
-    <main className="mx-auto flex h-dvh max-w-md flex-col bg-[#e6e9e7] text-ink">
+    <main className="mx-auto flex h-dvh max-w-md flex-col bg-[#f1f3fd] text-ink">
       <header className="flex items-center gap-3 bg-ink px-5 py-3.5 text-mist">
         <span className="display flex size-10 flex-none items-center justify-center rounded-full bg-brass text-xl text-ink" aria-hidden>Y</span>
         <div className="min-w-0 flex-1">
@@ -49,7 +49,7 @@ export default function Phone() {
       <ul className="flex-1 space-y-2 overflow-y-auto px-4 py-4" aria-live="polite">
         {data.thread.length === 0 && <li className="mx-auto mt-10 max-w-64 text-center text-sm text-ink/70">No messages yet. A reminder sent from the advisor view appears here.</li>}
         {data.thread.map((m, k) => (
-          <li key={k} className={`max-w-[85%] rounded-xl px-3.5 py-2.5 leading-relaxed ${m.me ? 'ml-auto rounded-br-sm bg-[#d3e3dc]' : 'rounded-bl-sm bg-white'}`}>
+          <li key={k} className={`max-w-[85%] rounded-xl px-3.5 py-2.5 leading-relaxed ${m.me ? 'ml-auto rounded-br-sm bg-[#e1e5fa]' : 'rounded-bl-sm bg-white'}`}>
             <Text text={m.text} />
           </li>
         ))}
