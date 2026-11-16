@@ -46,16 +46,34 @@ function Fit({ children, again }) {
       const W = o.clientWidth, H = o.clientHeight
       if (!W || !H) return
       set(W, H, 1)
+      // How far the card runs past its space: past its foot, or inside it, where a part squeezed by the others
+      // (a min-h-0 column) spills over the next piece, which does not show at the foot (the couple card, on a short
+      // window). Measured at the layout size, before the scale.
+      const over = () => {
+        let d = n.scrollHeight - n.clientHeight
+        for (const el of n.querySelectorAll('*')) {
+          if (!(el instanceof HTMLElement) || !el.clientHeight) continue
+          const spill = el.scrollHeight - el.clientHeight
+          // a few pixels are drawn past their row on purpose (the zero tick under the money bars): only a real spill counts
+          if (spill > d && spill > 6 && getComputedStyle(el).overflowY === 'visible') d = spill
+        }
+        return d
+      }
       // scaling widens the lines, so text wraps less, but a chart drawn to the width stays as tall: settle in a few passes
       let k = 1
-      for (let pass = 0; pass < 8 && k > MIN && n.scrollHeight * k > H + 1; pass++) { k = Math.max(MIN, H / n.scrollHeight); set(W, H, k) }
+      for (let pass = 0, d = over(); pass < 8 && k > MIN && d > 1; pass++, d = over()) { k = Math.max(MIN, H / (H / k + d)); set(W, H, k) }
     }
+    let frame = 0
+    const soon = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(measure) }
     measure()
-    const ro = new ResizeObserver(measure)
+    const ro = new ResizeObserver(soon)
     ro.observe(o)
+    // the card's own content can change after it is shown (the couple card's answers arrive from the server)
+    const mo = new MutationObserver(soon)
+    mo.observe(n, { childList: true, subtree: true, characterData: true })
     const late = [setTimeout(measure, 400), setTimeout(measure, 1200)]
     document.fonts?.ready.then(measure)
-    return () => { ro.disconnect(); late.forEach(clearTimeout) }
+    return () => { ro.disconnect(); mo.disconnect(); cancelAnimationFrame(frame); late.forEach(clearTimeout) }
   }, [again])
   return (
     <div ref={outer} className="relative min-h-0 flex-1 overflow-x-visible overflow-y-clip">
