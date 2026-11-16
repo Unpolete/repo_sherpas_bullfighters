@@ -2,7 +2,7 @@
   "name": "your-financial-story",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.5" },
+  "engines": { "node": ">=22.13" },
   "scripts": {
     "stories": "node scripts/build-stories.mjs",
     "server": "node server/index.mjs",

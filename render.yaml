@@ -18,7 +18,7 @@ services:
     healthCheckPath: /api/families
     envVars:
       - key: NODE_VERSION
-        value: "22.12.0"
+        value: "22.20.0" # node:sqlite works without flags from 22.13; 22.12 cannot start the server
       - key: GOOGLE_API_KEY # optional: your own Gemini key for the Coach; set in Render, never in the repo
         sync: false
       - key: GOOGLE_MODEL
