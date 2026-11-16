@@ -98,7 +98,10 @@ function serveWeb(path, res) {
   let file = new URL("." + path, dist);
   if (!file.pathname.startsWith(dist.pathname) || !existsSync(file) || path.endsWith("/")) file = new URL("index.html", dist);
   if (!existsSync(file)) return send(res, 404, { error: "web not built: run npm run build" });
-  res.writeHead(200, { "content-type": MIME[extname(file.pathname)] || "application/octet-stream" });
+  // The page is asked for again on every visit, so a new deploy shows at once; the built files carry a hash of their
+  // content in their name (assets/index-<hash>.js), so they can be kept for good; the rest (audio, images) for a day.
+  const cache = file.pathname.endsWith(".html") ? "no-cache" : /\/assets\/[^/]+-[\w-]{8,}\.\w+$/.test(file.pathname) ? "public, max-age=31536000, immutable" : "public, max-age=86400";
+  res.writeHead(200, { "content-type": MIME[extname(file.pathname)] || "application/octet-stream", "cache-control": cache });
   res.end(readFileSync(file));
 }
 
@@ -123,6 +126,8 @@ export const server = createServer(async (req, res) => {
       // report: whether the plan's full PDF is in cases/, for the "full plan" tab
       return send(res, 200, { family: { ...family, report: existsSync(new URL(`cases/${b}/report.pdf`, ROOT)) }, person, partners: people.filter((p) => p.id !== c).map((p) => p.name) });
     }
+    // GET /api/version -> the commit this deploy runs (Render sets RENDER_GIT_COMMIT), to check a push went live
+    if (a === "version" && req.method === "GET") return send(res, 200, { commit: process.env.RENDER_GIT_COMMIT ?? null, branch: process.env.RENDER_GIT_BRANCH ?? null });
     // GET /api/report/:family -> the plan's full PDF report, shown in the browser's own viewer
     if (a === "report" && req.method === "GET" && ID.test(b) && story(b)) {
       const f = new URL(`cases/${b}/report.pdf`, ROOT);
