@@ -101,15 +101,25 @@ export async function coachReply({ family, person, name, about, message, events,
   const ai = llm();
   if (!ai) throw new Error("no AI key in .env");
   const call = () => fetch(ai.url, {
-    signal: AbortSignal.timeout(30_000), // a busy model must not leave the chat hanging
+    signal: AbortSignal.timeout(15_000), // an answer takes about 2 s; a stuck one is dropped and tried again
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${ai.key}` },
     body: JSON.stringify({ model: process.env.COACH_MODEL || ai.model, messages: [{ role: "system", content: system }, ...history, { role: "user", content: message }] }),
   });
-  let r = await call();
-  // a model that is busy for a moment (429, 5xx) gets one more try, a second later
-  if (r.status === 429 || r.status >= 500) { await new Promise((ok) => setTimeout(ok, 1200)); r = await call(); }
-  if (!r.ok) throw new Error(`proxy ${r.status}`);
+  // A model that is busy for a moment (429, 5xx, or no answer in time) gets up to two more tries, 1 s and then 3 s later.
+  let r;
+  for (let i = 0; ; i++) {
+    try {
+      r = await call();
+      if (r.ok || (r.status !== 429 && r.status < 500) || i === 2) break;
+      console.warn(`coach: ${ai.name} answered ${r.status}, trying again`);
+    } catch (err) {
+      if (i === 2 || err.name !== "TimeoutError") throw err;
+      console.warn(`coach: ${ai.name} did not answer in time, trying again`);
+    }
+    await new Promise((ok) => setTimeout(ok, [1000, 3000][i]));
+  }
+  if (!r.ok) throw new Error(`${ai.name} ${r.status}`);
   let reply = ((await r.json()).choices?.[0]?.message?.content ?? "").trim();
   // the model may put the marker anywhere: any occurrence counts, and none is shown
   let advisor = /\[ADVISOR\]/i.test(reply);
