@@ -1,21 +1,25 @@
-# Render blueprint: New > Blueprint in Render, pick this repo, then fill GOOGLE_API_KEY (or TEAM_KEY) when asked.
-# Free web services sleep when idle and lose their disk on each deploy, so the demo database starts empty every time.
+# Render blueprint: New > Blueprint in Render, pick this repo. It deploys the your-financial-story branch and
+# redeploys on its own after every push to it (autoDeploy), so the public link always shows what is on GitHub.
+# Free web services sleep when idle (the first visit takes about a minute) and lose their disk on each deploy,
+# so the demo database starts empty every time.
+#
+# The team's AI proxy (TEAM_KEY) is deliberately left out: this deploy never spends the team's budget.
+# The Coach answers only if GOOGLE_API_KEY (your own Gemini key) is set in Render; without it the Coach is off
+# and everything else works: the story, Go deeper, the recorded Listen audio, the site and the advisor sheet.
 services:
   - type: web
     name: your-financial-story
     runtime: node
     plan: free
+    branch: your-financial-story
+    autoDeploy: true
     buildCommand: npm --prefix web ci && npm run build
     startCommand: npm start
     healthCheckPath: /api/families
     envVars:
       - key: NODE_VERSION
         value: "22.12.0"
-      - key: LLM_PROXY_URL
-        value: https://llm-hackathon.sherpaswealth.com
-      - key: GOOGLE_API_KEY # the Coach's Gemini key (wins over TEAM_KEY): set in Render, never in the repo
+      - key: GOOGLE_API_KEY # optional: your own Gemini key for the Coach; set in Render, never in the repo
         sync: false
       - key: GOOGLE_MODEL
         value: gemini-3.1-flash-lite
-      - key: TEAM_KEY # the Sherpas AI proxy key, used when GOOGLE_API_KEY is empty
-        sync: false
