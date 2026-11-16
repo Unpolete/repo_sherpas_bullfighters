@@ -4,14 +4,25 @@ A mobile web app that turns each family's Sherpas plan into a personal Wrapped: 
 
 ## Run it
 
-Node 22.5 or later (uses the built-in `node:sqlite`).
+Node 22.13 or later (uses the built-in `node:sqlite`).
 
 ```bash
+git clone https://github.com/Unpolete/repo_sherpas_bullfighters.git
+cd repo_sherpas_bullfighters
+git checkout your-financial-story
 npm --prefix web install
-npm run stories   # builds stories/*.json from cases/ (figures copied from the plan, never invented)
 npm run build     # builds the web app into web/dist
+cp .env.example .env   # Windows PowerShell: copy .env.example .env
 npm start         # http://localhost:3001
 ```
+
+**Your keys stay on your computer.** The server reads `.env` from the repo root when it starts; `.env` is in `.gitignore`, so no key is ever in this repository, and none reaches the browser (the page only talks to this server). Put your team key in `TEAM_KEY` and restart `npm start`. The start line says what is on: `Coach: Sherpas proxy · Voice: ElevenLabs …`.
+
+| In `.env` | What you get |
+|---|---|
+| nothing | The whole story, Go deeper, the plan's PDF, the recorded Listen audio, the advisor's sheet and the phone preview. The Coach says it is off. |
+| `TEAM_KEY` | Also the Coach (written and spoken). On Listen it answers in an ElevenLabs voice through the Sherpas proxy, with no separate ElevenLabs key; without it, the browser's own voice. |
+The stories in `stories/` are already built from `cases/`; `npm run stories` rebuilds them (with `TEAM_KEY`, the AI writes the texts; without it, fixed templates replace them).
 
 For development with hot reload: `npm run dev` (API on 3001, web on 5173).
 
@@ -28,7 +39,7 @@ For development with hot reload: `npm run dev` (API on 3001, web on 5173).
 
 **Go deeper.** Swipe up on any card (or tap "Go deeper") for three ways in: the plan's full PDF report (`GET /api/report/:family`, from `cases/`; Samantha's case has none), *Listen* (`/f/:family/:person/voice`: the Coach explains that card out loud over a photo and answers spoken questions, with captions; the browser's own speech, so no extra key; voice questions need Chrome, Edge or Safari) and the written Coach chat. The photo is `web/public/voice/<family>.jpg`, or `web/public/voice/default.jpg` for every family; without one, a drawn background is used.
 
-**Coach.** Needs `TEAM_KEY` in `.env` (model `gpt-5-mini`, change with `COACH_MODEL`). Check its figure guard with `node server/coach.mjs`.
+**Coach.** Needs `TEAM_KEY` in `.env` (model `gpt-5-mini`, change with `LLM_MODEL` or `COACH_MODEL`). Check its figure guard with `node server/coach.mjs`. Its spoken answers (`server/speech.mjs`, `GET /api/speak/:id`) use `eleven-flash-v2.5` through the proxy: only replies the server wrote can be spoken, each is cached on disk, and `TTS_MAX_CHARS` caps what one server sends (the team's audio budget is small); `TTS_MODEL=off` keeps the browser's voice.
 
 **Reminders and WhatsApp.** From the advisor's sheet, a reminder is written from the plan (its next dated goal and the open step, never a money figure) and shows up in the phone preview; replying YES there marks the step done, anything else goes to the Coach. To send real WhatsApp messages through the Twilio sandbox, fill the `TWILIO_*`, `PUBLIC_URL` and `WHATSAPP_PEOPLE` lines of `.env` and point the sandbox's "when a message comes in" webhook to `PUBLIC_URL/api/whatsapp`. In production WhatsApp only lets a business start a conversation with an approved template, and free replies are allowed for 24 hours after the person's last message.
 
