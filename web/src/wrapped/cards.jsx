@@ -19,11 +19,12 @@ export function Worry({ card, onWorry }) {
   const pick = (o) => { if (picked) return; setPicked(o.id); setTimeout(() => onWorry(o), calm ? 120 : 520) }
   return (
     <>
-      {/* the question and its answers sit low, where a thumb reaches them */}
-      <h1 className="display mt-auto text-[2.9rem]">{card.title}</h1>
-      <ul className="relative z-10 mt-8 border-t border-current/20">
+      {/* the question at the top, its answers filling the rest of the card down to the thumb: no empty half screen
+          on a tall phone or a computer; each row grows with the space, up to a comfortable height */}
+      <h1 className="display text-[2.9rem]">{card.title}</h1>
+      <ul className="relative z-10 mt-8 flex flex-1 flex-col border-t border-current/20">
         {card.options.map((o) => (
-          <li key={o.id} className="border-b border-current/20">
+          <li key={o.id} className="flex max-h-36 flex-1 border-b border-current/20">
             <button onClick={() => pick(o)} aria-pressed={picked === o.id}
               className={`group flex min-h-14 w-full items-center justify-between gap-5 py-3 text-left text-[1.0625rem] leading-snug transition-opacity duration-300 ${picked && picked !== o.id ? 'opacity-40' : ''}`}>
               {o.label}
