@@ -266,4 +266,4 @@ export const server = createServer(async (req, res) => {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1]))
   server.listen(PORT, () => console.log(`App on http://localhost:${PORT} · Coach: ${llm()?.name ?? "off (no AI key in .env)"}`
-    + ` · Voice: ${tts() ? `ElevenLabs ${tts().model} through the Sherpas proxy` : "browser (no TEAM_KEY in .env)"}`));
+    + ` · Voice: ${tts() ? `${tts().name}, ${tts().model}` : "browser (no ELEVENLABS_API_KEY or TEAM_KEY in .env)"}`));
