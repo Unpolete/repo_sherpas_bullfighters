@@ -10,7 +10,7 @@ export const llm = () => {
   if (process.env.TEAM_KEY)
     return {
       url: `${(process.env.LLM_PROXY_URL || "https://llm-hackathon.sherpaswealth.com").replace(/\/$/, "")}/v1/chat/completions`,
-      key: process.env.TEAM_KEY, model: "gpt-5-mini", name: "Sherpas proxy",
+      key: process.env.TEAM_KEY, model: process.env.LLM_MODEL || "gpt-5-mini", name: "Sherpas proxy",
     };
   return null;
 };

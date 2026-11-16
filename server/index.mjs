@@ -6,6 +6,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 import { coachReply } from "./coach.mjs";
 import { llm } from "./llm.mjs";
+import { tts, remember, speech } from "./speech.mjs";
 import { nextGoal, nextMonth, nudgeText, saysDone, people, sendWhatsApp, twilioReady, validTwilioSignature } from "./nudges.mjs";
 
 const ROOT = new URL("../", import.meta.url);
@@ -174,7 +175,16 @@ export const server = createServer(async (req, res) => {
       }
       addEvent.run(q.family, q.person, "chat_user", JSON.stringify({ label: message, about, ...(channel === "voice" && { channel }) }));
       addEvent.run(q.family, q.person, "chat_coach", JSON.stringify({ label: out.reply, advisor: out.advisor, ...(channel === "voice" && { channel }) }));
-      return send(res, 200, out);
+      // voice: an id the page can play from /api/speak/<id> (ElevenLabs through the proxy); absent, it uses the browser's voice
+      return send(res, 200, channel === "voice" && tts() ? { ...out, speech: remember(out.reply) } : out);
+    }
+    // GET /api/speak/:id -> audio/mpeg of a Coach reply this server wrote (never of text the browser sends).
+    // Each id comes from a rate-capped Coach answer, the audio is cached on disk, and speech.mjs caps the characters sent.
+    if (a === "speak" && req.method === "GET") {
+      const out = await speech(b ?? "");
+      if (!out.audio) return send(res, out.status, { error: out.error });
+      res.writeHead(200, { "content-type": "audio/mpeg", "cache-control": "private, max-age=3600" });
+      return res.end(out.audio);
     }
     // POST /api/remind {family, person} -> {when, at}: "remind me next month", from the story or the steps.
     // Logged for the advisor's sheet, which can send it when it falls due (or now, for the demo).
@@ -255,4 +265,5 @@ export const server = createServer(async (req, res) => {
 });
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1]))
-  server.listen(PORT, () => console.log(`App on http://localhost:${PORT} · Coach: ${llm()?.name ?? "off (no AI key in .env)"}`));
+  server.listen(PORT, () => console.log(`App on http://localhost:${PORT} · Coach: ${llm()?.name ?? "off (no AI key in .env)"}`
+    + ` · Voice: ${tts() ? `ElevenLabs ${tts().model} through the Sherpas proxy` : "browser (no TEAM_KEY in .env)"}`));

@@ -13,7 +13,7 @@ export const ADVISOR_FALLBACK = "I can't find that in your plan, so I won't gues
 // and the concerns and trade-offs Sherpas lists in the persona (their figures are not all in the JSON).
 function planContext(family) {
   const fh = JSON.parse(readFileSync(new URL(`cases/${family}/financial-health.json`, ROOT), "utf8"));
-  const persona = readFileSync(new URL(`cases/${family}/persona.md`, ROOT), "utf8");
+  const persona = readFileSync(new URL(`cases/${family}/persona.md`, ROOT), "utf8").replace(/\r\n/g, "\n"); // a Windows checkout has CRLF
   const part = (title) => persona.match(new RegExp(`^## ${title}\\n([\\s\\S]*?)(?=^## |^\`\`\`)`, "m"))?.[1].trim() ?? "";
   const story = JSON.parse(readFileSync(new URL(`stories/${family}.json`, ROOT), "utf8"));
   // the plan's key facts with their own labels and cautions, so a figure is never used for something else

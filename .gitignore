@@ -17,3 +17,6 @@ build/
 .idea/
 .vscode/
 server/db.sqlite
+
+# Spoken Coach answers, cached by the server (server/speech.mjs)
+server/tts-cache/

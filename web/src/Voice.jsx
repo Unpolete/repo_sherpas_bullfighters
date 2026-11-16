@@ -146,6 +146,23 @@ export default function Voice() {
     tape.current.play().catch(() => { setNarr('none'); ask(opener) })
   }
 
+  // The Coach's answer in the studio voice when the server offers one (ElevenLabs through our backend: no key here);
+  // if it is off, fails or is slow to start, the browser's own voice reads the same words.
+  const studio = useRef(null)
+  useEffect(() => () => studio.current?.pause(), [])
+  const say = (text, id) => {
+    if (!id) return speak(text)
+    if (canSpeak) speechSynthesis.cancel()
+    studio.current?.pause()
+    const el = new Audio(`/api/speak/${id}`)
+    studio.current = el
+    let fell = false
+    const fallback = () => { if (!fell && studio.current === el) { fell = true; el.pause(); speak(text) } }
+    el.addEventListener('ended', () => { if (studio.current === el) setState('idle') })
+    el.addEventListener('error', fallback, { once: true })
+    setState('speaking')
+    el.play().catch(fallback)
+  }
   const speak = (text) => {
     if (!canSpeak) return setState('idle')
     speechSynthesis.cancel()
@@ -170,8 +187,8 @@ export default function Voice() {
       const r = await fetch('/api/coach', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ family, person, about, message: q, channel: 'voice' }) })
       if (!r.ok) throw new Error(r.status)
       const out = await r.json()
-      setSaid({ q, a: out.reply, advisor: out.advisor })
-      speak(out.reply)
+      setSaid({ q, a: out.reply, advisor: out.advisor, speech: out.speech })
+      say(out.reply, out.speech)
     } catch {
       setState('idle')
       setError('Your Coach did not answer just now. Try again in a moment.')
@@ -196,6 +213,7 @@ export default function Voice() {
   const stop = () => {
     if (canSpeak) speechSynthesis.cancel()
     ear.current?.abort()
+    studio.current?.pause()
     if (tape.current && !tape.current.paused) { tape.current.pause(); setNarr('done') }
     setState('idle')
   }
@@ -251,7 +269,7 @@ export default function Voice() {
                 {state === 'listening' ? 'Listening…' : 'Ask by voice'}
               </button>}
           {narr === 'done' && !said && state === 'idle' && <button onClick={playTape} className="min-h-12 w-full rounded-md border border-mist/50 font-semibold">Hear it again</button>}
-          {said?.a && state === 'idle' && canSpeak && <button onClick={() => speak(said.a)} className="min-h-12 w-full rounded-md border border-mist/50 font-semibold">Say it again</button>}
+          {said?.a && state === 'idle' && (canSpeak || said.speech) && <button onClick={() => say(said.a, said.speech)} className="min-h-12 w-full rounded-md border border-mist/50 font-semibold">Say it again</button>}
           {(said || narr === 'done') && (
             <form onSubmit={(e) => { e.preventDefault(); ask(typed); setTyped('') }} className="flex gap-2">
               <label className="sr-only" htmlFor="voice-q">Or type your question</label>
