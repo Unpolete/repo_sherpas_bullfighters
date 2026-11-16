@@ -93,8 +93,8 @@ export default function SignIn() {
         <AnimatePresence>
           {sheet && <>
             <motion.button key="scrim" aria-label="Close demo accounts" onClick={() => setSheet(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              className="fixed inset-0 z-20 bg-ink/55" />
-            <motion.div key="sheet" role="dialog" aria-label="Demo accounts" initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'tween', duration: 0.3 }}
+              className="fixed inset-0 z-20 bg-[rgb(11_15_46/.55)]" />
+            <motion.div key="sheet" data-sky="light" role="dialog" aria-label="Demo accounts" initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'tween', duration: 0.3 }}
               className="fixed inset-x-0 bottom-0 z-20 mx-auto max-h-[85%] max-w-md overflow-y-auto rounded-t-xl bg-white px-6 pb-8 pt-3 text-ink">
               <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-ink/20" aria-hidden />
               <h2 className="display text-[1.75rem]">Demo accounts</h2>

@@ -162,6 +162,8 @@ html[data-theme="dark"] [data-sky="light"] [data-sky="dark"] {
   --color-paper: #dbe0f9; --color-shade: #060819;
   --ink-rgb: 11 15 46; --mist-rgb: 255 255 255; --cast-rgb: 11 15 46;
 }
+/* white pieces on a white surface turned dark, the surface itself included (a sheet that is all white) */
+html[data-theme="dark"] [data-sky="light"].bg-white,
 html[data-theme="dark"] [data-sky="light"] .bg-white { background-color: var(--color-stock); }
 /* fields on a deep surface turned light: white with a navy line, not navy boxes */
 html[data-theme="light"] [data-sky="dark"] input {
