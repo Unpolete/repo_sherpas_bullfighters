@@ -2,6 +2,17 @@
 
 A mobile web app that turns each family's Sherpas plan into a personal Wrapped: it asks each person what worries them, tells their plan around that worry, gives one first step, and follows up (Coach & Advisor) until they take it.
 
+## Try it now
+
+**https://your-financial-story.onrender.com**: open it on your phone (it is made for one) or on a computer. Nothing to install.
+
+1. **Sign in:** tap **Demo accounts** and pick a person (Timothy, Melanie, Michael, Daniel, Emily or Samantha), then **Sign in**. It fills in the username and the demo code, `2026`. The families are synthetic: it never asks for a real password or real personal details. Choose **Advisor** to see the advisor's side.
+2. **The story:** tap the right side for the next card, the left side to go back. Each card is a part of that person's plan, with the plan's own figures.
+3. **Go deeper:** swipe up on a card (or tap **Go deeper**) for the plan's full PDF, **Listen** (the card explained out loud, with the figures on screen) or the written **Chat**.
+4. **Ask the Coach:** in Chat or Listen, ask anything about the plan. It answers only from the plan's figures, and on Listen it answers out loud. Decisions go to the advisor.
+
+The first visit can take about a minute: the free server sleeps when nobody uses it. It always runs the latest version of the `your-financial-story` branch. The demo answers start empty after each deploy.
+
 ## Run it
 
 Node 22.13 or later (uses the built-in `node:sqlite`).
@@ -43,7 +54,7 @@ For development with hot reload: `npm run dev` (API on 3001, web on 5173).
 
 **Reminders and WhatsApp.** From the advisor's sheet, a reminder is written from the plan (its next dated goal and the open step, never a money figure) and shows up in the phone preview; replying YES there marks the step done, anything else goes to the Coach. To send real WhatsApp messages through the Twilio sandbox, fill the `TWILIO_*`, `PUBLIC_URL` and `WHATSAPP_PEOPLE` lines of `.env` and point the sandbox's "when a message comes in" webhook to `PUBLIC_URL/api/whatsapp`. In production WhatsApp only lets a business start a conversation with an approved template, and free replies are allowed for 24 hours after the person's last message.
 
-**Deploy (a public link).** Render: *New > Blueprint*, pick this repo; `render.yaml` deploys the `your-financial-story` branch and redeploys it after every push (`autoDeploy`), with the build (`npm --prefix web ci && npm run build`), the start (`npm start`) and Node 22.20 (the server needs 22.13 or newer for its built-in SQLite). It never uses the team's AI proxy: `TEAM_KEY` is left out on purpose. The Coach answers only if you set your own `GOOGLE_API_KEY` (Gemini) in Render; without it the Coach is off and the rest works. Render gives the app its public address, which the reminder links use. On a free plan the service sleeps when idle (the first visit takes about a minute) and the database starts empty on every deploy.
+**Deploy (a public link).** Render: *New > Blueprint*, pick this repo; `render.yaml` deploys the `your-financial-story` branch and redeploys it after every push (`autoDeploy`), with the build (`npm --prefix web ci && npm run build`), the start (`npm start`) and Node 22.20 (the server needs 22.13 or newer for its built-in SQLite). It never uses the team's AI proxy: `TEAM_KEY` is left out on purpose. The Coach answers only if `GOOGLE_API_KEY` (Gemini) is set in Render, and speaks in an ElevenLabs voice if `ELEVENLABS_API_KEY` is too; without them the Coach is off (or uses the browser's voice) and the rest works. The keys live in Render only, as environment variables or a secret file named `.env` (Render puts it in the app's root, where the server reads it), never in this repository. Render gives the app its public address, which the reminder links use. On a free plan the service sleeps when idle (the first visit takes about a minute) and the database starts empty on every deploy.
 
 **Before the demo.** `npm run reset-db` deletes `server/db.sqlite`, so the story, the advisor's sheet and the phone start with no answers. Then, with the server running, `npm run seed-demo` puts one reminder ("your plan has … coming, your next step is still open") on each family's phone preview through the app's own `/api/nudge`, so no phone opens empty. It is never run automatically; with Twilio set up it also sends those reminders over WhatsApp.
 
