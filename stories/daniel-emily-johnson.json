@@ -18,7 +18,7 @@
     {
       "title": "Raise mortality coverage",
       "plain": "Get more life insurance",
-      "action": "Add $1,166,000 of life insurance between you, so the family is covered if one of you dies.",
+      "action": "Add $1,166,000 of life insurance between you, so your family is better covered if one of you dies.",
       "score_before": 52,
       "score_after": 57,
       "impact": {
@@ -699,8 +699,8 @@
           "title": "Where to start",
           "move": "Raise mortality coverage",
           "move_plain": "Get more life insurance",
-          "action": "Add $1,166,000 of life insurance between you, so the family is covered if one of you dies.",
-          "detail": "Add $1,166,000 of life insurance between you, so the family is covered if one of you dies.",
+          "action": "Add $1,166,000 of life insurance between you, so your family is better covered if one of you dies.",
+          "detail": "Add $1,166,000 of life insurance between you, so your family is better covered if one of you dies.",
           "effort": "low",
           "variants": {
             "college": "If something happened to you or Emily, life insurance would help pay for college for Oliver and Sophia. It adds no savings, but it protects the plan.",
@@ -1391,8 +1391,8 @@
           "title": "Where to start",
           "move": "Raise mortality coverage",
           "move_plain": "Get more life insurance",
-          "action": "Add $1,166,000 of life insurance between you, so the family is covered if one of you dies.",
-          "detail": "Add $1,166,000 of life insurance between you, so the family is covered if one of you dies.",
+          "action": "Add $1,166,000 of life insurance between you, so your family is better covered if one of you dies.",
+          "detail": "Add $1,166,000 of life insurance between you, so your family is better covered if one of you dies.",
           "effort": "low",
           "variants": {
             "college": "If something happened to you or Daniel, life insurance would help pay for college for Oliver and Sophia. It adds no savings, but it protects the plan.",

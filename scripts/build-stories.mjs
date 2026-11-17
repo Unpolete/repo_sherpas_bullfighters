@@ -53,7 +53,7 @@ const ACTION_SAID = {
   "Move the invested mix from 74% to 88% growth (glide 98%) for the next horizon-fit band — about $19,900 of the invested book": "Move about $19,900 so that 88% of your investments are growth investments instead of 74%, closer to the mix the plan suggests for your age.",
   "Pay $6,800 on the 18% card from cash to remove high revolving exposure and clear the gate": "Pay $6,800 off the 18% card from your cash. Until the card balance comes down, your plan holds your score back.",
   "Add $235,000 of life cover to raise the mortality ratio and clear the gate": "Add $235,000 of life insurance, so your family is better covered if one of you dies.",
-  "Add $1,166,000 of life cover to reach the next mortality-coverage anchor": "Add $1,166,000 of life insurance between you, so the family is covered if one of you dies.",
+  "Add $1,166,000 of life cover to reach the next mortality-coverage anchor": "Add $1,166,000 of life insurance between you, so your family is better covered if one of you dies.",
   "Redirect $15,032/year of free cash flow into savings to raise retirement-directed savings toward the next band": "Put the $15,032 a year you have left over into retirement savings.",
   "Add homeowners insurance on Primary home so coverage integrity clears that gap": "Insure your home. If you already have a policy, tell your advisor so the plan can count it.",
   "Bring VTI from 39% to 25% of investable for the next concentration band — about $58,300 of that line": "Move about $58,300 out of VTI so it is 25% of your investments instead of 39%, spreading the risk.",

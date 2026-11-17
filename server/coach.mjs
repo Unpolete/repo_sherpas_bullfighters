@@ -22,8 +22,18 @@ function planContext(family) {
     .map((x) => `- ${x.label}: ${"value" in x ? x.value : `${x.min} to ${x.max}`}${x.unit && x.unit !== "n/a" ? ` ${x.unit}` : ""} (${[x.period, x.basis].filter(Boolean).join("; ")})${x.note ? `. Note: ${x.note}` : ""}`)
     .map((l) => `[${group}] ${l}`))
   const people = fh.case.household.map((p) => `${p.first_name} (${p.role}, ${p.age}${p.risk_profile ? `, risk profile ${p.risk_profile}` : ""})`).join(", ");
+  // Each adult's own life cover, by name: the plan keeps them as client / co-client fields, and its written analysis
+  // says "you" for the client only, so without this a co-client asking would be given the client's figures.
+  const names = fh.key_metrics?.protection?.emergencyFund?.clientProfile ?? {};
+  const life = fh.key_metrics?.ratios?.lifeInsurance ?? {};
+  const usd0 = (n) => "$" + Math.round(n).toLocaleString("en-US");
+  const cover = [["client", "Client", names.clientName], ["coClient", "CoClient", names.coClientName]]
+    .filter(([k, , name]) => name && life[`${k}Coverage`] != null)
+    .map(([k, K, name]) => `- ${name}: life insurance ${usd0(life[`${k}Coverage`])}; the plan recommends ${usd0(life[`recommended${K}MinCoverage`])} to ${usd0(life[`recommended${K}MaxCoverage`])}; short by ${usd0(life.lifeInsuranceCoverageGapsAndExcess?.[`${k}Shortfall`] ?? 0)}${life[`${k}EarnedIncome`] ? `; earns ${usd0(life[`${k}EarnedIncome`])} a year` : ""}.`)
   return [
     `Household: ${people}. ${fh.case.city}, ${fh.case.state}.`,
+    ...(names.coClientName ? [`Who "you" is: in the plan's written analysis below, "you" and "your" mean the primary client, ${names.clientName}. When ${names.coClientName} asks about their own cover or income, use ${names.coClientName}'s own figures from the lines below, never ${names.clientName}'s.`] : []),
+    ...(cover.length ? [`Life insurance, person by person:\n${cover.join("\n")}`] : []),
     `Financial health score: ${fh.score.published_score}/100 (${fh.score.band}). Pillars: ${fh.score.pillars.map((p) => `${p.pillar} ${p.points_shown_in_app}`).join("; ")}.`,
     `Goals: ${fh.goals.goalsSummary.map((g) => g.value).join(" ")}`,
     // the steps as the app says them: plain words, what each is worth, and whether it pays a debt in part or in full
@@ -34,7 +44,8 @@ function planContext(family) {
       const usd = (n) => "$" + Math.round(n).toLocaleString("en-US");
       const worth = c("worth"), money = c("money"), goals = c("goals");
       return [
-        worth && `What they own (net worth statement): ${worth.own.map((g) => `${g.label} ${usd(g.amount)}`).join(", ")}. What they owe: ${worth.owe.map((g) => `${g.label} ${usd(g.amount)}`).join(", ") || "nothing"}. Net worth ${usd(worth.net_worth)}.`,
+        // each group with its accounts by name, so the Coach sees, say, a child's custodial account and not only "Investments"
+        worth && `What they own (net worth statement): ${worth.own.map((g) => `${g.label} ${usd(g.amount)}${g.parts?.length > 1 || (g.parts?.[0] && g.parts[0].name !== g.label) ? ` (${g.parts.map((p) => `${p.name} ${usd(p.amount)}`).join(", ")})` : ""}`).join(", ")}. What they owe: ${worth.owe.map((g) => `${g.label} ${usd(g.amount)}`).join(", ") || "nothing"}. Net worth ${usd(worth.net_worth)}.`,
         money && `A year of their money (cash flow statement): income ${usd(money.income)}${money.earners.length ? ` (${money.earners.map((e) => `${e.name} ${usd(e.amount)}`).join(", ")})` : ""}; it goes to ${money.out.map((o) => `${o.label.toLowerCase()} ${usd(o.amount)}`).join(", ")}; ${money.left >= 0 ? `${usd(money.left)} left over` : `${usd(-money.left)} more goes out than comes in`}.`,
         goals && `Dated goals: ${goals.items.map((g) => `${g.label} in ${g.year}${g.amount ? ` (${usd(g.amount)} ${g.of})` : ""}${g.note ? ` (${g.note})` : ""}`).join("; ")}.${goals.cushion_months != null ? ` Cash covers ${goals.cushion_months} months of essential spending.` : ""}`,
       ].filter(Boolean);

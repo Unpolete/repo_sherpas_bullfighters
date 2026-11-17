@@ -39,7 +39,7 @@ Where to start: add umbrella insurance. That's $1 million of cover that pays if 
 
 ## michael-carter / michael / gain
 
-This is what that first step changes. Umbrella insurance lifts your score from 26 to 31. The detail lists every step in your plan. Shifting more of your investments into stocks also reaches 31. The biggest is taking less out of your investments once you retire, at a pace you set with your advisor: that one lifts your score to 62.
+This is what that first step changes. Umbrella insurance lifts your score from 26 to 31. The detail lists every step in your plan. Moving more of your investments into growth investments also reaches 31. The biggest is taking less out of your investments once you retire, at a pace you set with your advisor: that one lifts your score to 62.
 
 ## michael-carter / michael / end
 
@@ -75,7 +75,7 @@ Where to start: insure your home. Your house is worth $900,000, most of what you
 
 ## samantha-lewis / samantha / gain
 
-This is what that first step changes. Insuring your home lifts your score from 82 to 84. The detail lists every step in your plan: moving about $58,300 out of one fund to spread the risk, and moving about $17,100 out of stocks. Each of those lifts your score to 83.
+This is what that first step changes. Insuring your home lifts your score from 82 to 84. The detail lists every step in your plan: moving about $58,300 out of one fund to spread the risk, and moving about $17,100 out of growth investments. Each of those lifts your score to 83.
 
 ## samantha-lewis / samantha / end
 
@@ -107,7 +107,7 @@ Same money, two jobs. You put $8,000 a year into the college plan and nothing in
 
 ## daniel-emily-johnson / daniel / step
 
-Where to start: get more life insurance. Add $1,166,000 of cover between you and Emily, so the family is covered if one of you dies. Protection is the weakest part of your plan, and this step takes little effort. It adds no savings, but it protects everything else in the plan.
+Where to start: get more life insurance. Add $1,166,000 of cover between you and Emily, so your family is better covered if one of you dies. Protection is the weakest part of your plan, and this step takes little effort. It adds no savings, but it protects everything else in the plan.
 
 ## daniel-emily-johnson / daniel / gain
 
@@ -135,7 +135,7 @@ Your plan is working toward three goals. Oliver starts college in 2033 and Sophi
 
 ## daniel-emily-johnson / emily / how
 
-Your financial health score is 52, which the plan calls vulnerable. Cash for emergencies scores 13 of 15, and debt 15 of 20. Saving and spending is 16 of 30, because nothing goes into retirement accounts. Insurance is 0 of 20: life insurance is $1,350,000 short of the plan's lowest amount, and there's no umbrella policy.
+Your financial health score is 52, which the plan calls vulnerable. Cash for emergencies scores 13 of 15, and debt 15 of 20. Saving and spending is 16 of 30, because nothing goes into retirement accounts. Insurance is 0 of 20: life insurance is $1,000,000 short of the plan's lowest amount, and there's no umbrella policy.
 
 ## daniel-emily-johnson / emily / years
 
@@ -147,7 +147,7 @@ Same money, two jobs. You put $8,000 a year into the college plan and nothing in
 
 ## daniel-emily-johnson / emily / step
 
-Where to start: get more life insurance. Add $1,166,000 of cover between you and Daniel, so the family is covered if one of you dies. Protection is the weakest part of your plan, and this step takes little effort. It adds no savings, but it protects everything else in the plan.
+Where to start: get more life insurance. Add $1,166,000 of cover between you and Daniel, so your family is better covered if one of you dies. Protection is the weakest part of your plan, and this step takes little effort. It adds no savings, but it protects everything else in the plan.
 
 ## daniel-emily-johnson / emily / gain
 
@@ -215,7 +215,7 @@ Your plan holds five goals. A $45,000 car in 2028. A $600,000 home in 2030. Coll
 
 ## timothy-melanie-weah / melanie / how
 
-Your financial health score is 60, which the plan calls stable. Cash for emergencies gets full marks, 15 of 15, and saving and spending scores 26 of 30. Debt is 12 of 20, because of the card at 18%. Insurance is the weak spot, at 7 of 20: life insurance is $610,000 short of the plan's lowest amount, and there's no umbrella policy.
+Your financial health score is 60, which the plan calls stable. Cash for emergencies gets full marks, 15 of 15, and saving and spending scores 26 of 30. Debt is 12 of 20, because of the card at 18%. Insurance is the weak spot, at 7 of 20: life insurance is $490,000 short of the plan's lowest amount, and there's no umbrella policy.
 
 ## timothy-melanie-weah / melanie / years
 

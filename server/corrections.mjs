@@ -8,6 +8,10 @@ export const CORRECTIONS = {
     // net worth statement: $695,500 (the $728,500 leaves out the card and student loan)
     ["have $728,500 in equity, yet", "a net worth of $695,500, yet"],
   ],
+  "samantha-lewis": [
+    // net worth statement: Ethan's and Ava's custodial accounts hold $20,000 and $15,000; only 529 plans hold $0
+    ["while retirement accounts and college funds hold $0", "while retirement accounts and 529 college plans hold $0"],
+  ],
   "michael-carter": [
     // persona and goals: $113,300 is the down payment on a $550,000 home
     ["a $113,300 home purchase", "a $113,300 down payment on a $550,000 home"],
