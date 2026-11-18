@@ -5,6 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Your Financial Story</title>
     <meta name="theme-color" content="#0b0f2e" />
+    <script>
+      // Before the first paint: the mode chosen in this browser, and the page colour of the screen being opened
+      // (the story, its voice and the sign-in are deep by design, the site is white), so nothing flashes the other colour.
+      (function () {
+        var t = null; try { t = localStorage.getItem('yfs.theme') } catch (e) {}
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t
+        var deep = /^\/($|join\/|f\/[^/]+\/[^/]+\/(story|voice|welcome)\/?$)/.test(location.pathname)
+        var dark = t ? t === 'dark' : deep
+        document.documentElement.style.background = dark ? '#0b0f2e' : '#ffffff'
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+      })()
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Public+Sans:wght@400..700&display=swap" rel="stylesheet" />

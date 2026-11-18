@@ -89,6 +89,7 @@ export default function Story() {
   const { family, person } = useParams()
   const data = useApi(`/api/story/${family}/${person}`)
   const [i, setI] = useState(0)
+  const [dir, setDir] = useState(1) // 1 forward, -1 back: which side the next card comes in from
   const [worry, setWorry] = useState({ id: 'other' })
   const [path, setPath] = useState(null)
   const [sheet, setSheet] = useState(false)
@@ -134,6 +135,7 @@ export default function Story() {
   const deeper = card.type !== 'worry'
   const go = (d) => {
     if (swiped.current) return void (swiped.current = false) // a swipe ends in a click on the tap zone: ignore it
+    setDir(d < 0 ? -1 : 1)
     setI((n) => Math.min(cards.length - 1, Math.max(0, n + d)))
   }
   const listen = () => {
@@ -182,8 +184,11 @@ export default function Story() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <motion.main onPanEnd={onPanEnd} animate={{ backgroundColor: sky.bg, color: sky.fg }} transition={{ duration: 0.5 }}
-        data-card={card.type} data-sky={sky.dark ? 'dark' : 'light'} className="paper relative mx-auto flex h-dvh max-w-md touch-pan-x flex-col overflow-clip px-6 pb-6 pt-4">
+      {/* The page colour is a CSS transition, not a JS animation: in light or dark mode the theme swaps the colour tokens
+          the instant the card's sky changes, and an animation started from the token's old reading flashed the other
+          colour for a frame. A CSS transition always starts from the colour actually on screen. */}
+      <motion.main onPanEnd={onPanEnd} style={{ backgroundColor: sky.bg, color: sky.fg }}
+        data-card={card.type} data-sky={sky.dark ? 'dark' : 'light'} className="paper relative mx-auto flex h-dvh max-w-md touch-pan-x flex-col overflow-clip px-6 pb-6 pt-4 transition-colors duration-500 ease-out motion-reduce:transition-none">
         <div className="relative z-10 flex items-center gap-2">
           <div className="flex flex-1 gap-1.5" role="progressbar" aria-valuemin={1} aria-valuemax={cards.length} aria-valuenow={i + 1} aria-label="Story progress">
             {cards.map((_, k) => <div key={k} className={`h-0.5 flex-1 bg-current ${k <= i ? '' : 'opacity-25'}`} />)}
@@ -195,8 +200,12 @@ export default function Story() {
           </Link>
         </div>
 
-        <AnimatePresence mode="wait">
-          <motion.div key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}
+        {/* One card leaves, the next comes in from the side you are moving to: a short slide with the fade, never a jump.
+            The leaving card keeps its own sky, so its colours stay its own while it fades instead of flipping at once. */}
+        <AnimatePresence mode="wait" initial={false} custom={dir}>
+          <motion.div key={i} custom={dir} data-sky={sky.dark ? 'dark' : 'light'}
+            variants={{ in: (d) => ({ opacity: 0, x: 18 * d }), on: { opacity: 1, x: 0 }, out: (d) => ({ opacity: 0, x: -18 * d }) }}
+            initial="in" animate="on" exit="out" transition={{ duration: 0.22, ease: [0.25, 0.1, 0.25, 1] }}
             className="relative flex min-h-0 flex-1 flex-col">
             <Fit again={`${i}|${worry.id}|${path}`}>
               <Card card={card} data={data} family={family} person={person} worry={worry} path={path}
