@@ -4,6 +4,7 @@
 // The browser never sees a key (it only fetches /api/speak/<id> from our server), and only text the server wrote
 // itself is spoken: /api/coach hands the browser an id for its reply, never a way to send text.
 // With neither key (or with TTS_MODEL=off) this is off and the page uses the browser's own voice.
+import { aiFetch } from "./llm.mjs";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -40,9 +41,12 @@ export const tts = () => {
 // the request body for this text, in the shape each way expects
 const bodyFor = (ai, text) => JSON.stringify("text" in ai.body ? { ...ai.body, text } : { ...ai.body, input: text });
 
-// The team's audio budget is small ($1.40 in all): a ceiling on characters this server sends, per process.
-const MAX_CHARS = Number(process.env.TTS_MAX_CHARS || 20000);
-let spent = 0;
+// The team's audio budget is small: $1.40 of ElevenLabs in all, about 35,000 characters of eleven-flash-v2.5 at $0.04
+// per 1,000. A ceiling on characters this server sends: 15,000 by default ($0.60), so two teammates' servers stay under it.
+// What was sent is kept on disk next to the cache, so restarting the server does not reset the count.
+const MAX_CHARS = Number(process.env.TTS_MAX_CHARS || 15000);
+const SPENT = new URL("spent.json", CACHE);
+let spent = (() => { try { return Number(JSON.parse(readFileSync(SPENT, "utf8")).chars) || 0 } catch { return 0 } })();
 
 // Replies the server has written, by id, so /api/speak can only ever speak those.
 const replies = new Map();
@@ -63,7 +67,7 @@ export async function speech(id) {
   const ai = tts();
   if (!ai) return { status: 503, error: "voice not configured: put ELEVENLABS_API_KEY or TEAM_KEY in .env" };
   if (spent + text.length > MAX_CHARS) return { status: 429, error: "the voice budget for this server is used up" };
-  const r = await fetch(ai.url, {
+  const r = await aiFetch(ai.url, { // within the team limits on the proxy (llm.mjs)
     signal: AbortSignal.timeout(30_000),
     method: "POST",
     headers: { "content-type": "application/json", ...ai.headers },
@@ -77,6 +81,7 @@ export async function speech(id) {
   spent += text.length;
   mkdirSync(CACHE, { recursive: true });
   writeFileSync(file, audio);
+  writeFileSync(SPENT, JSON.stringify({ chars: spent }));
   return { audio };
 }
 

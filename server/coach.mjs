@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 
 const ROOT = new URL("../", import.meta.url);
-import { llm } from "./llm.mjs";
+import { llm, aiFetch } from "./llm.mjs";
 import { corrected } from "./corrections.mjs";
 export const ADVISOR_FALLBACK = "I can't find that in your plan, so I won't guess. This is a good one to raise with your advisor.";
 
@@ -111,7 +111,7 @@ export async function coachReply({ family, person, name, about, message, events,
 
   const ai = llm();
   if (!ai) throw new Error("no AI key in .env");
-  const call = () => fetch(ai.url, {
+  const call = () => aiFetch(ai.url, { // within the team limits on the proxy (llm.mjs)
     signal: AbortSignal.timeout(15_000), // an answer takes about 2 s; a stuck one is dropped and tried again
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${ai.key}` },

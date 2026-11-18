@@ -14,7 +14,7 @@ const ROOT = new URL("../", import.meta.url);
 const CASES = new URL("cases/", ROOT);
 const OUT = new URL("stories/", ROOT);
 try { process.loadEnvFile(fileURLToPath(new URL(".env", ROOT))); } catch {}
-import { llm } from "../server/llm.mjs";
+import { llm, aiFetch } from "../server/llm.mjs";
 import { corrected } from "../server/corrections.mjs";
 const AI = llm();
 const MOCK = process.argv.includes("--mock") || !AI;
@@ -525,7 +525,7 @@ async function aiTexts(fh, persona, f, worryList) {
     `Return JSON: an object with one key per worry id below. Each value is {"how_headline": max 8 words, "how_text": max 35 words, "tension_text": max 40 words about the two competing uses of the same money, "step_why": max 25 words on why {{first_step_plain}} helps with this worry}. Open each card from the angle of that worry. When the score is low, do not lead the headline with it.`,
     `Worries: ${JSON.stringify(worryList.map((w) => ({ id: w.id, label: w.label })))}`,
   ].join("\n\n");
-  const r = await fetch(AI.url, {
+  const r = await aiFetch(AI.url, { // within the team limits on the proxy
     signal: AbortSignal.timeout(90_000),
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${AI.key}` },
