@@ -111,21 +111,32 @@ export async function coachReply({ family, person, name, about, message, events,
 
   const ai = llm();
   if (!ai) throw new Error("no AI key in .env");
+  const model = process.env.COACH_MODEL || ai.model;
+  // gpt-5 models reason before answering, which with the whole plan as context can take 10 to 20 s.
+  // "low" keeps an answer to a few seconds (COACH_REASONING changes it; empty leaves the setting out).
+  const effort = /^gpt-5/.test(model) ? (process.env.COACH_REASONING ?? "low") : "";
+  let withEffort = Boolean(effort);
   const call = () => aiFetch(ai.url, { // within the team limits on the proxy (llm.mjs)
-    signal: AbortSignal.timeout(15_000), // an answer takes about 2 s; a stuck one is dropped and tried again
+    signal: AbortSignal.timeout(Number(process.env.AI_TIMEOUT_MS || 45_000)),
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${ai.key}` },
-    body: JSON.stringify({ model: process.env.COACH_MODEL || ai.model, messages: [{ role: "system", content: system }, ...history, { role: "user", content: message }] }),
+    body: JSON.stringify({ model, ...(withEffort && { reasoning_effort: effort }), messages: [{ role: "system", content: system }, ...history, { role: "user", content: message }] }),
   });
-  // A model that is busy for a moment (429, 5xx, or no answer in time) gets up to two more tries, 1 s and then 3 s later.
+  // A model that is busy for a moment (429, 5xx) gets up to two more tries, 1 s and then 3 s later;
+  // one that does not answer in time gets one more try, so nobody waits minutes.
   let r;
   for (let i = 0; ; i++) {
     try {
       r = await call();
+      if (r.status === 400 && withEffort) { // a model or proxy that does not take reasoning_effort: ask again without it
+        console.warn(`coach: ${ai.name} refused reasoning_effort, asking without it`);
+        withEffort = false;
+        r = await call();
+      }
       if (r.ok || (r.status !== 429 && r.status < 500) || i === 2) break;
       console.warn(`coach: ${ai.name} answered ${r.status}, trying again`);
     } catch (err) {
-      if (i === 2 || err.name !== "TimeoutError") throw err;
+      if (i >= 1 || err.name !== "TimeoutError") throw err;
       console.warn(`coach: ${ai.name} did not answer in time, trying again`);
     }
     await new Promise((ok) => setTimeout(ok, [1000, 3000][i]));
