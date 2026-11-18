@@ -90,6 +90,7 @@ export default function Story() {
   const data = useApi(`/api/story/${family}/${person}`)
   const [i, setI] = useState(0)
   const [dir, setDir] = useState(1) // 1 forward, -1 back: which side the next card comes in from
+  const late = useRef(data == null) // the story had to wait for its plan: its first card fades in, it does not pop
   const [worry, setWorry] = useState({ id: 'other' })
   const [path, setPath] = useState(null)
   const [sheet, setSheet] = useState(false)
@@ -122,7 +123,8 @@ export default function Story() {
     const shown = storyCards(data.person.cards), c = shown[i]
     tellFrame({ name: data.person.name, where: `Card ${i + 1} of ${shown.length}`, title: c.title ?? `Your story, ${data.person.name}` })
   }, [data, i])
-  if (!data) return null
+  // while the plan is read: the story's own frame in the first card's colour, never an empty page in another colour
+  if (!data) return <main data-sky="dark" style={{ backgroundColor: DARK.bg }} className="paper relative mx-auto h-dvh max-w-md" aria-busy="true" />
   const cards = storyCards(data.person.cards)
   const card = cards[i]
   const sky = SKY[card.type], Card = sky.card
@@ -202,7 +204,7 @@ export default function Story() {
 
         {/* One card leaves, the next comes in from the side you are moving to: a short slide with the fade, never a jump.
             The leaving card keeps its own sky, so its colours stay its own while it fades instead of flipping at once. */}
-        <AnimatePresence mode="wait" initial={false} custom={dir}>
+        <AnimatePresence mode="wait" initial={late.current} custom={dir}>
           <motion.div key={i} custom={dir} data-sky={sky.dark ? 'dark' : 'light'}
             variants={{ in: (d) => ({ opacity: 0, x: 18 * d }), on: { opacity: 1, x: 0 }, out: (d) => ({ opacity: 0, x: -18 * d }) }}
             initial="in" animate="on" exit="out" transition={{ duration: 0.22, ease: [0.25, 0.1, 0.25, 1] }}

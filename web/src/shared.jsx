@@ -30,12 +30,18 @@ export function ThemeToggle({ className = '' }) {
 
 // A null path fetches nothing. A response that arrives after the path changed is dropped,
 // so a slow earlier request can never overwrite the data of the current one.
+// A family's plan and the list of families do not change while the app is open: what one screen has read, the next
+// shows at once (the welcome has read the story the story opens with, so it opens with no empty screen between them),
+// while it is read again in the background. Answers, events and messages are always read fresh.
+const kept = new Map()
+const keep = (path) => /^\/api\/(story\/|families$)/.test(path ?? '')
 export const useApi = (path) => {
-  const [data, setData] = useState(null)
+  const [data, setData] = useState(() => (keep(path) ? kept.get(path) ?? null : null))
   useEffect(() => {
     if (!path) return
     let current = true
-    fetch(path).then((r) => r.json()).then((d) => { if (current) setData(d) }).catch(() => {})
+    if (keep(path) && kept.has(path)) setData(kept.get(path))
+    fetch(path).then((r) => r.json()).then((d) => { if (keep(path)) kept.set(path, d); if (current) setData(d) }).catch(() => {})
     return () => { current = false }
   }, [path])
   return data
