@@ -175,3 +175,8 @@ html[data-theme="dark"] [data-sky="light"] .cut-ink {
   --color-ink: #0b0f2e; --color-mist: #ffffff; --color-brass-ink: #aab6f0; --ink-rgb: 11 15 46; --mist-rgb: 255 255 255;
   background: #2e3459; color: #ffffff;
 }
+
+/* A story card (scaled to fit or not) lies above the tap zones that move the story. A tap on its text or charts falls
+   through to them; a tap on one of its controls (ask the partner, pick a path, a link) reaches the control. */
+.fit-layer { pointer-events: none; }
+.fit-layer :is(a, button, input, select, textarea, label, summary, [role="button"], [tabindex]:not([tabindex="-1"])) { pointer-events: auto; }

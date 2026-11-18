@@ -76,7 +76,9 @@ function Fit({ children, again }) {
     return () => { ro.disconnect(); mo.disconnect(); cancelAnimationFrame(frame); late.forEach(clearTimeout) }
   }, [again])
   return (
-    <div ref={outer} className="relative min-h-0 flex-1 overflow-x-visible overflow-y-clip">
+    // The scale makes the card its own layer, which would sit under the tap zones that move the story: the card layer
+    // goes above them instead, but lets every tap through except on its own controls (see .fit-layer in index.css).
+    <div ref={outer} className="fit-layer relative z-10 min-h-0 flex-1 overflow-x-visible overflow-y-clip">
       <div ref={inner} className="flex origin-top-left flex-col pt-9">{children}</div>
     </div>
   )
