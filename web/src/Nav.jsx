@@ -17,6 +17,7 @@ const MARK = {
   advisor: ['M5.5 21v-4.6a6.5 6.5 0 0 1 13 0V21Z', 'M12 3.2a3.7 3.7 0 1 1 0 7.4 3.7 3.7 0 0 1 0-7.4Z'],
   listen: ['M3 10h2.6v4H3Z M7.4 6.5H10v11H7.4Z M11.8 3.5h2.6v17h-2.6Z M16.2 8h2.6v8h-2.6Z M20.6 10.5H23v3h-2.4Z'],
   doc: ['M5.5 2.5h9l4.5 4.5v14.5H5.5Z'],
+  mic: ['M9 3h6v10.5a3 3 0 0 1-6 0Z', 'M5.5 11.5h1.8a4.7 4.7 0 0 0 9.4 0h1.8a6.5 6.5 0 0 1-5.6 6.4V20h3v1.6H8.1V20h3v-2.1a6.5 6.5 0 0 1-5.6-6.4Z'],
 }
 export function Mark({ name, on = false, className = 'size-6', dark = false }) {
   const face = on ? (dark ? 'var(--color-brass)' : 'var(--color-ink)') : (dark ? 'var(--color-ink)' : 'var(--color-stock)')

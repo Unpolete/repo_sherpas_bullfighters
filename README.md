@@ -120,7 +120,7 @@ On a wide computer screen the story shows inside a phone frame, as a family woul
 An AI that explains your plan in plain words, with suggested questions built from your plan.
 - It answers why and what-if questions itself, only from your plan's figures.
 - Decisions (buy, sell, borrow, pick a product), tax and legal questions go to the advisor: such an answer offers **Send this question to my advisor**.
-- **Listen instead** opens the spoken mode; the full PDF is linked too.
+- **Ask by voice:** press it and say your question. It appears in the chat, and the Coach answers in writing and out loud (in an ElevenLabs voice when the server has a voice key, otherwise the browser's own voice). **Say it again** repeats an answer. Voice questions need Chrome, Edge or Safari. The full PDF is linked too.
 - Needs an AI key on the server (see [Keys and settings](#keys-and-settings)); without one it says it is off.
 
 #### Advisor — `/f/<family>/<person>/advisor`
