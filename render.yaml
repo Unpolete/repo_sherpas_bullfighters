@@ -6,6 +6,7 @@
 # The team's AI proxy (TEAM_KEY) is deliberately left out: this deploy never spends the team's budget.
 # The Coach answers only if GOOGLE_API_KEY (your own Gemini key) is set in Render; without it the Coach is off
 # and everything else works: the story, Go deeper, the recorded Listen audio, the site and the advisor sheet.
+# With ELEVENLABS_API_KEY too, the Coach's spoken answers use an ElevenLabs voice; without it, the browser's own voice.
 services:
   - type: web
     name: your-financial-story
@@ -23,3 +24,5 @@ services:
         sync: false
       - key: GOOGLE_MODEL
         value: gemini-3.1-flash-lite
+      - key: ELEVENLABS_API_KEY # optional: your own ElevenLabs key, so the Coach speaks in a real voice; set in Render, never in the repo
+        sync: false
